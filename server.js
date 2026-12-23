@@ -3,6 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
+const createAnalytics = require('./analytics');
 const dir = process.env.SCORE_DB_DIR || path.join(__dirname, 'data');
 fs.mkdirSync(dir,{recursive:true});
 const database = new DatabaseSync(path.join(dir, 'scores.sqlite'));
@@ -27,10 +28,12 @@ function validRun(body){
  const cleanSeconds=Number(body.cleanSeconds??0);if(!Number.isFinite(cleanSeconds)||cleanSeconds<0||cleanSeconds>3600)return null;
  return {key:name.toLocaleLowerCase('lv'),name,timeCs,score:rawScore,stars:Number(body.stars||0),gifts:Number(body.gifts||0),bumps:Number(body.bumps||0),perfectTurns:Number(body.perfectTurns||0),nearMisses:Number(body.nearMisses||0),peakKmh:Number(body.peakKmh||0),cleanSeconds};
 }
+const analytics = createAnalytics(database);
 const MAX=4096;
 const server=http.createServer((req,res)=>{
  try{
  const pathname=new URL(req.url,'http://local').pathname;
+ if (analytics.handle(req,res,pathname)) return;
  if(req.method==='GET'&&pathname==='/api/health')return json(res,200,{ok:true,db:'persistent-sqlite',game:'Roboti Racing'});
  if(req.method==='GET'&&pathname==='/api/scores')return json(res,200,{scores:leaderboard(),ranking:'time-first',tieBreak:'points'});
  if(req.method==='POST'&&pathname==='/api/scores'){
