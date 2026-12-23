@@ -633,6 +633,30 @@ function compareRuns(a,b){return raceTime(a)-raceTime(b)||(Number(b?.score)||0)-
 function prepareLeaders(a){return (Array.isArray(a)?a:[]).filter(v=>v&&typeof v.name==='string'&&raceTime(v)<Infinity).slice().sort(compareRuns).slice(0,30)}
 // Online scoreboard is authoritative. Old local records remain untouched in storage.
 // A browser may show an explicitly labelled cached snapshot if temporarily offline.
+// Anonymous, lightweight first-party telemetry; no cookies, names or IP data sent.
+let telemetrySessionId='';
+function telemetryRandomId(){
+ try{const b=new Uint8Array(16);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('')}
+ catch(e){return (Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,40)}
+}
+function telemetrySession(){
+ if(telemetrySessionId)return telemetrySessionId;
+ try{telemetrySessionId=sessionStorage.getItem('rr_anon_session_v1')||'';
+ if(!/^[a-zA-Z0-9_-]{18,72}$/.test(telemetrySessionId)){
+  telemetrySessionId=telemetryRandomId();sessionStorage.setItem('rr_anon_session_v1',telemetrySessionId);
+ }}catch(e){telemetrySessionId=telemetryRandomId()}
+ return telemetrySessionId;
+}
+function trackGameEvent(event,extra={}){
+ try{
+  const data={event,session:telemetrySession(),id:telemetryRandomId(),
+   device:window.matchMedia&&window.matchMedia('(pointer:coarse)').matches?'mobile':'desktop',...extra};
+  fetch('/api/telemetry',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(data),keepalive:true}).catch(()=>{});
+ }catch(e){} // Telemetry must never affect gameplay or the menu.
+}
+trackGameEvent('visit');
+
 const ONLINE_CACHE='roboti_online_scores_v1', ONLINE_QUEUE='roboti_online_pending_v1';
 let onlineLeaders=[], onlineReady=false, onlineBusy=false;
 const syncBadge=()=>document.getElementById('onlineStatus');
@@ -695,7 +719,7 @@ async function saveOnlineResult(entry){
 function modeTo(to){mode=to;menu.classList.toggle('hidden',to!=='menu');hud.classList.toggle('hidden',!(to==='running'||to==='countdown'));controls.classList.toggle('hidden',to!=='running');finish.classList.toggle('hidden',to!=='finished');records.classList.toggle('hidden',to!=='records');pause.classList.toggle('hidden',to!=='paused');$('countdown').classList.toggle('hidden',to!=='countdown');updateAmbient();syncMusic();}
 function initRun(){nearMisses=0;lastWorldIndex=0;cinemaZoom=1;cinemaTilt=0;previewRequested=false;try{chorusAudio.pause();chorusAudio.currentTime=0}catch(e){}ensureAudio();lastSectorName='';lastScrape=-10;screenFlash=0;musicNextTime=0;musicStep=0;
 sledLean=0;sledLeanVelocity=0;sledBounce=0;sledBounceVelocity=0;sledSquash=0;sledSquashVelocity=0;reactionEnd=-1;updateAmbient();playerName=($('playerName').value.trim().replace(/\s+/g,' ').slice(0,16)||'Viesis');saveName(playerName);progress=0;prevProgress=0;speed=112;lateral=0;latVel=0;cleanStreak=0;bestCleanStreak=0;cleanLevel=0;peakSpeed=112;bumps=0;stars=0;gifts=0;combo=0;bestCombo=0;starPoints=0;giftPoints=0;stylePoints=0;bonusCharged=0;boostTime=0;elapsed=0;shake=0;lastWall=-10;lastMilestone=0;particles=[];makeObjects();resetNewRace();countdownTime=2.75;countdownShown='';$('cleanFill').style.width='0%';$('cleanTime').textContent='0,0 s · +0 km/h';$('cleanLabel').textContent='❄️ TĪRS BRAUCIENS';$('cleanPanel').classList.remove('hot');$('hudSpeed').classList.remove('fast');modeTo('countdown');beep(540,.11);$('hudPoints').textContent='0';$('progress').style.width='0%';$('boost').style.setProperty('--charge','0%');$('boost').classList.remove('ready');}
-function runStart(){modeTo('running');musicWasRunning=false;updateAmbient();react('😄','AIZIET!',1.1);showToast('LAIŽAM LEJĀ! 🛷',1.25);beep(880,.16,'triangle',.055)}
+function runStart(){modeTo('running');musicWasRunning=false;updateAmbient();react('😄','AIZIET!',1.1);showToast('LAIŽAM LEJĀ! 🛷',1.25);beep(880,.16,'triangle',.055);trackGameEvent('start')}
 function hitWall(){if(elapsed-lastWall<.65)return;lastWall=elapsed;bumps++;combo=0;cleanStreak=0;cleanLevel=0;boostTime=0;speed=Math.max(82,speed*.73-22);stylePoints=Math.max(0,stylePoints-100);shake=11;impactSound();nudgeSled(1.65);react('😵','AI, BORTS!',1.1);showToast('BORTS! 💥 ĀTRUMS KRĪT');emit(SIZE.w/2+lateral*SIZE.scale,SIZE.playerY,20,'snow');try{navigator.vibrate?.(45)}catch(e){}}
 function collect(ob){ob.taken=true;let p=xyAt(ob.z);if(ob.kind==='ice'){bumps++;cleanStreak=0;cleanLevel=0;boostTime=0;speed=Math.max(82,speed*.73-20);stylePoints=Math.max(0,stylePoints-80);combo=0;shake=13;impactSound();nudgeSled(1.9);react('😱','LEDUS!',1.25);showToast('LEDUS BLUĶIS! 💥');emit(p.x+ob.lane*SIZE.scale,p.y,20,'snow');try{navigator.vibrate?.(55)}catch(e){};return}
 if(ob.kind==='star'){stars++;combo++;bestCombo=Math.max(bestCombo,combo);let gain=100+Math.min(combo-1,5)*25;starPoints+=gain;bonusCharged=clamp(bonusCharged+.20,0,1);showToast(combo>=3?`⭐ KOMBO x${Math.min(combo,6)}! +${gain}`:`⭐ +${gain}`, .72);if(combo===2||combo===4){react('🤩','SUPER!',.75);nudgeSled(.25)}beep(730+combo*38,.12,'triangle',.04);emit(p.x+ob.lane*SIZE.scale,p.y,12,'star')}else{gifts++;combo++;giftPoints+=230;bonusCharged=clamp(bonusCharged+.39,0,1);showToast('🎁 SUPER DĀVANA +230!',1);react('😍','DĀVANA!',.95);nudgeSled(.42);beep(960,.17,'triangle',.063);emit(p.x+ob.lane*SIZE.scale,p.y,22,'star')}}
@@ -782,7 +806,7 @@ $('finishBadge').classList.toggle('hidden',!personalBest);
  $('finishTitle').textContent=rank===1&&personalBest?'ČEMPIONS!':'FINIŠS!';
  $('finishIcon').textContent=rank===1&&personalBest?'🥇🎄':'🏁🛷';
  renderFinishTournament(oldLeaders,list,rank,personalBest,finishedAt);
- modeTo('finished');updateAmbient();fanfare();
+ modeTo('finished');updateAmbient();fanfare();trackGameEvent('finish',{time:finishedAt});
   // Server is the only persistent leaderboard. Pending submissions retry automatically.
   $('finishBadge').classList.add('hidden');
   $('finishTitle').textContent='FINIŠS!';
