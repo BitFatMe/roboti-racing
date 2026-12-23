@@ -151,7 +151,7 @@ module.exports = function createAnalytics(db, options = {}) {
           return out;
         }, {visits:0,sessions:0,starts:0,finishes:0,finish_time_cs:0,mobile_visits:0,mobile_starts:0,mobile_finishes:0});
         const board = db.prepare('SELECT name,time_cs AS timeCs FROM highscores ORDER BY time_cs ASC,score DESC,bumps ASC LIMIT 10').all();
-        return json(res,200,{updatedAt:new Date().toISOString(),timezone:'Europe/Riga',totals,days,board});
+        json(res,200,{updatedAt:new Date().toISOString(),timezone:'Europe/Riga',totals,days,board});return true;
       }
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
         'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
