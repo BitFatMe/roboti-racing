@@ -13,9 +13,9 @@ catch (err) { console.warn('Country database unavailable; country will be Unknow
 module.exports = function createAnalytics(db, options = {}) {
   const password = options.password || process.env.ANALYTICS_PASSWORD || '';
   const countryForRequest = req => {
-    // Railway forwards the client IP to the app. A spoofed X-Forwarded-For header
+    // Railway provides the client IP via X-Real-IP. A spoofed forwarded header
     // could affect statistics, but is never used for authentication or access control.
-    const value = req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || req.socket.remoteAddress || '';
+    const value = req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
     let ip = String(Array.isArray(value)?value[0]:value).split(',')[0].trim();
     if (ip.startsWith('[')) ip=ip.slice(1,ip.indexOf(']')>0?ip.indexOf(']'):undefined);
     if (ip.startsWith('::ffff:')) ip=ip.slice(7);
