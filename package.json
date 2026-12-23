@@ -1,0 +1,12 @@
+{
+  "name": "roboti-racing-christmas-challenge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Roboti Racing V17 with shared leaderboard",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js"
+  }
+}
