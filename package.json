@@ -8,5 +8,8 @@
   },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.js"
+  },
+  "dependencies": {
+    "geoip-country": "5.0.202612190236"
   }
 }

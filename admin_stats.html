@@ -16,8 +16,8 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0 23px}.card{padding:18px;border:1px solid #4967858c;border-radius:15px;background:#163150b5;box-shadow:0 5px 26px #00102150}.metric{font-size:clamp(24px,3vw,35px);letter-spacing:-.03em;font-weight:900;line-height:1.12;margin-top:8px;font-variant-numeric:tabular-nums}.card label{font-size:13px;color:#b8d7e9;font-weight:800}.card small{display:block;color:#a8bed3;font-size:11px;margin-top:7px}
 .section{border:1px solid #48678489;border-radius:15px;background:#102845c4;padding:18px;margin:18px 0}.sectionhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#bdcfe1}.dot{display:inline-block;width:9px;height:9px;border-radius:4px;margin-right:5px}.dot.visits{background:#7fddf6}.dot.starts{background:#fac77e}.dot.finishes{background:#a5dda9}
 .chartScroller{overflow-x:auto;max-width:100%;margin-top:20px;padding-bottom:8px}.chart{height:200px;display:flex;gap:11px;align-items:stretch;min-width:420px;padding-top:10px}.day{display:flex;flex:1;min-width:28px;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}.bars{width:100%;height:166px;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid #6584aa99;padding-bottom:2px}.bar{width:29%;min-width:4px;border-radius:4px 4px 1px 1px;opacity:.95}.bar.visits{background:#7fddf6}.bar.starts{background:#fac77e}.bar.finishes{background:#a5dda9}.date{font-size:11px;color:#a9bad0;white-space:nowrap}.empty{padding:25px 0;color:#a6bfd3}
-.tables{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #54719455}th{color:#9edce9;font-size:11px;text-transform:uppercase;letter-spacing:.05em}td{font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}td.right,th.right{text-align:right}.status{font-size:12px;color:#b7c8db}.note{font-size:12px;color:#9eb0c8;line-height:1.6;margin:20px 2px}
-@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.tables{grid-template-columns:1fr}}
+.tables{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.scroll{overflow-x:auto}.countryScroll{max-height:390px;overflow:auto}.geoBarTrack{background:#1c3e60;height:8px;min-width:76px;border-radius:20px;overflow:hidden}.geoBar{display:block;height:100%;border-radius:20px;background:#88dff4}.geoName{display:flex;align-items:center;gap:8px;min-width:160px}.geoFlag{font-size:21px}.geoSummary{font-size:13px;color:#b9e8ee;margin:8px 0 14px}.countryPanel{margin-top:16px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #54719455}th{color:#9edce9;font-size:11px;text-transform:uppercase;letter-spacing:.05em}td{font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}td.right,th.right{text-align:right}.status{font-size:12px;color:#b7c8db}.note{font-size:12px;color:#9eb0c8;line-height:1.6;margin:20px 2px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.tables{grid-template-columns:minmax(0,1fr)}.section{min-width:0}}
 @media(max-width:440px){.cards{gap:9px}.card{padding:13px}.metric{font-size:27px}.section{padding:13px}}
 </style>
 </head>
@@ -33,11 +33,16 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
  <div class="sectionhead"><h2>Activity over time</h2><div class="legend"><span><i class="dot visits"></i>Visits</span><span><i class="dot starts"></i>Races started</span><span><i class="dot finishes"></i>Finished</span></div></div>
  <div class="chartScroller"><div class="chart" id="chart"></div></div>
 </section>
+<section class="section countryPanel" id="countryPanel">
+ <div class="sectionhead"><h2>Countries around the world</h2><span class="status">Approximate country from IP, not GPS</span></div>
+ <div class="geoSummary" id="geoSummary">Waiting for country data...</div>
+ <div class="scroll countryScroll"><table><thead><tr><th>Country</th><th class="right">Visits</th><th class="right">Sessions</th><th class="right">Races</th><th class="right">Finishes</th><th>Activity</th></tr></thead><tbody id="countryRows"></tbody></table></div>
+</section>
 <div class="tables">
  <section class="section"><h2>Daily statistics</h2><div class="scroll"><table><thead><tr><th>Date</th><th class="right">Visits</th><th class="right">Sessions</th><th class="right">Starts</th><th class="right">Finishes</th></tr></thead><tbody id="daily"></tbody></table></div></section>
  <section class="section"><h2>Fastest family records</h2><div class="scroll"><table><thead><tr><th>Place</th><th>Name</th><th class="right">Time</th></tr></thead><tbody id="records"></tbody></table></div></section>
 </div>
-<p class="note">Visitor counts are approximate anonymous browser sessions, not verified people. Refreshing a page counts another visit. Data is first-party: no advertising trackers, visitor names, IP addresses or user agents are stored by this analytics feature. Daily reporting follows Latvia time. Tracking began when the analytics update was deployed; previous visits and races cannot be reconstructed here.</p>
+<p class="note">Visitor counts are approximate anonymous browser sessions, not verified people. Refreshing a page counts another visit. Country is estimated locally from each request IP; the IP itself is not stored in our analytics database or sent to a third-party lookup. A VPN or network routing can make the country inaccurate. Older visits and races have no country history. Country lookup data: <a href="https://www.maxmind.com" target="_blank" rel="noopener noreferrer" style="color:#94e4fa">MaxMind GeoLite2</a>. Daily reporting follows Latvia time.</p>
 </main>
 <script>
 'use strict';
@@ -47,7 +52,7 @@ const nf=n=>new Intl.NumberFormat('en').format(n);
 const compact=n=>n===null?'--':nf(n);
 const time=cs=>Number.isFinite(cs)?(cs/100).toFixed(2)+' s':'--';
 const pct=(a,b)=>b?Math.min(999,Math.round(a/b*100))+'%':'0%';
-const cut=(rows,period)=>{if(period==='all')return rows;const today=new Date();const since=new Date(today.getTime()-(+period-1)*86400000).toISOString().slice(0,10);return rows.filter(r=>r.day>=since)};
+const cut=(rows,period)=>{if(period==='all')return rows;const now=new Date();const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Riga',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);const since=new Date(today+'T12:00:00Z');since.setUTCDate(since.getUTCDate()-(+period-1));const first=since.toISOString().slice(0,10);return rows.filter(r=>r.day>=first)};
 function makeCard(label,value,note){const el=document.createElement('div');el.className='card';const l=document.createElement('label');l.textContent=label;const v=document.createElement('div');v.className='metric';v.textContent=value;const sm=document.createElement('small');sm.textContent=note;el.append(l,v,sm);return el;}
 function show(){if(!dataset)return;const period=$('period').value;const dates=cut(dataset.days,period);const t=dates.reduce((a,r)=>{for(const k of ['visits','sessions','starts','finishes','finish_time_cs','mobile_visits','mobile_starts','mobile_finishes'])a[k]+=(r[k]||0);return a},{visits:0,sessions:0,starts:0,finishes:0,finish_time_cs:0,mobile_visits:0,mobile_starts:0,mobile_finishes:0});
  const fastest=dataset.board[0]?.timeCs;
@@ -64,6 +69,23 @@ function show(){if(!dataset)return;const period=$('period').value;const dates=cu
  if(!visible.length){chart.classList.add('empty');chart.textContent='No visits have been recorded for this period yet.'}else{chart.classList.remove('empty');chart.style.minWidth=Math.max(420,visible.length*36)+'px';for(const r of visible){const day=document.createElement('div');day.className='day';const bars=document.createElement('div');bars.className='bars';for(const k of ['visits','starts','finishes']){const b=document.createElement('div');b.className='bar '+k;b.style.height=Math.max(r[k]?3:0,r[k]/max*155)+'px';b.title=r.day+': '+k+' '+r[k];bars.appendChild(b)}const label=document.createElement('span');label.className='date';label.textContent=r.day.slice(5);day.append(bars,label);chart.appendChild(day)}}
  const daily=$('daily');daily.replaceChildren();for(const r of dates.slice(-30).reverse()){const row=daily.insertRow();for(const [i,v] of [r.day,r.visits,r.sessions,r.starts,r.finishes].entries()){const cell=row.insertCell();cell.textContent=i?nf(v):v;if(i)cell.className='right'}}
  if(!daily.children.length){const row=daily.insertRow(),cell=row.insertCell();cell.colSpan=5;cell.textContent='No data yet.'}
+ const countryRows=$('countryRows');countryRows.replaceChildren();
+ const group=new Map();const cd=cut(dataset.countryDays||[],period);
+ for(const row of cd){const key=/^[A-Z]{2}$/.test(row.country)?row.country:'ZZ';let agg=group.get(key);
+  if(!agg){agg={country:key,visits:0,sessions:0,starts:0,finishes:0};group.set(key,agg)}
+  for(const field of ['visits','sessions','starts','finishes'])agg[field]+=Number(row[field])||0;
+ }
+ const ranked=Array.from(group.values()).sort((a,b)=>(a.country==='ZZ')-(b.country==='ZZ')||b.visits-a.visits||b.starts-a.starts||a.country.localeCompare(b.country));
+ let countryNames;try{countryNames=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){countryNames=null}
+ const labelOf=c=>c==='ZZ'?'Unknown / VPN':(countryNames?.of(c)||c);
+ const flagOf=c=>c==='ZZ'?'\u{1F30D}':Array.from(c).map(x=>String.fromCodePoint(127397+x.charCodeAt(0))).join('');
+ const maxVisits=Math.max(1,...ranked.map(c=>c.visits));
+ for(const c of ranked){const tr=countryRows.insertRow();const country=tr.insertCell();const cell=document.createElement('span');cell.className='geoName';const flag=document.createElement('span');flag.className='geoFlag';flag.textContent=flagOf(c.country);const name=document.createElement('span');name.textContent=labelOf(c.country);cell.append(flag,name);country.appendChild(cell);
+  for(const field of ['visits','sessions','starts','finishes']){const td=tr.insertCell();td.className='right';td.textContent=nf(c[field])}
+  const activity=tr.insertCell();const rail=document.createElement('div');rail.className='geoBarTrack';const bar=document.createElement('span');bar.className='geoBar';bar.style.width=(c.visits/maxVisits*100).toFixed(1)+'%';rail.appendChild(bar);activity.appendChild(rail);
+ }
+ if(!ranked.length){const tr=countryRows.insertRow();const td=tr.insertCell();td.colSpan=6;td.textContent='No country data yet. Play a race to begin tracking.'}
+ const known=ranked.filter(c=>c.country!=='ZZ');$('geoSummary').textContent=known.length+' '+(known.length===1?'country':'countries')+' reached | '+(known.length?'Most visits: '+labelOf(known[0].country):'First visits will appear here')+(group.has('ZZ')?' | Unknown locations: '+nf(group.get('ZZ').visits):'');
  const records=$('records');records.replaceChildren();dataset.board.forEach((v,i)=>{const row=records.insertRow();for(const [j,text] of [i+1,v.name,time(v.timeCs)].entries()){const cell=row.insertCell();cell.textContent=text;if(j===2)cell.className='right'}});if(!records.children.length){const row=records.insertRow();const c=row.insertCell();c.colSpan=3;c.textContent='No records yet.'}
  $('status').textContent='Updated '+new Date(dataset.updatedAt).toLocaleString('en-GB',{timeZone:'Europe/Riga',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'})+' (Latvia time)';
 }

@@ -4,9 +4,28 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const net = require('node:net');
+// Country-only IP lookup runs locally; full visitor IPs never enter our analytics database.
+let geoip;
+try { geoip = require('geoip-country'); }
+catch (err) { console.warn('Country database unavailable; country will be Unknown:', err.message); }
 
 module.exports = function createAnalytics(db, options = {}) {
   const password = options.password || process.env.ANALYTICS_PASSWORD || '';
+  const countryForRequest = req => {
+    // Railway forwards the client IP to the app. A spoofed X-Forwarded-For header
+    // could affect statistics, but is never used for authentication or access control.
+    const value = req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || req.socket.remoteAddress || '';
+    let ip = String(Array.isArray(value)?value[0]:value).split(',')[0].trim();
+    if (ip.startsWith('[')) ip=ip.slice(1,ip.indexOf(']')>0?ip.indexOf(']'):undefined);
+    if (ip.startsWith('::ffff:')) ip=ip.slice(7);
+    if (net.isIP(ip)===0 && /^\d{1,3}(?:\.\d{1,3}){3}:\d{1,5}$/.test(ip)) ip=ip.split(':')[0];
+    if (!net.isIP(ip)||!geoip) return 'ZZ';
+    try {
+      const country = geoip.lookup(ip)?.country;
+      return /^[A-Z]{2}$/.test(country||'') ? country : 'ZZ';
+    } catch { return 'ZZ'; }
+  };
   const dateFormatter = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Europe/Riga', year: 'numeric', month: '2-digit', day: '2-digit'
   });
@@ -23,6 +42,19 @@ module.exports = function createAnalytics(db, options = {}) {
       mobile_starts INTEGER NOT NULL DEFAULT 0,
       mobile_finishes INTEGER NOT NULL DEFAULT 0
     );
+    CREATE TABLE IF NOT EXISTS analytics_country_daily (
+      day TEXT NOT NULL, country TEXT NOT NULL,
+      visits INTEGER NOT NULL DEFAULT 0,
+      sessions INTEGER NOT NULL DEFAULT 0,
+      starts INTEGER NOT NULL DEFAULT 0,
+      finishes INTEGER NOT NULL DEFAULT 0,
+      finish_time_cs INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY(day,country)
+    );
+    CREATE TABLE IF NOT EXISTS analytics_country_sessions (
+      day TEXT NOT NULL, country TEXT NOT NULL, session_id TEXT NOT NULL,
+      PRIMARY KEY(day,country,session_id)
+    );
     CREATE TABLE IF NOT EXISTS analytics_session_days (
       day TEXT NOT NULL, session_id TEXT NOT NULL,
       PRIMARY KEY(day,session_id)
@@ -33,6 +65,18 @@ module.exports = function createAnalytics(db, options = {}) {
   `);
   const insertEvent = db.prepare('INSERT OR IGNORE INTO analytics_event_dedupe(event_id,day) VALUES(?,?)');
   const insertSession = db.prepare('INSERT OR IGNORE INTO analytics_session_days(day,session_id) VALUES(?,?)');
+  const geoSession = db.prepare('INSERT OR IGNORE INTO analytics_country_sessions(day,country,session_id) VALUES(?,?,?)');
+  const addCountryStats = db.prepare(`
+    INSERT INTO analytics_country_daily(day,country,visits,sessions,starts,finishes,finish_time_cs)
+    VALUES(?,?,?,?,?,?,?)
+    ON CONFLICT(day,country) DO UPDATE SET
+    visits=visits+excluded.visits,
+    sessions=sessions+excluded.sessions,
+    starts=starts+excluded.starts,
+    finishes=finishes+excluded.finishes,
+    finish_time_cs=finish_time_cs+excluded.finish_time_cs
+  `);
+  const countryDays = db.prepare('SELECT day,country,visits,sessions,starts,finishes,finish_time_cs FROM analytics_country_daily ORDER BY day,country');
   const addStats = db.prepare(`
     INSERT INTO analytics_daily(day,visits,sessions,starts,finishes,finish_time_cs,mobile_visits,mobile_starts,mobile_finishes)
     VALUES(?,?,?,?,?,?,?,?,?)
@@ -49,6 +93,7 @@ module.exports = function createAnalytics(db, options = {}) {
   const allDays = db.prepare('SELECT * FROM analytics_daily ORDER BY day ASC');
   const oldest = db.prepare("DELETE FROM analytics_session_days WHERE day < ?");
   const oldestEvents = db.prepare("DELETE FROM analytics_event_dedupe WHERE day < ?");
+  const oldestCountrySessions = db.prepare("DELETE FROM analytics_country_sessions WHERE day < ?");
   let lastPrune = '';
   function prune(today) {
     if (lastPrune === today) return;
@@ -56,6 +101,7 @@ module.exports = function createAnalytics(db, options = {}) {
     const cutoff = new Date(Date.now() - 45*86400000).toISOString().slice(0,10);
     oldest.run(cutoff);
     oldestEvents.run(cutoff);
+    oldestCountrySessions.run(cutoff);
   }
   function json(res, status, value) {
     res.writeHead(status, {'Content-Type':'application/json; charset=utf-8',
@@ -89,7 +135,7 @@ module.exports = function createAnalytics(db, options = {}) {
     if (data.event === 'finish' && (!Number.isSafeInteger(cs) || cs < 1300 || cs > 360000)) return null;
     return {event:data.event,session:data.session,id:data.id,device:data.device,cs};
   }
-  function record(data) {
+  function record(data, country = 'ZZ') {
     const e = validEvent(data);
     if (!e) return false;
     const today = dayNow();
@@ -101,6 +147,8 @@ module.exports = function createAnalytics(db, options = {}) {
         const firstSession = insertSession.run(today,e.session).changes === 1;
         const v=+(e.event==='visit'),s=+(e.event==='start'),f=+(e.event==='finish'),m=+(e.device==='mobile');
         addStats.run(today,v,+firstSession,s,f,e.cs,v*m,s*m,f*m);
+        const geoFirstSession=geoSession.run(today,country,e.session).changes===1;
+        addCountryStats.run(today,country,v,+geoFirstSession,s,f,e.cs);
       }
       db.exec('COMMIT');
     } catch (error) {
@@ -136,7 +184,7 @@ module.exports = function createAnalytics(db, options = {}) {
         let data;try {data=JSON.parse(body)}catch(_) {json(res,400,{error:'Bad JSON'});return}
         if (!validEvent(data)) {json(res,400,{error:'Invalid event'});return}
         if (limited(data.session)) {json(res,429,{error:'Too many events'});return}
-        record(data);json(res,200,{ok:true});
+        record(data,countryForRequest(req));json(res,200,{ok:true});
       });
       return true;
     }
@@ -151,7 +199,7 @@ module.exports = function createAnalytics(db, options = {}) {
           return out;
         }, {visits:0,sessions:0,starts:0,finishes:0,finish_time_cs:0,mobile_visits:0,mobile_starts:0,mobile_finishes:0});
         const board = db.prepare('SELECT name,time_cs AS timeCs FROM highscores ORDER BY time_cs ASC,score DESC,bumps ASC LIMIT 10').all();
-        json(res,200,{updatedAt:new Date().toISOString(),timezone:'Europe/Riga',totals,days,board});return true;
+        json(res,200,{updatedAt:new Date().toISOString(),timezone:'Europe/Riga',totals,days,board,countryDays:countryDays.all()});return true;
       }
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
         'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
