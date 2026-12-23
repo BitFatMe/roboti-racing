@@ -230,7 +230,7 @@ body.lite-graphics #snowFX{display:none!important}
 <div id="runHighlights" class="runHighlights" aria-label="Brauciena sasniegumi"></div><p id="raceStats"></p><p id="finishExtra" class="finishExtra"></p>
 <div id="finishRival" class="finishRival"></div><div id="finishStandings" class="finishStandings"></div>
 <button class="btn play" id="btnAgain">↻ VĒLREIZ!</button>
-<div class="finishActions"><button class="btn red sm" id="btnFinishRecords">🏆 REKORDI</button></div>
+<div class="finishActions"><button class="btn red sm" id="btnFinishRecords">🏆 TOP 20</button></div>
 <button class="secondary" id="btnFinishMenu" style="width:100%;margin-top:10px">← Sākuma ekrāns</button>
 </div>
 </section>
@@ -831,7 +831,7 @@ function renderFinishTournament(previous,current,rank,isBest,finishedAt){
 }
 function renderPodium(arr){let p=$('podium');p.replaceChildren();if(!arr.length){p.classList.add('hidden');return}p.classList.remove('hidden');for(const i of [1,0,2]){const v=arr[i];if(!v)continue;let col=document.createElement('div');col.className='podiumPlace '+(['first','second','third'][i]);let medal=document.createElement('div'),name=document.createElement('div'),points=document.createElement('div'),base=document.createElement('div');medal.className='podiumMedal';medal.textContent=['🥇','🥈','🥉'][i];name.className='podiumName';name.textContent=v.name||'Braucējs';points.className='podiumScore';points.textContent=formatTime(raceTime(v));base.className='podiumBase';base.textContent=String(i+1);col.append(medal,name,points,base);p.appendChild(col)}}
 
-function showRecords(from){nextReturn=from;$('recordList').replaceChildren();let arr=leaders().slice(0,10),html='';if(!arr.length)html='<p style="text-align:center;padding:22px 4px">Vēl nav neviena rekorda! 🎄<br/>Esi pirmais, kurš uzvar rūķu trasi.</p>';
+function showRecords(from){nextReturn=from;$('recordList').replaceChildren();let arr=leaders().slice(0,20),html='';if(!arr.length)html='<p style="text-align:center;padding:22px 4px">Vēl nav neviena rekorda! 🎄<br/>Esi pirmais, kurš uzvar rūķu trasi.</p>';
 else arr.forEach((v,i)=>{const el=document.createElement('div');el.className='record-row';const rank=document.createElement('b');rank.className='rank';rank.textContent=['🥇','🥈','🥉'][i]||`${i+1}.`;const name=document.createElement('div');name.className='person';name.textContent=v.name||'Braucējs';const sub=document.createElement('small');sub.textContent=`⭐ ${Number(v.stars)||0}   🎁 ${Number(v.gifts)||0}   💥 ${Number(v.bumps)||0}`+(v.peakKmh?`   🚀 ${v.peakKmh} km/h`:'')+(Number.isFinite(Number(v.score))?`   🎯 ${fmt(v.score)} pkt`:'')+(Number(v.perfectTurns)?`   ✨ ${v.perfectTurns}`:'')+(Number(v.nearMisses)?`   😎 ${v.nearMisses}`:'');name.appendChild(sub);const points=document.createElement('b');points.className='points';points.textContent=formatTime(raceTime(v));el.append(rank,name,points);$('recordList').appendChild(el)});if(!arr.length)$('recordList').innerHTML=html;renderPodium(arr);modeTo('records')}
 function pauseGame(){if(mode==='running'||mode==='countdown'){modeTo('paused');resetPointers()}else if(mode==='paused'){modeTo('running')}}
 function resetPointers(){pointerL=pointerR=false;$('left').classList.remove('pressed');$('right').classList.remove('pressed')}
