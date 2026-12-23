@@ -1,0 +1,165 @@
+'use strict';
+// Small, first-party, anonymous analytics for the family Christmas game.
+// This module never stores IP addresses, names, browser fingerprints, or user agents.
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+
+module.exports = function createAnalytics(db, options = {}) {
+  const password = options.password || process.env.ANALYTICS_PASSWORD || '';
+  const dateFormatter = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Riga', year: 'numeric', month: '2-digit', day: '2-digit'
+  });
+  const dayNow = () => dateFormatter.format(new Date());
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS analytics_daily (
+      day TEXT PRIMARY KEY,
+      visits INTEGER NOT NULL DEFAULT 0,
+      sessions INTEGER NOT NULL DEFAULT 0,
+      starts INTEGER NOT NULL DEFAULT 0,
+      finishes INTEGER NOT NULL DEFAULT 0,
+      finish_time_cs INTEGER NOT NULL DEFAULT 0,
+      mobile_visits INTEGER NOT NULL DEFAULT 0,
+      mobile_starts INTEGER NOT NULL DEFAULT 0,
+      mobile_finishes INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS analytics_session_days (
+      day TEXT NOT NULL, session_id TEXT NOT NULL,
+      PRIMARY KEY(day,session_id)
+    );
+    CREATE TABLE IF NOT EXISTS analytics_event_dedupe (
+      event_id TEXT PRIMARY KEY, day TEXT NOT NULL
+    );
+  `);
+  const insertEvent = db.prepare('INSERT OR IGNORE INTO analytics_event_dedupe(event_id,day) VALUES(?,?)');
+  const insertSession = db.prepare('INSERT OR IGNORE INTO analytics_session_days(day,session_id) VALUES(?,?)');
+  const addStats = db.prepare(`
+    INSERT INTO analytics_daily(day,visits,sessions,starts,finishes,finish_time_cs,mobile_visits,mobile_starts,mobile_finishes)
+    VALUES(?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(day) DO UPDATE SET
+    visits=visits+excluded.visits,
+    sessions=sessions+excluded.sessions,
+    starts=starts+excluded.starts,
+    finishes=finishes+excluded.finishes,
+    finish_time_cs=finish_time_cs+excluded.finish_time_cs,
+    mobile_visits=mobile_visits+excluded.mobile_visits,
+    mobile_starts=mobile_starts+excluded.mobile_starts,
+    mobile_finishes=mobile_finishes+excluded.mobile_finishes
+  `);
+  const allDays = db.prepare('SELECT * FROM analytics_daily ORDER BY day ASC');
+  const oldest = db.prepare("DELETE FROM analytics_session_days WHERE day < ?");
+  const oldestEvents = db.prepare("DELETE FROM analytics_event_dedupe WHERE day < ?");
+  let lastPrune = '';
+  function prune(today) {
+    if (lastPrune === today) return;
+    lastPrune = today;
+    const cutoff = new Date(Date.now() - 45*86400000).toISOString().slice(0,10);
+    oldest.run(cutoff);
+    oldestEvents.run(cutoff);
+  }
+  function json(res, status, value) {
+    res.writeHead(status, {'Content-Type':'application/json; charset=utf-8',
+      'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+    res.end(JSON.stringify(value));
+  }
+  function deny(res) {
+    res.writeHead(401, {'WWW-Authenticate':'Basic realm="Roboti Racing private stats", charset="UTF-8"',
+      'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store',
+      'X-Robots-Tag':'noindex, nofollow'});
+    res.end('Private statistics. Login as owner with your stats password.');
+  }
+  function authorized(req) {
+    if (!password) return false;
+    const header = req.headers.authorization || '';
+    if (!header.startsWith('Basic ')) return false;
+    let decoded;
+    try { decoded = Buffer.from(header.slice(6),'base64').toString('utf8'); }
+    catch (_) { return false; }
+    const expected = Buffer.from('owner:'+password,'utf8');
+    const actual = Buffer.from(decoded,'utf8');
+    return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+  }
+  function validEvent(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+    if (!['visit','start','finish'].includes(data.event)) return null;
+    if (typeof data.session !== 'string' || !/^[a-zA-Z0-9_-]{18,72}$/.test(data.session)) return null;
+    if (typeof data.id !== 'string' || !/^[a-zA-Z0-9_-]{18,72}$/.test(data.id)) return null;
+    if (!['mobile','desktop'].includes(data.device)) return null;
+    const cs = data.event === 'finish' ? Math.round(Number(data.time)*100) : 0;
+    if (data.event === 'finish' && (!Number.isSafeInteger(cs) || cs < 1300 || cs > 360000)) return null;
+    return {event:data.event,session:data.session,id:data.id,device:data.device,cs};
+  }
+  function record(data) {
+    const e = validEvent(data);
+    if (!e) return false;
+    const today = dayNow();
+    prune(today);
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const firstEvent = insertEvent.run(e.id,today).changes === 1;
+      if (firstEvent) {
+        const firstSession = insertSession.run(today,e.session).changes === 1;
+        const v=+(e.event==='visit'),s=+(e.event==='start'),f=+(e.event==='finish'),m=+(e.device==='mobile');
+        addStats.run(today,v,+firstSession,s,f,e.cs,v*m,s*m,f*m);
+      }
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+    return true;
+  }
+  const hitBuckets = new Map();
+  function limited(session) {
+    const now = Date.now();
+    let events = (hitBuckets.get(session) || []).filter(t => now - t < 60000);
+    if (events.length >= 30) return true;
+    events.push(now);
+    hitBuckets.set(session,events);
+    if (hitBuckets.size > 2000) hitBuckets.clear();
+    return false;
+  }
+  function handle(req,res,pathname) {
+    if (req.method==='POST' && pathname==='/api/telemetry') {
+      // Same-origin only. Browser requests do not need cookies or an analytics SDK.
+      const origin = req.headers.origin;
+      if (origin && new URL(origin).host !== req.headers.host) {
+        json(res,403,{error:'Origin not allowed'}); return true;
+      }
+      if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json') {
+        json(res,415,{error:'JSON required'});return true;
+      }
+      let body = '',tooLarge=false;
+      req.on('data', chunk => { body += chunk; if (body.length > 1024) {tooLarge=true;req.destroy();} });
+      req.on('end', () => {
+        if (tooLarge) return;
+        let data;try {data=JSON.parse(body)}catch(_) {json(res,400,{error:'Bad JSON'});return}
+        if (!validEvent(data)) {json(res,400,{error:'Invalid event'});return}
+        if (limited(data.session)) {json(res,429,{error:'Too many events'});return}
+        record(data);json(res,200,{ok:true});
+      });
+      return true;
+    }
+    if (pathname==='/stats' || pathname==='/stats/' || pathname==='/api/stats') {
+      if (!password) {json(res,404,{error:'Not available'});return true}
+      if (!authorized(req)) {deny(res);return true}
+      if (req.method !== 'GET') {json(res,405,{error:'Method not allowed'});return true}
+      if (pathname==='/api/stats') {
+        const days = allDays.all();
+        const totals = days.reduce((out,row) => {
+          for (const key of ['visits','sessions','starts','finishes','finish_time_cs','mobile_visits','mobile_starts','mobile_finishes']) out[key]+=row[key];
+          return out;
+        }, {visits:0,sessions:0,starts:0,finishes:0,finish_time_cs:0,mobile_visits:0,mobile_starts:0,mobile_finishes:0});
+        const board = db.prepare('SELECT name,time_cs AS timeCs FROM highscores ORDER BY time_cs ASC,score DESC,bumps ASC LIMIT 10').all();
+        return json(res,200,{updatedAt:new Date().toISOString(),timezone:'Europe/Riga',totals,days,board});
+      }
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
+        'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
+        'X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"frame-ancestors 'none'"});
+      fs.createReadStream(path.join(__dirname,'admin_stats.html')).pipe(res);
+      return true;
+    }
+    return false;
+  }
+  return {handle,record};
+};
