@@ -90,6 +90,13 @@ module.exports = function createAnalytics(db, options = {}) {
     mobile_starts=mobile_starts+excluded.mobile_starts,
     mobile_finishes=mobile_finishes+excluded.mobile_finishes
   `);
+  const runSelect = 'SELECT id,name,time_cs AS timeCs,score,stars,gifts,bumps,perfect_turns AS perfectTurns,near_misses AS nearMisses,peak_kmh AS peakKmh,created_at AS createdAt FROM race_attempts';
+  const attemptRecent = db.prepare(runSelect+' ORDER BY id DESC LIMIT 200 OFFSET ?');
+  const attemptFast = db.prepare(runSelect+' ORDER BY time_cs ASC,score DESC,bumps ASC,id ASC LIMIT 200 OFFSET ?');
+  const attemptPlayerRecent = db.prepare(runSelect+' WHERE name_key=? ORDER BY id DESC LIMIT 200 OFFSET ?');
+  const attemptPlayerFast = db.prepare(runSelect+' WHERE name_key=? ORDER BY time_cs ASC,score DESC,bumps ASC,id ASC LIMIT 200 OFFSET ?');
+  const countAttempts = db.prepare('SELECT COUNT(*) AS n FROM race_attempts');
+  const countPlayerAttempts = db.prepare('SELECT COUNT(*) AS n FROM race_attempts WHERE name_key=?');
   const allDays = db.prepare('SELECT * FROM analytics_daily ORDER BY day ASC');
   const oldest = db.prepare("DELETE FROM analytics_session_days WHERE day < ?");
   const oldestEvents = db.prepare("DELETE FROM analytics_event_dedupe WHERE day < ?");
@@ -188,17 +195,30 @@ module.exports = function createAnalytics(db, options = {}) {
       });
       return true;
     }
-    if (pathname==='/stats' || pathname==='/stats/' || pathname==='/api/stats') {
+    if (pathname==='/stats' || pathname==='/stats/' || pathname==='/api/stats' || pathname==='/api/stats/runs') {
       if (!password) {json(res,404,{error:'Not available'});return true}
       if (!authorized(req)) {deny(res);return true}
       if (req.method !== 'GET') {json(res,405,{error:'Method not allowed'});return true}
+      if (pathname==='/api/stats/runs') {
+        const params = new URL(req.url,'http://local').searchParams;
+        const sort=params.get('sort')==='fastest'?'fastest':'recent';
+        const name=(params.get('name')||'').normalize('NFC').trim().replace(/\s+/gu,' ').slice(0,16);
+        if(/[<>\u0000-\u001f]/u.test(name)){json(res,400,{error:'Invalid name'});return true}
+        const rawOffset=Number(params.get('offset')||0);
+        const offset=Number.isSafeInteger(rawOffset)&&rawOffset>=0&&rawOffset<=1000000?rawOffset:0;
+        const key=name.toLocaleLowerCase('lv');
+        const rows=name?(sort==='fastest'?attemptPlayerFast:attemptPlayerRecent).all(key,offset)
+                        :(sort==='fastest'?attemptFast:attemptRecent).all(offset);
+        const total=name?countPlayerAttempts.get(key).n:countAttempts.get().n;
+        json(res,200,{runs:rows,total,offset,limit:200,sort,name});return true;
+      }
       if (pathname==='/api/stats') {
         const days = allDays.all();
         const totals = days.reduce((out,row) => {
           for (const key of ['visits','sessions','starts','finishes','finish_time_cs','mobile_visits','mobile_starts','mobile_finishes']) out[key]+=row[key];
           return out;
         }, {visits:0,sessions:0,starts:0,finishes:0,finish_time_cs:0,mobile_visits:0,mobile_starts:0,mobile_finishes:0});
-        const board = db.prepare('SELECT name,time_cs AS timeCs FROM highscores ORDER BY time_cs ASC,score DESC,bumps ASC LIMIT 10').all();
+        const board = db.prepare('SELECT name,time_cs AS timeCs FROM highscores ORDER BY time_cs ASC,score DESC,bumps ASC LIMIT 200').all();
         json(res,200,{updatedAt:new Date().toISOString(),timezone:'Europe/Riga',totals,days,board,countryDays:countryDays.all()});return true;
       }
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',

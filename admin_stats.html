@@ -12,11 +12,11 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% 0%,#284
 main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:25px}
 .eyebrow{letter-spacing:.16em;font-size:12px;color:#93e5fc;font-weight:800}h1{font-size:clamp(25px,4.5vw,41px);margin:7px 0;font-weight:900}h2{font-size:18px;margin:0 0 15px}p{color:#bbcadc;margin:5px 0 0}
-.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}select,button{font:inherit;border:1px solid #6784a4;border-radius:11px;background:#1a3555;color:#fff;padding:11px 14px;cursor:pointer}button:hover,select:hover{background:#234d6e}button:focus-visible,select:focus-visible{outline:2px solid #80daec;outline-offset:2px}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}select,button,input{font:inherit;border:1px solid #6784a4;border-radius:11px;background:#1a3555;color:#fff;padding:11px 14px;cursor:pointer}button:hover,select:hover,input:hover{background:#234d6e}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #80daec;outline-offset:2px}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0 23px}.card{padding:18px;border:1px solid #4967858c;border-radius:15px;background:#163150b5;box-shadow:0 5px 26px #00102150}.metric{font-size:clamp(24px,3vw,35px);letter-spacing:-.03em;font-weight:900;line-height:1.12;margin-top:8px;font-variant-numeric:tabular-nums}.card label{font-size:13px;color:#b8d7e9;font-weight:800}.card small{display:block;color:#a8bed3;font-size:11px;margin-top:7px}
 .section{border:1px solid #48678489;border-radius:15px;background:#102845c4;padding:18px;margin:18px 0}.sectionhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#bdcfe1}.dot{display:inline-block;width:9px;height:9px;border-radius:4px;margin-right:5px}.dot.visits{background:#7fddf6}.dot.starts{background:#fac77e}.dot.finishes{background:#a5dda9}
 .chartScroller{overflow-x:auto;max-width:100%;margin-top:20px;padding-bottom:8px}.chart{height:200px;display:flex;gap:11px;align-items:stretch;min-width:420px;padding-top:10px}.day{display:flex;flex:1;min-width:28px;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}.bars{width:100%;height:166px;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid #6584aa99;padding-bottom:2px}.bar{width:29%;min-width:4px;border-radius:4px 4px 1px 1px;opacity:.95}.bar.visits{background:#7fddf6}.bar.starts{background:#fac77e}.bar.finishes{background:#a5dda9}.date{font-size:11px;color:#a9bad0;white-space:nowrap}.empty{padding:25px 0;color:#a6bfd3}
-.tables{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.scroll{overflow-x:auto}.countryScroll{max-height:390px;overflow:auto}.geoBarTrack{background:#1c3e60;height:8px;min-width:76px;border-radius:20px;overflow:hidden}.geoBar{display:block;height:100%;border-radius:20px;background:#88dff4}.geoName{display:flex;align-items:center;gap:8px;min-width:160px}.geoFlag{font-size:21px}.geoSummary{font-size:13px;color:#b9e8ee;margin:8px 0 14px}.countryPanel{margin-top:16px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #54719455}th{color:#9edce9;font-size:11px;text-transform:uppercase;letter-spacing:.05em}td{font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}td.right,th.right{text-align:right}.status{font-size:12px;color:#b7c8db}.note{font-size:12px;color:#9eb0c8;line-height:1.6;margin:20px 2px}
+.tables{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.scroll{overflow-x:auto}.countryScroll{max-height:390px;overflow:auto}.geoBarTrack{background:#1c3e60;height:8px;min-width:76px;border-radius:20px;overflow:hidden}.geoBar{display:block;height:100%;border-radius:20px;background:#88dff4}.geoName{display:flex;align-items:center;gap:8px;min-width:160px}.geoFlag{font-size:21px}.geoSummary{font-size:13px;color:#b9e8ee;margin:8px 0 14px}.countryPanel{margin-top:16px}.recordScroll{max-height:430px;overflow:auto}.historyScroll{max-height:540px;overflow:auto}.historyScroll table{min-width:720px}.historyScroll th{position:sticky;top:0;background:#142f4d;z-index:1}.historyTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}.historyTools input{width:min(230px,100%);min-width:0}.historyPager{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}.historyPager button:disabled{opacity:.42;cursor:default}.historyHelp{margin:0 0 12px;color:#a6c8dd;font-size:12px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #54719455}th{color:#9edce9;font-size:11px;text-transform:uppercase;letter-spacing:.05em}td{font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}td.right,th.right{text-align:right}.status{font-size:12px;color:#b7c8db}.note{font-size:12px;color:#9eb0c8;line-height:1.6;margin:20px 2px}
 @media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.tables{grid-template-columns:minmax(0,1fr)}.section{min-width:0}}
 @media(max-width:440px){.cards{gap:9px}.card{padding:13px}.metric{font-size:27px}.section{padding:13px}}
 </style>
@@ -40,13 +40,25 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 </section>
 <div class="tables">
  <section class="section"><h2>Daily statistics</h2><div class="scroll"><table><thead><tr><th>Date</th><th class="right">Visits</th><th class="right">Sessions</th><th class="right">Starts</th><th class="right">Finishes</th></tr></thead><tbody id="daily"></tbody></table></div></section>
- <section class="section"><h2>Fastest family records</h2><div class="scroll"><table><thead><tr><th>Place</th><th>Name</th><th class="right">Time</th></tr></thead><tbody id="records"></tbody></table></div></section>
+ <section class="section"><h2>Top 200 personal bests</h2><div class="scroll recordScroll"><table><thead><tr><th>Place</th><th>Name</th><th class="right">Time</th></tr></thead><tbody id="records"></tbody></table></div></section>
 </div>
+<section class="section" id="historySection">
+ <div class="sectionhead"><h2>Every finished race · run history</h2><span class="status">Private · each successful upload is recorded</span></div>
+ <p class="historyHelp">Up to 200 runs per page. The same name can appear many times. Search a player's exact name to browse all their recorded runs. Older attempts were not stored before this feature.</p>
+ <div class="historyTools">
+  <label for="historySort">Sort</label><select id="historySort"><option value="recent">Latest runs first</option><option value="fastest">Fastest runs first</option></select>
+  <label for="historyName">Player</label><input id="historyName" type="search" maxlength="16" placeholder="Exact name (optional)" autocomplete="off" />
+  <button id="historyFind">Find</button><button id="historyClear">Clear</button>
+ </div>
+ <div class="status" id="historyStatus">Loading race history...</div>
+ <div class="scroll historyScroll"><table><thead><tr><th>#</th><th>Name</th><th class="right">Time</th><th class="right">Points</th><th class="right">Stars</th><th class="right">Gifts</th><th class="right">Bumps</th><th>Date (Latvia)</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+ <div class="historyPager"><button id="historyPrevious">← Previous 200</button><span class="status" id="historyPage"></span><button id="historyNext">Next 200 →</button></div>
+</section>
 <p class="note">Visitor counts are approximate anonymous browser sessions, not verified people. Refreshing a page counts another visit. Country is estimated locally from each request IP; the IP itself is not stored in our analytics database or sent to a third-party lookup. A VPN or network routing can make the country inaccurate. Older visits and races have no country history. Country lookup data: <a href="https://www.maxmind.com" target="_blank" rel="noopener noreferrer" style="color:#94e4fa">MaxMind GeoLite2</a>. Daily reporting follows Latvia time.</p>
 </main>
 <script>
 'use strict';
-let dataset=null;
+let dataset=null;let historyOffset=0,historyFilter='',historyRequest=0;
 const $=id=>document.getElementById(id);
 const nf=n=>new Intl.NumberFormat('en').format(n);
 const compact=n=>n===null?'--':nf(n);
@@ -89,7 +101,42 @@ function show(){if(!dataset)return;const period=$('period').value;const dates=cu
  const records=$('records');records.replaceChildren();dataset.board.forEach((v,i)=>{const row=records.insertRow();for(const [j,text] of [i+1,v.name,time(v.timeCs)].entries()){const cell=row.insertCell();cell.textContent=text;if(j===2)cell.className='right'}});if(!records.children.length){const row=records.insertRow();const c=row.insertCell();c.colSpan=3;c.textContent='No records yet.'}
  $('status').textContent='Updated '+new Date(dataset.updatedAt).toLocaleString('en-GB',{timeZone:'Europe/Riga',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'})+' (Latvia time)';
 }
-async function load(){try{$('status').textContent='Refreshing...';const r=await fetch('/api/stats',{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw Error('HTTP '+r.status);dataset=await r.json();show()}catch(e){$('status').textContent='Statistics unavailable: '+e.message}}
+const historyTime = v => Number.isFinite(v)?(v/100).toFixed(2)+' s':'--';
+const historyDate = value => {
+ try { const d = new Date(value);return Number.isNaN(d.getTime())?'--':d.toLocaleString('en-GB',{timeZone:'Europe/Riga',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+ catch { return '--'; }
+};
+async function loadHistory(){
+ const seq=++historyRequest;
+ $('historyStatus').textContent='Loading individual runs...';
+ const params=new URLSearchParams({sort:$('historySort').value,offset:String(historyOffset)});
+ if(historyFilter)params.set('name',historyFilter);
+ try{
+  const response=await fetch('/api/stats/runs?'+params.toString(),{cache:'no-store',credentials:'same-origin'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const data=await response.json();if(seq!==historyRequest)return;
+  if(!Array.isArray(data.runs))throw Error('Invalid run history');
+  const body=$('historyRows');body.replaceChildren();
+  for(const [index,r] of data.runs.entries()){
+   const tr=body.insertRow();
+   const cells=[data.offset+index+1,r.name,historyTime(r.timeCs),Number(r.score||0).toLocaleString('en'),Number(r.stars||0),Number(r.gifts||0),Number(r.bumps||0),historyDate(r.createdAt)];
+   for(const [i,value] of cells.entries()){const cell=tr.insertCell();cell.textContent=String(value);if(i>=2&&i<=6)cell.className='right'}
+  }
+  if(!data.runs.length){const tr=body.insertRow(),cell=tr.insertCell();cell.colSpan=8;cell.textContent=historyFilter?'No runs for that name yet.':'No individual run history yet. Race finishes will appear here.'}
+  const start=data.total?data.offset+1:0,end=data.offset+data.runs.length;
+  $('historyStatus').textContent=(historyFilter?'Player '+historyFilter+' · ':'')+data.total.toLocaleString('en')+' stored run'+(data.total===1?'':'s')+' · '+(data.sort==='fastest'?'ranked by fastest time':'newest first');
+  $('historyPage').textContent='Showing '+start+'–'+end+' of '+data.total;
+  $('historyPrevious').disabled=data.offset===0;
+  $('historyNext').disabled=data.offset+data.runs.length>=data.total;
+ }catch(error){if(seq===historyRequest)$('historyStatus').textContent='Could not load race history: '+error.message}
+}
+async function load(){try{$('status').textContent='Refreshing...';const r=await fetch('/api/stats',{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw Error('HTTP '+r.status);dataset=await r.json();show();await loadHistory()}catch(e){$('status').textContent='Statistics unavailable: '+e.message}}
+$('historySort').addEventListener('change',()=>{historyOffset=0;loadHistory()});
+$('historyFind').addEventListener('click',()=>{historyFilter=$('historyName').value.trim().slice(0,16);historyOffset=0;loadHistory()});
+$('historyName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('historyFind').click()}});
+$('historyClear').addEventListener('click',()=>{$('historyName').value='';historyFilter='';historyOffset=0;loadHistory()});
+$('historyPrevious').addEventListener('click',()=>{historyOffset=Math.max(0,historyOffset-200);loadHistory()});
+$('historyNext').addEventListener('click',()=>{historyOffset+=200;loadHistory()});
 $('period').addEventListener('change',show);$('refresh').addEventListener('click',load);load();setInterval(load,60000);
 </script>
 </body>

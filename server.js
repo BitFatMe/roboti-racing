@@ -2,6 +2,8 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+const createRunHistory = require('./run_history');
 const { DatabaseSync } = require('node:sqlite');
 const createAnalytics = require('./analytics');
 const dir = process.env.SCORE_DB_DIR || path.join(__dirname, 'data');
@@ -11,6 +13,7 @@ database.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; CREATE TABLE I
 const selectScores = database.prepare('SELECT name, time_cs AS timeCs, score, stars, gifts, bumps, perfect_turns AS perfectTurns, near_misses AS nearMisses, peak_kmh AS peakKmh, clean_seconds AS cleanSeconds, substr(created_at,1,10) AS date FROM highscores ORDER BY time_cs ASC,score DESC, bumps ASC LIMIT 30');
 const getOne=database.prepare('SELECT time_cs AS timeCs,score,bumps FROM highscores WHERE name_key=?');
 const upsert=database.prepare('INSERT INTO highscores (name_key,name,time_cs,score,stars,gifts,bumps,perfect_turns,near_misses,peak_kmh,clean_seconds) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(name_key) DO UPDATE SET name=excluded.name,time_cs=excluded.time_cs,score=excluded.score,stars=excluded.stars,gifts=excluded.gifts,bumps=excluded.bumps,perfect_turns=excluded.perfect_turns,near_misses=excluded.near_misses,peak_kmh=excluded.peak_kmh,clean_seconds=excluded.clean_seconds,created_at=CURRENT_TIMESTAMP');
+const history = createRunHistory(database);
 const ipHits=new Map();
 const htmlPath=path.join(__dirname,'public','index.html');
 function json(res,code,body){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(body))}
@@ -26,7 +29,9 @@ function validRun(body){
  for(const field of ['stars','gifts','bumps','perfectTurns','nearMisses'])if(!integral(Number(body[field]??0),0,1000))return null;
  if(!integral(Number(body.peakKmh??0),0,600))return null;
  const cleanSeconds=Number(body.cleanSeconds??0);if(!Number.isFinite(cleanSeconds)||cleanSeconds<0||cleanSeconds>3600)return null;
- return {key:name.toLocaleLowerCase('lv'),name,timeCs,score:rawScore,stars:Number(body.stars||0),gifts:Number(body.gifts||0),bumps:Number(body.bumps||0),perfectTurns:Number(body.perfectTurns||0),nearMisses:Number(body.nearMisses||0),peakKmh:Number(body.peakKmh||0),cleanSeconds};
+ const runId=body.runId == null ? randomUUID() : body.runId;
+ if(typeof runId!=='string'|| !/^[a-zA-Z0-9_-]{18,72}$/.test(runId))return null;
+ return {key:name.toLocaleLowerCase('lv'),name,runId,timeCs,score:rawScore,stars:Number(body.stars||0),gifts:Number(body.gifts||0),bumps:Number(body.bumps||0),perfectTurns:Number(body.perfectTurns||0),nearMisses:Number(body.nearMisses||0),peakKmh:Number(body.peakKmh||0),cleanSeconds};
 }
 const analytics = createAnalytics(database);
 const MAX=4096;
@@ -42,8 +47,10 @@ const server=http.createServer((req,res)=>{
    let input;try{input=JSON.parse(body)}catch(e){return json(res,400,{error:'Invalid JSON'})}
    const x=validRun(input);if(!x)return json(res,400,{error:'Invalid race result'});
    const old=getOne.get(x.key);let improved=!old||x.timeCs<old.timeCs||(x.timeCs===old.timeCs&&(x.score>old.score||(x.score===old.score&&x.bumps<old.bumps)));
-   if(improved)upsert.run(x.key,x.name,x.timeCs,x.score,x.stars,x.gifts,x.bumps,x.perfectTurns,x.nearMisses,x.peakKmh,x.cleanSeconds);
-   return json(res,200,{saved:improved,scores:leaderboard()});
+   const fresh=history.record(x,()=>{
+    if(improved)upsert.run(x.key,x.name,x.timeCs,x.score,x.stars,x.gifts,x.bumps,x.perfectTurns,x.nearMisses,x.peakKmh,x.cleanSeconds);
+   });
+   return json(res,200,{saved:fresh&&improved,scores:leaderboard()});
   });return;
  }
  if(req.method==='GET'&&(pathname==='/'||pathname==='/index.html')){
