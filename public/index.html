@@ -783,7 +783,7 @@ function endRun(){
  finalScore=Math.max(0,Math.round(timePoints+collectibles+cleanBonus+rideBonus));
  const entry={name:playerName,score:finalScore,time:finishedAt,stars,gifts,bumps,perfectTurns,nearMisses,
     peakKmh:Math.round(44+peakSpeed*.53),cleanSeconds:Math.round(bestCleanStreak*10)/10,
-    date:new Date().toISOString().slice(0,10),rules:'time-first-v14'};
+    date:new Date().toISOString().slice(0,10),rules:'time-first-v14',runId:telemetryRandomId()};
  let list=oldLeaders.slice();
  const old=list.find(x=>x.name.toLocaleLowerCase('lv')===playerName.toLocaleLowerCase('lv'));
  const personalBest=!old||compareRuns(entry,old)<0;
