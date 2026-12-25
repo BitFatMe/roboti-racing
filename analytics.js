@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const net = require('node:net');
+const {platformFromAgent} = require('./presence');
 // Country-only IP lookup runs locally; full visitor IPs never enter our analytics database.
 let geoip;
 try { geoip = require('geoip-country'); }
@@ -12,6 +13,7 @@ catch (err) { console.warn('Country database unavailable; country will be Unknow
 
 module.exports = function createAnalytics(db, options = {}) {
   const password = options.password || process.env.ANALYTICS_PASSWORD || '';
+  const getPresence = typeof options.getPresence === 'function' ? options.getPresence : null;
   const countryForRequest = req => {
     // Railway provides the client IP via X-Real-IP. A spoofed forwarded header
     // could affect statistics, but is never used for authentication or access control.
@@ -51,6 +53,14 @@ module.exports = function createAnalytics(db, options = {}) {
       finish_time_cs INTEGER NOT NULL DEFAULT 0,
       PRIMARY KEY(day,surface)
     );
+    CREATE TABLE IF NOT EXISTS analytics_platform_daily (
+      day TEXT NOT NULL, platform TEXT NOT NULL CHECK(platform IN ('android','iphone','ipad','windows','mac','linux','other','unknown')),
+      visits INTEGER NOT NULL DEFAULT 0,
+      sessions INTEGER NOT NULL DEFAULT 0,
+      starts INTEGER NOT NULL DEFAULT 0,
+      finishes INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY(day,platform)
+    );
     CREATE TABLE IF NOT EXISTS analytics_country_daily (
       day TEXT NOT NULL, country TEXT NOT NULL,
       visits INTEGER NOT NULL DEFAULT 0,
@@ -87,6 +97,16 @@ module.exports = function createAnalytics(db, options = {}) {
   `);
   const countryDays = db.prepare('SELECT day,country,visits,sessions,starts,finishes,finish_time_cs FROM analytics_country_daily ORDER BY day,country');
   const surfaceDays = db.prepare('SELECT day,surface,visits,sessions,starts,finishes,finish_time_cs FROM analytics_surface_daily ORDER BY day,surface');
+  const platformDays = db.prepare('SELECT day,platform,visits,sessions,starts,finishes FROM analytics_platform_daily ORDER BY day,platform');
+  const addPlatformStats = db.prepare(`
+    INSERT INTO analytics_platform_daily(day,platform,visits,sessions,starts,finishes)
+    VALUES(?,?,?,?,?,?)
+    ON CONFLICT(day,platform) DO UPDATE SET
+    visits=visits+excluded.visits,
+    sessions=sessions+excluded.sessions,
+    starts=starts+excluded.starts,
+    finishes=finishes+excluded.finishes
+  `);
   const addSurfaceStats = db.prepare(`
     INSERT INTO analytics_surface_daily(day,surface,visits,sessions,starts,finishes,finish_time_cs)
     VALUES(?,?,?,?,?,?,?)
@@ -164,7 +184,7 @@ module.exports = function createAnalytics(db, options = {}) {
         (url.pathname==='/app' || url.pathname.startsWith('/app/'));
     } catch { return false; }
   };
-  function validEvent(data, officialAppHint=false) {
+  function validEvent(data, officialAppHint=false, platformHint='unknown') {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
     if (!['visit','start','finish'].includes(data.event)) return null;
     if (typeof data.session !== 'string' || !/^[a-zA-Z0-9_-]{18,72}$/.test(data.session)) return null;
@@ -174,10 +194,10 @@ module.exports = function createAnalytics(db, options = {}) {
     if (data.event === 'finish' && (!Number.isSafeInteger(cs) || cs < 1300 || cs > 360000)) return null;
     // Older/cached clients may omit the field. Do not invent historical attribution.
     const surface = officialAppHint || data.surface==='app' ? 'app' : data.surface==='web' ? 'web' : 'unknown';
-    return {event:data.event,session:data.session,id:data.id,device:data.device,surface,cs};
+    return {event:data.event,session:data.session,id:data.id,device:data.device,surface,platform:platformHint,cs};
   }
-  function record(data, country = 'ZZ', officialAppHint=false) {
-    const e = validEvent(data, officialAppHint);
+  function record(data, country = 'ZZ', officialAppHint=false, platformHint='unknown') {
+    const e = validEvent(data, officialAppHint, platformHint);
     if (!e) return false;
     const today = dayNow();
     prune(today);
@@ -190,6 +210,7 @@ module.exports = function createAnalytics(db, options = {}) {
         addStats.run(today,v,+firstSession,s,f,e.cs,v*m,s*m,f*m);
         // Share the existing session dedupe, so per-surface sessions don't double count.
         addSurfaceStats.run(today,e.surface,v,+firstSession,s,f,e.cs);
+        addPlatformStats.run(today,e.platform,v,+firstSession,s,f);
         const geoFirstSession=geoSession.run(today,country,e.session).changes===1;
         addCountryStats.run(today,country,v,+geoFirstSession,s,f,e.cs);
       }
@@ -226,16 +247,26 @@ module.exports = function createAnalytics(db, options = {}) {
         if (tooLarge) return;
         let data;try {data=JSON.parse(body)}catch(_) {json(res,400,{error:'Bad JSON'});return}
         const appHint = officialAppReferrer(req);
-        if (!validEvent(data,appHint)) {json(res,400,{error:'Invalid event'});return}
+        const platformHint = platformFromAgent(req.headers['user-agent']);
+        if (!validEvent(data,appHint,platformHint)) {json(res,400,{error:'Invalid event'});return}
         if (limited(data.session)) {json(res,429,{error:'Too many events'});return}
-        record(data,countryForRequest(req),appHint);json(res,200,{ok:true});
+        record(data,countryForRequest(req),appHint,platformHint);json(res,200,{ok:true});
       });
       return true;
     }
-    if (pathname==='/stats' || pathname==='/stats/' || pathname==='/api/stats' || pathname==='/api/stats/runs') {
+    if (pathname==='/stats' || pathname==='/stats/' || pathname==='/api/stats' || pathname==='/api/stats/runs' || pathname==='/api/stats/presence') {
       if (!password) {json(res,404,{error:'Not available'});return true}
       if (!authorized(req)) {deny(res);return true}
       if (req.method !== 'GET') {json(res,405,{error:'Method not allowed'});return true}
+      if (pathname==='/api/stats/presence') {
+        // This is the same authenticated owner scope as /stats. No public nickname list.
+        Promise.resolve().then(()=>getPresence?getPresence():null).then(data=>{
+          if(!res.headersSent)json(res,200,data||{updatedAt:Date.now(),game:{online:0,players:[]},chat:{available:false,online:0,guests:[]}});
+        }).catch(()=>{
+          if(!res.headersSent)json(res,503,{error:'Live presence temporarily unavailable'});
+        });
+        return true;
+      }
       if (pathname==='/api/stats/runs') {
         const params = new URL(req.url,'http://local').searchParams;
         const sort=params.get('sort')==='fastest'?'fastest':'recent';
@@ -256,7 +287,7 @@ module.exports = function createAnalytics(db, options = {}) {
           return out;
         }, {visits:0,sessions:0,starts:0,finishes:0,finish_time_cs:0,mobile_visits:0,mobile_starts:0,mobile_finishes:0});
         const board = db.prepare('SELECT name,time_cs AS timeCs FROM highscores ORDER BY time_cs ASC,score DESC,bumps ASC LIMIT 200').all();
-        json(res,200,{updatedAt:new Date().toISOString(),timezone:'Europe/Riga',totals,days,board,countryDays:countryDays.all(),surfaceDays:surfaceDays.all()});return true;
+        json(res,200,{updatedAt:new Date().toISOString(),timezone:'Europe/Riga',totals,days,board,countryDays:countryDays.all(),surfaceDays:surfaceDays.all(),platformDays:platformDays.all()});return true;
       }
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
         'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',

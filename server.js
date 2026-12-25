@@ -6,6 +6,7 @@ const { randomUUID, createHash } = require('node:crypto');
 const createRunHistory = require('./run_history');
 const { DatabaseSync } = require('node:sqlite');
 const createAnalytics = require('./analytics');
+const createPresence = require('./presence');
 const dir = process.env.SCORE_DB_DIR || path.join(__dirname, 'data');
 fs.mkdirSync(dir,{recursive:true});
 const database = new DatabaseSync(path.join(dir, 'scores.sqlite'));
@@ -33,7 +34,8 @@ function validRun(body){
  if(typeof runId!=='string'|| !/^[a-zA-Z0-9_-]{18,72}$/.test(runId))return null;
  return {key:name.toLocaleLowerCase('lv'),name,runId,timeCs,score:rawScore,stars:Number(body.stars||0),gifts:Number(body.gifts||0),bumps:Number(body.bumps||0),perfectTurns:Number(body.perfectTurns||0),nearMisses:Number(body.nearMisses||0),peakKmh:Number(body.peakKmh||0),cleanSeconds};
 }
-const analytics = createAnalytics(database);
+const presence = createPresence();
+const analytics = createAnalytics(database,{getPresence:presence.snapshot});
 
 /* Scoped PWA-chat gateway. Does not modify public game/chat routes or databases.
  * Auth to upstream test chat remains server-side; never expose CHAT_BETA_URL in HTML.
@@ -173,6 +175,7 @@ const server=http.createServer((req,res)=>{
   res.writeHead(200,{'Content-Type':liveAppFile[1],'Cache-Control':cache,'X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex,nofollow','Content-Security-Policy':"frame-ancestors 'none'"});
   return fs.createReadStream(filename).pipe(res);
  }
+ if (presence.handle(req,res,pathname)) return;
  if (analytics.handle(req,res,pathname)) return;
  if(req.method==='GET'&&pathname==='/api/health')return json(res,200,{ok:true,db:'persistent-sqlite',game:'Roboti Racing'});
  if(req.method==='GET'&&pathname==='/api/scores')return json(res,200,{scores:leaderboard(),ranking:'time-first',tieBreak:'points'});
