@@ -6,7 +6,7 @@ const { randomUUID, createHash } = require('node:crypto');
 const createRunHistory = require('./run_history');
 const { DatabaseSync } = require('node:sqlite');
 const createAnalytics = require('./analytics');
-const createPresence = require('./presence');
+const presence = require('./presence');
 const dir = process.env.SCORE_DB_DIR || path.join(__dirname, 'data');
 fs.mkdirSync(dir,{recursive:true});
 const database = new DatabaseSync(path.join(dir, 'scores.sqlite'));
@@ -34,7 +34,7 @@ function validRun(body){
  if(typeof runId!=='string'|| !/^[a-zA-Z0-9_-]{18,72}$/.test(runId))return null;
  return {key:name.toLocaleLowerCase('lv'),name,runId,timeCs,score:rawScore,stars:Number(body.stars||0),gifts:Number(body.gifts||0),bumps:Number(body.bumps||0),perfectTurns:Number(body.perfectTurns||0),nearMisses:Number(body.nearMisses||0),peakKmh:Number(body.peakKmh||0),cleanSeconds};
 }
-const presence = createPresence();
+// Presence module is an instantiated, ephemeral in-memory tracker.
 const analytics = createAnalytics(database,{getPresence:presence.snapshot});
 
 /* Scoped PWA-chat gateway. Does not modify public game/chat routes or databases.
