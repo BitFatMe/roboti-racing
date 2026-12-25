@@ -2,7 +2,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { randomUUID } = require('node:crypto');
+const { randomUUID, createHash } = require('node:crypto');
 const createRunHistory = require('./run_history');
 const { DatabaseSync } = require('node:sqlite');
 const createAnalytics = require('./analytics');
@@ -34,6 +34,69 @@ function validRun(body){
  return {key:name.toLocaleLowerCase('lv'),name,runId,timeCs,score:rawScore,stars:Number(body.stars||0),gifts:Number(body.gifts||0),bumps:Number(body.bumps||0),perfectTurns:Number(body.perfectTurns||0),nearMisses:Number(body.nearMisses||0),peakKmh:Number(body.peakKmh||0),cleanSeconds};
 }
 const analytics = createAnalytics(database);
+
+/* Scoped PWA-chat gateway. Does not modify public game/chat routes or databases.
+ * Auth to upstream test chat remains server-side; never expose CHAT_BETA_URL in HTML.
+ * Allow ONLY guest chat endpoints, never owner or admin endpoints.
+ */
+function pwaChatAccess(){
+ if(process.env.CHAT_BETA_ENABLED!=='1')return null;
+ try{
+  const target=new URL(process.env.CHAT_BETA_URL||'');
+  if(target.protocol!=='https:'||target.hostname!=='roboti-paddock-v3.up.railway.app')return null;
+  const access=target.searchParams.get('access');
+  if(!access||!/^[a-zA-Z0-9_-]{18,100}$/.test(access))return null;
+  return {origin:target.origin,cookie:createHash('sha256').update('access-cookie/v3:'+access).digest('hex').slice(0,48)};
+ }catch{return null}
+}
+function pwaChatGateway(req,res,pathname){
+ const endpoint=pathname.slice('/pwa-test/chat'.length);
+ const permitted={
+  '/api/chat/me':['GET'],
+  '/api/chat/feed':['GET'],
+  '/api/chat/guest':['POST'],
+  '/api/chat/send':['POST'],
+  '/api/chat/rename':['POST'],
+  '/api/chat/report':['POST'],
+  '/api/chat/claim':['POST']
+ };
+ if(!permitted[endpoint])return json(res,404,{error:'Chat endpoint not found'});
+ if(!permitted[endpoint].includes(req.method))return json(res,405,{error:'Chat method not allowed'});
+ const access=pwaChatAccess();
+ if(!access)return json(res,503,{error:'Chat is disabled. Racing still works.'});
+ void (async()=>{
+  const headers={'Accept':'application/json','Cookie':'rr_test_v3='+access.cookie};
+  const auth=req.headers.authorization;
+  if(typeof auth==='string'&&/^Bearer [A-Za-z0-9_-]{30,128}$/.test(auth))headers.Authorization=auth;
+  const remoteIp=String(req.headers['x-real-ip']||req.headers['x-forwarded-for']||req.socket.remoteAddress||'unknown').split(',')[0].trim().slice(0,96);
+  if(/^[0-9a-fA-F.:]{3,96}$/.test(remoteIp))headers['X-Real-IP']=remoteIp;
+  let body;
+  if(req.method==='POST'){
+   const chunks=[];let total=0;
+   for await (const part of req){total+=part.length;if(total>3072)return json(res,413,{error:'Chat message too large'});chunks.push(part)}
+   body=Buffer.concat(chunks);
+   headers['Content-Type']='application/json';
+  }
+  const remoteUrl=new URL(endpoint,access.origin);
+  if(endpoint==='/api/chat/feed'){
+   const query=new URL(req.url,'http://local').searchParams;
+   const after=query.get('after')||'0';
+   if(/^\d{1,10}$/.test(after))remoteUrl.searchParams.set('after',after);
+  }
+  const upstream=await fetch(remoteUrl,{method:req.method,headers,body,redirect:'manual',signal:AbortSignal.timeout(9000)});
+  if(upstream.status>=300&&upstream.status<400)return json(res,502,{error:'Chat redirect refused'});
+  if(!(upstream.headers.get('content-type')||'').includes('application/json'))return json(res,502,{error:'Chat service returned an unexpected response'});
+  const data=await upstream.text();
+  if(data.length>360000)return json(res,502,{error:'Chat response too large'});
+  res.writeHead(upstream.status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex,nofollow'});
+  res.end(data);
+ })().catch(err=>{
+  console.error('PWA chat gateway unavailable:',err?.name||'error');
+  if(!res.headersSent)json(res,503,{error:'Chat temporarily unavailable. Racing still works.'});
+  else res.end();
+ });
+}
+
 const MAX=4096;
 const server=http.createServer((req,res)=>{
  try{
@@ -54,11 +117,20 @@ const server=http.createServer((req,res)=>{
   if(req.method==='GET')return json(res,200,{scores:leaderboard(),ranking:'time-first',beta:true,readOnly:true});
   return json(res,405,{error:'PWA TEST is read-only. Practice runs never change the public records.'});
  }
+
+ if(req.method==='GET'&&pathname==='/pwa-test/chat'){
+  res.writeHead(302,{Location:'/pwa-test/chat/','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow'});return res.end();
+ }
+ if(pathname.startsWith('/pwa-test/chat/api/chat/')){
+  pwaChatGateway(req,res,pathname);return;
+ }
  const pwaTestFiles={
   '/pwa-test/':['index.html','text/html; charset=utf-8'],
   '/pwa-test/index.html':['index.html','text/html; charset=utf-8'],
   '/pwa-test/install':['install.html','text/html; charset=utf-8'],
   '/pwa-test/install.html':['install.html','text/html; charset=utf-8'],
+  '/pwa-test/chat/':['chat.html','text/html; charset=utf-8'],
+  '/pwa-test/chat/offline.html':['chat-offline.html','text/html; charset=utf-8'],
   '/pwa-test/manifest.webmanifest':['manifest.webmanifest','application/manifest+json; charset=utf-8'],
   '/pwa-test/sw.js':['sw.js','text/javascript; charset=utf-8'],
   '/pwa-test/icons/icon-192.png':['icons/icon-192.png','image/png'],
@@ -68,7 +140,7 @@ const server=http.createServer((req,res)=>{
  if(req.method==='GET'&&pwaFile){
   const filename=path.join(__dirname,'public','pwa-test',pwaFile[0]);
   if(!fs.existsSync(filename))return json(res,404,{error:'PWA test file missing'});
-  const cache=pathname==='/pwa-test/sw.js'?'no-cache':pathname.includes('/icons/')?'public,max-age=604800':'no-cache';
+  const cache=pathname.startsWith('/pwa-test/chat/')?'no-store':pathname==='/pwa-test/sw.js'?'no-cache':pathname.includes('/icons/')?'public,max-age=604800':'no-cache';
   res.writeHead(200,{'Content-Type':pwaFile[1],'Cache-Control':cache,'X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex,nofollow','Content-Security-Policy':"frame-ancestors 'none'"});
   return fs.createReadStream(filename).pipe(res);
  }
