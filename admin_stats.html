@@ -63,7 +63,7 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
  <div class="scroll historyScroll"><table><thead><tr><th>#</th><th>Name</th><th class="right">Time</th><th class="right">Points</th><th class="right">Stars</th><th class="right">Gifts</th><th class="right">Bumps</th><th>Date (Latvia)</th></tr></thead><tbody id="historyRows"></tbody></table></div>
  <div class="historyPager"><button id="historyPrevious">← Previous 200</button><span class="status" id="historyPage"></span><button id="historyNext">Next 200 →</button></div>
 </section>
-<p class="note">Visitor counts are approximate anonymous browser sessions, not verified people. Refreshing a page counts another visit. Country is estimated locally from each request IP; the IP itself is not stored in our analytics database or sent to a third-party lookup. A VPN or network routing can make the country inaccurate. Older visits and races have no country history or reliable browser/app attribution. Browser/App is inferred from standalone display mode, not a verified installation account. Country lookup data: <a href="https://www.maxmind.com" target="_blank" rel="noopener noreferrer" style="color:#94e4fa">MaxMind GeoLite2</a>. Daily reporting follows Latvia time.</p>
+<p class="note">Visitor counts are approximate anonymous web/app sessions, not verified people. Refreshing a page counts another visit. Country is estimated locally from each request IP; the IP itself is not stored in our analytics database or sent to a third-party lookup. A VPN or network routing can make the country inaccurate. Older visits and races have no country history or reliable browser/app attribution. Browser/App is inferred from standalone display mode, not a verified installation account. Country lookup data: <a href="https://www.maxmind.com" target="_blank" rel="noopener noreferrer" style="color:#94e4fa">MaxMind GeoLite2</a>. Daily reporting follows Latvia time.</p>
 </main>
 <script>
 'use strict';
@@ -78,8 +78,8 @@ function makeCard(label,value,note){const el=document.createElement('div');el.cl
 function show(){if(!dataset)return;const period=$('period').value;const dates=cut(dataset.days,period);const t=dates.reduce((a,r)=>{for(const k of ['visits','sessions','starts','finishes','finish_time_cs','mobile_visits','mobile_starts','mobile_finishes'])a[k]+=(r[k]||0);return a},{visits:0,sessions:0,starts:0,finishes:0,finish_time_cs:0,mobile_visits:0,mobile_starts:0,mobile_finishes:0});
  const fastest=dataset.board[0]?.timeCs;
  const cards=$('cards');cards.replaceChildren(
-  makeCard('Website visits',nf(t.visits),'Page opens and reloads'),
-  makeCard('Browser sessions',nf(t.sessions),'Estimated visitors; no personal tracking'),
+  makeCard('Game opens',nf(t.visits),'Web page opens and app launches'),
+  makeCard('Game sessions',nf(t.sessions),'Approximate web and app sessions; no personal tracking'),
   makeCard('Races started',nf(t.starts),'Counted when the race begins'),
   makeCard('Races finished',nf(t.finishes),'Reached the finish line'),
   makeCard('Completion rate',pct(t.finishes,t.starts),'Finished / started'),
