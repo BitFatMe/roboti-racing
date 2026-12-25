@@ -185,6 +185,13 @@ body.lite-graphics #snowFX{display:none!important}
 
 /* Keep the Christmas Challenge subtitle clear on small screens. */
 #menu .menuSub{letter-spacing:1px;font-size:clamp(10px,2.7vw,15px);padding-left:12px;padding-right:12px;max-width:96%;}
+
+/* ROBOTI RACING Paddock Chat optional beta entry; gameplay, art, and music stay unchanged. */
+#btnPaddockBeta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:36px;width:100%;padding:8px 11px;text-decoration:none;background:linear-gradient(180deg,rgba(18,96,116,.97),rgba(7,48,75,.97));border:1px solid #b9f4f3;border-radius:12px;box-shadow:0 3px 0 #052943,0 6px 13px #001c3680;color:#f7fdff;font-weight:1000;font-size:12px;letter-spacing:.35px;text-shadow:0 2px 3px #0007;touch-action:manipulation}
+#btnPaddockBeta .betaTag{display:inline-block;font-size:9px;font-weight:1000;letter-spacing:1px;color:#42251a;background:#ffe19c;padding:2px 6px;border-radius:7px;text-shadow:none}
+#btnPaddockBeta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#btnPaddockBeta:hover{filter:brightness(1.12)}
+@media (max-height:700px){#btnPaddockBeta{min-height:31px;padding:5px 8px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -214,6 +221,7 @@ body.lite-graphics #snowFX{display:none!important}
 <div class="nameBox"><label for="playerName">TAVS SACĪKŠU VĀRDS</label><input id="playerName" maxlength="16" placeholder="Piemēram, Opis Turbo" autocomplete="off" enterkeyhint="go"/></div>
 <button class="btn play" id="btnStart">▶ SPĒLĒT!</button>
 <div class="menuTools"><button class="secondary" id="btnRecords">🏆 ĢIMENES TURNĪRS</button><button class="secondary soundToggle" id="btnMenuMusic" aria-label="Ieslēgt vai izslēgt mūziku">🎵</button><button class="secondary soundToggle" id="btnMenuSound" aria-label="Ieslēgt vai izslēgt skaņu">🔊</button></div>
+<a id="btnPaddockBeta" href="/chat" target="_blank" rel="noopener noreferrer" aria-label="Atvērt Paddock Chat beta jaunā cilnē">💬 PADDOCK CHAT <span class="betaTag">BETA</span> ↗</a>
 <div id="leaderPreview" class="leaderPreview hidden"></div><button type="button" id="musicHint" aria-label="Atskaņot Robotu himnu sākuma ekrānā">▶ PAKLAUSIES ROBOTU HIMNU</button>
 <button type="button" id="btnGraphics" class="qualityToggle" aria-label="Pārslēgt grafikas kvalitāti">⚙️ Grafika: AUTO</button>
 <div class="finePrint">🏁 Ātrākais laiks uzvar. Turi ◀ ▶ vai A/D, ⚡ = turbo.<br/>✨ Trāpies zelta trajektorijā, lai uzlādētu vēl vairāk turbo!</div>

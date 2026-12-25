@@ -38,6 +38,15 @@ const MAX=4096;
 const server=http.createServer((req,res)=>{
  try{
  const pathname=new URL(req.url,'http://local').pathname;
+ if(req.method==='GET'&&pathname==='/chat'){
+  const targetRaw=process.env.CHAT_BETA_ENABLED==='1' ? process.env.CHAT_BETA_URL : '';
+  if(!targetRaw)return json(res,503,{error:'Chat beta is temporarily unavailable; the racing game is still online.'});
+  try{
+   const target=new URL(targetRaw);
+   if(target.protocol!=='https:'||target.hostname!=='roboti-paddock-v3.up.railway.app')return json(res,503,{error:'Chat beta unavailable'});
+   res.writeHead(302,{Location:target.href,'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow'});return res.end();
+  }catch{return json(res,503,{error:'Chat beta unavailable'});}
+ }
  if (analytics.handle(req,res,pathname)) return;
  if(req.method==='GET'&&pathname==='/api/health')return json(res,200,{ok:true,db:'persistent-sqlite',game:'Roboti Racing'});
  if(req.method==='GET'&&pathname==='/api/scores')return json(res,200,{scores:leaderboard(),ranking:'time-first',tieBreak:'points'});
