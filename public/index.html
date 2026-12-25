@@ -664,8 +664,11 @@ function telemetrySession(){
 }
 function trackGameEvent(event,extra={}){
  try{
+  const installedApp=window.navigator.standalone===true||
+   !!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
   const data={event,session:telemetrySession(),id:telemetryRandomId(),
-   device:window.matchMedia&&window.matchMedia('(pointer:coarse)').matches?'mobile':'desktop',...extra};
+   device:window.matchMedia&&window.matchMedia('(pointer:coarse)').matches?'mobile':'desktop',
+   surface:installedApp?'app':'web',...extra};
   fetch('/api/telemetry',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify(data),keepalive:true}).catch(()=>{});
  }catch(e){} // Telemetry must never affect gameplay or the menu.

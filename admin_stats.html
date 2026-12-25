@@ -17,6 +17,9 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 .section{border:1px solid #48678489;border-radius:15px;background:#102845c4;padding:18px;margin:18px 0}.sectionhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#bdcfe1}.dot{display:inline-block;width:9px;height:9px;border-radius:4px;margin-right:5px}.dot.visits{background:#7fddf6}.dot.starts{background:#fac77e}.dot.finishes{background:#a5dda9}
 .chartScroller{overflow-x:auto;max-width:100%;margin-top:20px;padding-bottom:8px}.chart{height:200px;display:flex;gap:11px;align-items:stretch;min-width:420px;padding-top:10px}.day{display:flex;flex:1;min-width:28px;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}.bars{width:100%;height:166px;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid #6584aa99;padding-bottom:2px}.bar{width:29%;min-width:4px;border-radius:4px 4px 1px 1px;opacity:.95}.bar.visits{background:#7fddf6}.bar.starts{background:#fac77e}.bar.finishes{background:#a5dda9}.date{font-size:11px;color:#a9bad0;white-space:nowrap}.empty{padding:25px 0;color:#a6bfd3}
 .tables{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.scroll{overflow-x:auto}.countryScroll{max-height:390px;overflow:auto}.geoBarTrack{background:#1c3e60;height:8px;min-width:76px;border-radius:20px;overflow:hidden}.geoBar{display:block;height:100%;border-radius:20px;background:#88dff4}.geoName{display:flex;align-items:center;gap:8px;min-width:160px}.geoFlag{font-size:21px}.geoSummary{font-size:13px;color:#b9e8ee;margin:8px 0 14px}.countryPanel{margin-top:16px}.recordScroll{max-height:430px;overflow:auto}.historyScroll{max-height:540px;overflow:auto}.historyScroll table{min-width:720px}.historyScroll th{position:sticky;top:0;background:#142f4d;z-index:1}.historyTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}.historyTools input{width:min(230px,100%);min-width:0}.historyPager{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}.historyPager button:disabled{opacity:.42;cursor:default}.historyHelp{margin:0 0 12px;color:#a6c8dd;font-size:12px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #54719455}th{color:#9edce9;font-size:11px;text-transform:uppercase;letter-spacing:.05em}td{font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}td.right,th.right{text-align:right}.status{font-size:12px;color:#b7c8db}.note{font-size:12px;color:#9eb0c8;line-height:1.6;margin:20px 2px}
+.surfaceSummary{font-size:13px;font-weight:700;color:#d4eef8;background:#183c59;border:1px solid #547f9e;border-radius:12px;padding:12px 14px;margin:10px 0 15px}
+.surfaceTable{min-width:625px}.surfaceTable td:first-child{font-weight:850;white-space:nowrap}.surfaceTable td{padding-top:12px;padding-bottom:12px}
+.surfaceMethod{display:inline-flex;align-items:center;gap:8px}.surfaceMark{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:9px;background:#1a5265;font-size:15px}.surfaceMark.app{background:#5a4322}.surfaceMark.unknown{background:#43516b}
 @media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.tables{grid-template-columns:minmax(0,1fr)}.section{min-width:0}}
 @media(max-width:440px){.cards{gap:9px}.card{padding:13px}.metric{font-size:27px}.section{padding:13px}}
 </style>
@@ -29,6 +32,12 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 </div>
 <div class="status" id="status">Loading statistics...</div>
 <section class="cards" id="cards" aria-live="polite"></section>
+<section class="section" id="surfacePanel">
+ <div class="sectionhead"><h2>Browser vs Installed App</h2><span class="status">Anonymous · first recorded from 25 Dec 2026</span></div>
+ <div class="surfaceSummary" id="surfaceSummary" aria-live="polite">Waiting for playing-method statistics...</div>
+ <div class="scroll"><table class="surfaceTable"><thead><tr><th>Playing method</th><th class="right">Visits</th><th class="right">Sessions</th><th class="right">Race starts</th><th class="right">Finishes</th><th class="right">Share of known visits</th></tr></thead><tbody id="surfaceRows"></tbody></table></div>
+ <p class="historyHelp">Installed App means the game launched in standalone app mode. Opening the app URL inside a normal browser still counts as Browser. Older or unidentified events are not guessed.</p>
+</section>
 <section class="section">
  <div class="sectionhead"><h2>Activity over time</h2><div class="legend"><span><i class="dot visits"></i>Visits</span><span><i class="dot starts"></i>Races started</span><span><i class="dot finishes"></i>Finished</span></div></div>
  <div class="chartScroller"><div class="chart" id="chart"></div></div>
@@ -54,7 +63,7 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
  <div class="scroll historyScroll"><table><thead><tr><th>#</th><th>Name</th><th class="right">Time</th><th class="right">Points</th><th class="right">Stars</th><th class="right">Gifts</th><th class="right">Bumps</th><th>Date (Latvia)</th></tr></thead><tbody id="historyRows"></tbody></table></div>
  <div class="historyPager"><button id="historyPrevious">← Previous 200</button><span class="status" id="historyPage"></span><button id="historyNext">Next 200 →</button></div>
 </section>
-<p class="note">Visitor counts are approximate anonymous browser sessions, not verified people. Refreshing a page counts another visit. Country is estimated locally from each request IP; the IP itself is not stored in our analytics database or sent to a third-party lookup. A VPN or network routing can make the country inaccurate. Older visits and races have no country history. Country lookup data: <a href="https://www.maxmind.com" target="_blank" rel="noopener noreferrer" style="color:#94e4fa">MaxMind GeoLite2</a>. Daily reporting follows Latvia time.</p>
+<p class="note">Visitor counts are approximate anonymous browser sessions, not verified people. Refreshing a page counts another visit. Country is estimated locally from each request IP; the IP itself is not stored in our analytics database or sent to a third-party lookup. A VPN or network routing can make the country inaccurate. Older visits and races have no country history or reliable browser/app attribution. Browser/App is inferred from standalone display mode, not a verified installation account. Country lookup data: <a href="https://www.maxmind.com" target="_blank" rel="noopener noreferrer" style="color:#94e4fa">MaxMind GeoLite2</a>. Daily reporting follows Latvia time.</p>
 </main>
 <script>
 'use strict';
@@ -77,6 +86,32 @@ function show(){if(!dataset)return;const period=$('period').value;const dates=cu
   makeCard('Average finish',t.finishes?time(t.finish_time_cs/t.finishes):'--','For completed races'),
   makeCard('Mobile race starts',pct(t.mobile_starts,t.starts),'Mobile or touch devices'),
   makeCard('Fastest family record',time(fastest),'All-time online leaderboard'));
+ const keys=['visits','sessions','starts','finishes'];
+ const counts=()=>({visits:0,sessions:0,starts:0,finishes:0});
+ const surfaceTotals={web:counts(),app:counts(),unknown:counts()};
+ for(const row of cut(dataset.surfaceDays||[],period)){
+  const kind=Object.hasOwn(surfaceTotals,row.surface)?row.surface:'unknown';
+  for(const key of keys)surfaceTotals[kind][key]+=Number(row[key])||0;
+ }
+ // Aggregate totals predate this feature; those events must remain unidentified.
+ for(const key of keys){
+  const attributed=surfaceTotals.web[key]+surfaceTotals.app[key]+surfaceTotals.unknown[key];
+  surfaceTotals.unknown[key]+=Math.max(0,t[key]-attributed);
+ }
+ const knownVisits=surfaceTotals.web.visits+surfaceTotals.app.visits;
+ const appShare=knownVisits?Math.round(surfaceTotals.app.visits/knownVisits*100):0;
+ $('surfaceSummary').textContent=knownVisits
+  ? 'Installed App: '+appShare+'% of '+nf(knownVisits)+' identifiable visits · Browser: '+nf(surfaceTotals.web.visits)+' · App: '+nf(surfaceTotals.app.visits)
+  : 'No identified browser/app visits yet. New activity will appear here automatically.';
+ const rows=$('surfaceRows');rows.replaceChildren();
+ for(const [kind,title,icon] of [['web','Browser','🌐'],['app','Installed App','📲'],['unknown','Earlier / Unidentified','◌']]){
+  const item=surfaceTotals[kind],tr=rows.insertRow(),td=tr.insertCell();
+  const badge=document.createElement('span');badge.className='surfaceMethod';
+  const mark=document.createElement('span');mark.className='surfaceMark '+kind;mark.textContent=icon;
+  const name=document.createElement('span');name.textContent=title;badge.append(mark,name);td.appendChild(badge);
+  for(const key of keys){const cell=tr.insertCell();cell.className='right';cell.textContent=nf(item[key])}
+  const share=tr.insertCell();share.className='right';share.textContent=kind==='unknown'?'—':(knownVisits?(item.visits/knownVisits*100).toFixed(1)+'%':'—');
+ }
  const chart=$('chart');chart.replaceChildren();let visible=dates.slice(-30);const max=Math.max(1,...visible.map(r=>Math.max(r.visits,r.starts,r.finishes)));
  if(!visible.length){chart.classList.add('empty');chart.textContent='No visits have been recorded for this period yet.'}else{chart.classList.remove('empty');chart.style.minWidth=Math.max(420,visible.length*36)+'px';for(const r of visible){const day=document.createElement('div');day.className='day';const bars=document.createElement('div');bars.className='bars';for(const k of ['visits','starts','finishes']){const b=document.createElement('div');b.className='bar '+k;b.style.height=Math.max(r[k]?3:0,r[k]/max*155)+'px';b.title=r.day+': '+k+' '+r[k];bars.appendChild(b)}const label=document.createElement('span');label.className='date';label.textContent=r.day.slice(5);day.append(bars,label);chart.appendChild(day)}}
  const daily=$('daily');daily.replaceChildren();for(const r of dates.slice(-30).reverse()){const row=daily.insertRow();for(const [i,v] of [r.day,r.visits,r.sessions,r.starts,r.finishes].entries()){const cell=row.insertCell();cell.textContent=i?nf(v):v;if(i)cell.className='right'}}

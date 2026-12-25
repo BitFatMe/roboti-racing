@@ -42,6 +42,15 @@ module.exports = function createAnalytics(db, options = {}) {
       mobile_starts INTEGER NOT NULL DEFAULT 0,
       mobile_finishes INTEGER NOT NULL DEFAULT 0
     );
+    CREATE TABLE IF NOT EXISTS analytics_surface_daily (
+      day TEXT NOT NULL, surface TEXT NOT NULL CHECK(surface IN ('web','app','unknown')),
+      visits INTEGER NOT NULL DEFAULT 0,
+      sessions INTEGER NOT NULL DEFAULT 0,
+      starts INTEGER NOT NULL DEFAULT 0,
+      finishes INTEGER NOT NULL DEFAULT 0,
+      finish_time_cs INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY(day,surface)
+    );
     CREATE TABLE IF NOT EXISTS analytics_country_daily (
       day TEXT NOT NULL, country TEXT NOT NULL,
       visits INTEGER NOT NULL DEFAULT 0,
@@ -77,6 +86,17 @@ module.exports = function createAnalytics(db, options = {}) {
     finish_time_cs=finish_time_cs+excluded.finish_time_cs
   `);
   const countryDays = db.prepare('SELECT day,country,visits,sessions,starts,finishes,finish_time_cs FROM analytics_country_daily ORDER BY day,country');
+  const surfaceDays = db.prepare('SELECT day,surface,visits,sessions,starts,finishes,finish_time_cs FROM analytics_surface_daily ORDER BY day,surface');
+  const addSurfaceStats = db.prepare(`
+    INSERT INTO analytics_surface_daily(day,surface,visits,sessions,starts,finishes,finish_time_cs)
+    VALUES(?,?,?,?,?,?,?)
+    ON CONFLICT(day,surface) DO UPDATE SET
+    visits=visits+excluded.visits,
+    sessions=sessions+excluded.sessions,
+    starts=starts+excluded.starts,
+    finishes=finishes+excluded.finishes,
+    finish_time_cs=finish_time_cs+excluded.finish_time_cs
+  `);
   const addStats = db.prepare(`
     INSERT INTO analytics_daily(day,visits,sessions,starts,finishes,finish_time_cs,mobile_visits,mobile_starts,mobile_finishes)
     VALUES(?,?,?,?,?,?,?,?,?)
@@ -140,7 +160,9 @@ module.exports = function createAnalytics(db, options = {}) {
     if (!['mobile','desktop'].includes(data.device)) return null;
     const cs = data.event === 'finish' ? Math.round(Number(data.time)*100) : 0;
     if (data.event === 'finish' && (!Number.isSafeInteger(cs) || cs < 1300 || cs > 360000)) return null;
-    return {event:data.event,session:data.session,id:data.id,device:data.device,cs};
+    // Older/cached clients may omit the field. Do not invent historical attribution.
+    const surface = data.surface==='app' ? 'app' : data.surface==='web' ? 'web' : 'unknown';
+    return {event:data.event,session:data.session,id:data.id,device:data.device,surface,cs};
   }
   function record(data, country = 'ZZ') {
     const e = validEvent(data);
@@ -154,6 +176,8 @@ module.exports = function createAnalytics(db, options = {}) {
         const firstSession = insertSession.run(today,e.session).changes === 1;
         const v=+(e.event==='visit'),s=+(e.event==='start'),f=+(e.event==='finish'),m=+(e.device==='mobile');
         addStats.run(today,v,+firstSession,s,f,e.cs,v*m,s*m,f*m);
+        // Share the existing session dedupe, so per-surface sessions don't double count.
+        addSurfaceStats.run(today,e.surface,v,+firstSession,s,f,e.cs);
         const geoFirstSession=geoSession.run(today,country,e.session).changes===1;
         addCountryStats.run(today,country,v,+geoFirstSession,s,f,e.cs);
       }
@@ -219,7 +243,7 @@ module.exports = function createAnalytics(db, options = {}) {
           return out;
         }, {visits:0,sessions:0,starts:0,finishes:0,finish_time_cs:0,mobile_visits:0,mobile_starts:0,mobile_finishes:0});
         const board = db.prepare('SELECT name,time_cs AS timeCs FROM highscores ORDER BY time_cs ASC,score DESC,bumps ASC LIMIT 200').all();
-        json(res,200,{updatedAt:new Date().toISOString(),timezone:'Europe/Riga',totals,days,board,countryDays:countryDays.all()});return true;
+        json(res,200,{updatedAt:new Date().toISOString(),timezone:'Europe/Riga',totals,days,board,countryDays:countryDays.all(),surfaceDays:surfaceDays.all()});return true;
       }
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
         'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
