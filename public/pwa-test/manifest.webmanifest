@@ -1,0 +1,27 @@
+{
+  "id": "/pwa-test/",
+  "name": "ROBOTI RACING — INSTALL TEST",
+  "short_name": "ROBOTI TEST",
+  "description": "Installable beta test of ROBOTI RACING. Practice runs do not affect public records.",
+  "start_url": "/pwa-test/",
+  "scope": "/pwa-test/",
+  "display": "standalone",
+  "background_color": "#081e35",
+  "theme_color": "#102c51",
+  "orientation": "portrait-primary",
+  "lang": "lv",
+  "icons": [
+    {
+      "src": "/pwa-test/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-test/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#102c51"/><meta name="robots" content="noindex,nofollow"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-title" content="ROBOTI TEST"/>
+<title>Install ROBOTI RACING · Test App</title>
+<link rel="manifest" href="/pwa-test/manifest.webmanifest"/>
+<link rel="icon" type="image/png" href="/pwa-test/icons/icon-192.png"/>
+<link rel="apple-touch-icon" href="/pwa-test/icons/icon-192.png"/>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 30% 0%,#224a70,#0a1e35 70%);color:#eff9ff;display:grid;place-items:center;padding:clamp(16px,4vw,36px)}
+main{width:min(640px,100%);background:linear-gradient(145deg,#173b5b,#11273f);border:1px solid #679bb4;border-radius:26px;padding:clamp(20px,5vw,36px);box-shadow:0 20px 70px #0007}
+.head{display:flex;gap:19px;align-items:center;margin-bottom:16px}.logo{width:96px;height:96px;border-radius:21px;box-shadow:0 6px 24px #0006}h1{font-size:clamp(24px,5vw,32px);line-height:1.08;margin:0 0 8px}p{color:#c6e1f3;line-height:1.52;margin:10px 0}.eyebrow{font-size:11px;color:#ffdf89;font-weight:800;letter-spacing:1.7px}.tag{display:inline-block;background:#633456;color:#fff4fb;border:1px solid #cd83ab;border-radius:12px;padding:3px 8px;font-size:11px;font-weight:900;margin-top:8px}.actions{display:grid;gap:10px;margin:20px 0}.button{display:flex;align-items:center;justify-content:center;cursor:pointer;font:800 16px system-ui;border-radius:14px;padding:15px 20px;text-decoration:none;border:0;min-height:49px}.install{background:linear-gradient(#ffedaa,#ffc870);color:#32240a;box-shadow:0 4px #a46f29}.play{background:#1b5570;color:white;border:1px solid #78bac5}.button:hover{filter:brightness(1.09)}.button:focus-visible{outline:2px solid white;outline-offset:3px}.status{border:1px solid #4f92aa;border-radius:12px;padding:10px 12px;color:#b8d5e8;font-size:13px;background:#0d2b45}h2{font-size:16px;margin:22px 0 6px}.step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #36506b;color:#d9ecf8;font-size:14px;line-height:1.45}.step:last-child{border:0}.step strong{color:#ffe09f}.num{flex:0 0 26px;height:26px;border-radius:50%;background:#a70c3a;color:white;text-align:center;padding-top:4px;font-weight:900;font-size:12px}.note{font-size:12px;color:#9ebbd0}
+@media(max-width:420px){main{border-radius:18px}.head{gap:12px}.logo{height:76px;width:76px;border-radius:16px}}
+</style></head>
+<body><main>
+<div class="head"><img class="logo" src="/pwa-test/icons/icon-192.png" alt="ROBOTI RACING TEST icon" width="96" height="96"/><div><div class="eyebrow">CHRISTMAS CHALLENGE · INSTALLABLE APP</div><h1>ROBOTI RACING</h1><span class="tag">PRIVATE BETA TEST</span></div></div>
+<p>Install the real racing game on your phone or computer. It opens like an app, without the browser address bar.</p>
+<div class="status" id="status" role="status">This is a separate install test — the family leaderboard and original game stay unchanged.</div>
+<div class="actions"><button type="button" class="button install" id="installBtn">📲 Install ROBOTI TEST</button><a class="button play" href="/pwa-test/">🛷 Open playable game</a></div>
+<h2>How to install</h2>
+<div class="step"><div class="num">1</div><div><strong>Android (Chrome):</strong> tap Install above if offered, or <strong>⋮ → Install app / Add to Home screen</strong>.</div></div>
+<div class="step"><div class="num">2</div><div><strong>Windows (Chrome / Edge):</strong> use Install above, or the install symbol in the browser address bar / menu.</div></div>
+<div class="step"><div class="num">3</div><div><strong>iPhone:</strong> open <strong>Open playable game</strong> first, then use the browser Share menu → Add to Home Screen.</div></div>
+<p class="note">The app icon says BETA. Race times in this test stay on this device and are never uploaded to the family TOP 20. The leaderboard can be viewed while online. Chat opens separately and still needs internet.</p>
+<p class="note">Open the game online first to cache it. Afterward the race itself can work offline, while online records and chat require a connection.</p>
+</main>
+<script>
+(()=>{'use strict';
+let deferred=null;
+const btn=document.getElementById('installBtn');const status=document.getElementById('status');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/pwa-test/sw.js',{scope:'/pwa-test/'}).catch(()=>{});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;status.textContent='Your browser supports installing this test app. Tap Install.';});
+btn.addEventListener('click',async()=>{
+ if(!deferred){status.textContent='Use your browser menu to install. On iPhone, first open the playable game, then Share → Add to Home Screen.';return;}
+ const prompt=deferred;deferred=null;
+ try{await prompt.prompt();const choice=await prompt.userChoice;status.textContent=choice.outcome==='accepted'?'Installation accepted — find ROBOTI TEST in your app list.':'Installation dismissed — you can try again from your browser menu.';}
+ catch{status.textContent='Use the browser Install app option from its menu.';}
+});
+window.addEventListener('appinstalled',()=>{status.textContent='Installed! Open ROBOTI TEST from your home screen or Start menu.';});
+if(matchMedia('(display-mode: standalone)').matches){status.textContent='Already running as an installed app. Open the game below.';btn.hidden=true;}
+})();
+</script></body></html>

@@ -47,6 +47,31 @@ const server=http.createServer((req,res)=>{
    res.writeHead(302,{Location:target.href,'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow'});return res.end();
   }catch{return json(res,503,{error:'Chat beta unavailable'});}
  }
+ if(req.method==='GET'&&pathname==='/pwa-test'){
+  res.writeHead(302,{Location:'/pwa-test/','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'});return res.end();
+ }
+ if(pathname==='/api/pwa-test/scores'){
+  if(req.method==='GET')return json(res,200,{scores:leaderboard(),ranking:'time-first',beta:true,readOnly:true});
+  return json(res,405,{error:'PWA TEST is read-only. Practice runs never change the public records.'});
+ }
+ const pwaTestFiles={
+  '/pwa-test/':['index.html','text/html; charset=utf-8'],
+  '/pwa-test/index.html':['index.html','text/html; charset=utf-8'],
+  '/pwa-test/install':['install.html','text/html; charset=utf-8'],
+  '/pwa-test/install.html':['install.html','text/html; charset=utf-8'],
+  '/pwa-test/manifest.webmanifest':['manifest.webmanifest','application/manifest+json; charset=utf-8'],
+  '/pwa-test/sw.js':['sw.js','text/javascript; charset=utf-8'],
+  '/pwa-test/icons/icon-192.png':['icons/icon-192.png','image/png'],
+  '/pwa-test/icons/icon-512.png':['icons/icon-512.png','image/png']
+ };
+ const pwaFile=pwaTestFiles[pathname];
+ if(req.method==='GET'&&pwaFile){
+  const filename=path.join(__dirname,'public','pwa-test',pwaFile[0]);
+  if(!fs.existsSync(filename))return json(res,404,{error:'PWA test file missing'});
+  const cache=pathname==='/pwa-test/sw.js'?'no-cache':pathname.includes('/icons/')?'public,max-age=604800':'no-cache';
+  res.writeHead(200,{'Content-Type':pwaFile[1],'Cache-Control':cache,'X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex,nofollow','Content-Security-Policy':"frame-ancestors 'none'"});
+  return fs.createReadStream(filename).pipe(res);
+ }
  if (analytics.handle(req,res,pathname)) return;
  if(req.method==='GET'&&pathname==='/api/health')return json(res,200,{ok:true,db:'persistent-sqlite',game:'Roboti Racing'});
  if(req.method==='GET'&&pathname==='/api/scores')return json(res,200,{scores:leaderboard(),ranking:'time-first',tieBreak:'points'});
