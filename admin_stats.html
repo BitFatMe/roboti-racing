@@ -22,6 +22,19 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 .surfaceMethod{display:inline-flex;align-items:center;gap:8px}.surfaceMark{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:9px;background:#1a5265;font-size:15px}.surfaceMark.app{background:#5a4322}.surfaceMark.unknown{background:#43516b}
 @media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.tables{grid-template-columns:minmax(0,1fr)}.section{min-width:0}}
 @media(max-width:440px){.cards{gap:9px}.card{padding:13px}.metric{font-size:27px}.section{padding:13px}}
+.liveCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 16px}
+.liveCount{border:1px solid #54718f;border-radius:12px;background:#1a3551;padding:13px 15px}
+.liveCount strong{display:block;font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15}
+.liveCount span{font-size:12px;color:#c1d9e7;font-weight:750}
+.liveColumns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.liveColumn{min-width:0}.liveColumn h3{margin:8px 0 6px;font-size:14px}
+.liveRows{width:100%;border-collapse:collapse;font-size:12px}
+.liveRows td,.liveRows th{padding:9px 7px;border-bottom:1px solid #4867846d;text-align:left;overflow-wrap:anywhere}
+.liveRows th{color:#aac9df;font-size:11px}
+.liveRows .small{color:#b4cfe0;font-size:11px}
+.liveHelp{color:#afc7d9;font-size:11px;margin-top:12px;line-height:1.5}
+#liveStatus{font-size:11px;color:#b8d7e9}
+@media(max-width:680px){.liveColumns{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -31,7 +44,25 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
  <div class="controls"><label for="period">Period</label><select id="period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="all">All time</option></select><button id="refresh">Refresh</button></div>
 </div>
 <div class="status" id="status">Loading statistics...</div>
+<section class="section" id="livePanel">
+ <div class="sectionhead"><h2>Who's online right now?</h2><span id="liveStatus">Connecting to live activity...</span></div>
+ <div class="liveCards">
+  <div class="liveCount"><strong id="liveGameCount">—</strong><span>🎮 Game · active within 90 sec</span></div>
+  <div class="liveCount"><strong id="liveChatCount">—</strong><span>💬 Paddock Chat · active within 2 min</span></div>
+ </div>
+ <div class="liveColumns">
+  <div class="liveColumn"><h3>Racers and menu visitors</h3><div class="scroll"><table class="liveRows"><thead><tr><th>Nickname</th><th>Activity</th><th>Device</th></tr></thead><tbody id="liveGameRows"><tr><td colspan="3">Checking now...</td></tr></tbody></table></div></div>
+  <div class="liveColumn"><h3>People in Paddock Chat</h3><div class="scroll"><table class="liveRows"><thead><tr><th>Nickname</th><th>Last seen</th></tr></thead><tbody id="liveChatRows"><tr><td colspan="2">Checking now...</td></tr></tbody></table></div></div>
+ </div>
+ <p class="liveHelp">Estimated recent activity, not verified people. Nicknames can be repeated or changed. Backgrounded/disconnected players disappear automatically. This list is private and is not saved as a player history.</p>
+</section>
 <section class="cards" id="cards" aria-live="polite"></section>
+<section class="section" id="platformPanel">
+ <div class="sectionhead"><h2>Android, iPhone and other platforms</h2><span class="status">Anonymous · detected for new activity only</span></div>
+ <div class="surfaceSummary" id="platformSummary">Waiting for device statistics...</div>
+ <div class="scroll"><table class="surfaceTable"><thead><tr><th>Platform</th><th class="right">Visits</th><th class="right">Sessions</th><th class="right">Race starts</th><th class="right">Finishes</th><th class="right">Share of known visits</th></tr></thead><tbody id="platformRows"></tbody></table></div>
+ <p class="historyHelp">Platform is estimated from browser-reported information, never a phone ID. iPadOS desktop mode or privacy settings may be misidentified. Historical data is not reclassified.</p>
+</section>
 <section class="section" id="surfacePanel">
  <div class="sectionhead"><h2>Browser vs App</h2><span class="status">Anonymous · first recorded from 25 Dec 2026</span></div>
  <div class="surfaceSummary" id="surfaceSummary" aria-live="polite">Waiting for playing-method statistics...</div>
@@ -112,6 +143,30 @@ function show(){if(!dataset)return;const period=$('period').value;const dates=cu
   for(const key of keys){const cell=tr.insertCell();cell.className='right';cell.textContent=nf(item[key])}
   const share=tr.insertCell();share.className='right';share.textContent=kind==='unknown'?'—':(knownVisits?(item.visits/knownVisits*100).toFixed(1)+'%':'—');
  }
+ const pkeys=['visits','sessions','starts','finishes'];
+ const pcount=()=>({visits:0,sessions:0,starts:0,finishes:0});
+ const platformTotals=Object.fromEntries(['android','iphone','ipad','windows','mac','linux','other','unknown'].map(k=>[k,pcount()]));
+ for(const row of cut(dataset.platformDays||[],period)){
+  const kind=Object.hasOwn(platformTotals,row.platform)?row.platform:'unknown';
+  for(const key of pkeys)platformTotals[kind][key]+=Number(row[key])||0;
+ }
+ for(const key of pkeys){
+  const found=Object.values(platformTotals).reduce((sum,item)=>sum+item[key],0);
+  platformTotals.unknown[key]+=Math.max(0,t[key]-found);
+ }
+ const knownPlatforms=Object.entries(platformTotals).filter(([id])=>id!=='unknown').reduce((n,[,v])=>n+v.visits,0);
+ $('platformSummary').textContent=knownPlatforms
+  ? 'Android '+nf(platformTotals.android.visits)+' · iPhone '+nf(platformTotals.iphone.visits)+' · iPad '+nf(platformTotals.ipad.visits)+' · other devices '+nf(knownPlatforms-platformTotals.android.visits-platformTotals.iphone.visits-platformTotals.ipad.visits)
+  : 'No identified device visits yet. New activity will appear here automatically.';
+ const platformRows=$('platformRows');platformRows.replaceChildren();
+ for(const [kind,title,icon] of [['android','Android','🤖'],['iphone','iPhone','📱'],['ipad','iPad','📱'],['windows','Windows','🖥️'],['mac','Mac','💻'],['linux','Linux','💻'],['other','Other device','🌐'],['unknown','Earlier / Unidentified','◌']]){
+  const item=platformTotals[kind],tr=platformRows.insertRow(),cell=tr.insertCell();
+  const wrap=document.createElement('span');wrap.className='surfaceMethod';
+  const symbol=document.createElement('span');symbol.className='surfaceMark';symbol.textContent=icon;
+  const name=document.createElement('span');name.textContent=title;wrap.append(symbol,name);cell.appendChild(wrap);
+  for(const key of pkeys){const td=tr.insertCell();td.className='right';td.textContent=nf(item[key])}
+  const share=tr.insertCell();share.className='right';share.textContent=kind==='unknown'||!knownPlatforms?'—':(item.visits/knownPlatforms*100).toFixed(1)+'%';
+ }
  const chart=$('chart');chart.replaceChildren();let visible=dates.slice(-30);const max=Math.max(1,...visible.map(r=>Math.max(r.visits,r.starts,r.finishes)));
  if(!visible.length){chart.classList.add('empty');chart.textContent='No visits have been recorded for this period yet.'}else{chart.classList.remove('empty');chart.style.minWidth=Math.max(420,visible.length*36)+'px';for(const r of visible){const day=document.createElement('div');day.className='day';const bars=document.createElement('div');bars.className='bars';for(const k of ['visits','starts','finishes']){const b=document.createElement('div');b.className='bar '+k;b.style.height=Math.max(r[k]?3:0,r[k]/max*155)+'px';b.title=r.day+': '+k+' '+r[k];bars.appendChild(b)}const label=document.createElement('span');label.className='date';label.textContent=r.day.slice(5);day.append(bars,label);chart.appendChild(day)}}
  const daily=$('daily');daily.replaceChildren();for(const r of dates.slice(-30).reverse()){const row=daily.insertRow();for(const [i,v] of [r.day,r.visits,r.sessions,r.starts,r.finishes].entries()){const cell=row.insertCell();cell.textContent=i?nf(v):v;if(i)cell.className='right'}}
@@ -165,6 +220,50 @@ async function loadHistory(){
   $('historyNext').disabled=data.offset+data.runs.length>=data.total;
  }catch(error){if(seq===historyRequest)$('historyStatus').textContent='Could not load race history: '+error.message}
 }
+
+const platformNames={android:'Android',iphone:'iPhone',ipad:'iPad',windows:'Windows',mac:'Mac',linux:'Linux',other:'Other',unknown:'Unknown'};
+const liveStatusNames={racing:'Racing 🏁',menu:'Main menu',paused:'Paused',results:'Results'};
+const ageLabel=value=>{
+ const delta=Math.max(0,Math.floor((Date.now()-Number(value))/1000));
+ return !Number.isFinite(delta)?'Recently':delta<5?'Just now':delta<60?delta+'s ago':Math.floor(delta/60)+'m ago';
+};
+const addLiveEmpty=(tbody,count,txt)=>{const row=tbody.insertRow();const td=row.insertCell();td.colSpan=count;td.textContent=txt;td.className='small'};
+let liveBusy=false;
+async function refreshLive(){
+ if(liveBusy||document.hidden)return;
+ liveBusy=true;
+ try{
+  const response=await fetch('/api/stats/presence',{cache:'no-store',credentials:'same-origin'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const data=await response.json();
+  const racers=Array.isArray(data.game?.players)?data.game.players:[];
+  const chat=Array.isArray(data.chat?.guests)?data.chat.guests:[];
+  $('liveGameCount').textContent=String(racers.length);
+  $('liveChatCount').textContent=data.chat?.available?String(chat.length):'—';
+  $('liveStatus').textContent='Updated '+new Date(data.updatedAt||Date.now()).toLocaleTimeString('en-GB',{timeZone:'Europe/Riga',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const gbody=$('liveGameRows'),cbody=$('liveChatRows');
+  gbody.replaceChildren();cbody.replaceChildren();
+  for(const player of racers){
+   const tr=gbody.insertRow(),td=tr.insertCell();
+   td.textContent=String(player.name||'Anonymous')+' '+String(player.tag||'');
+   const activity=tr.insertCell();activity.textContent=liveStatusNames[player.status]||'In game';
+   const device=tr.insertCell();
+   device.textContent=(platformNames[player.platform]||'Unknown')+' · '+(player.surface==='app'?'App':'Browser');
+  }
+  if(!racers.length)addLiveEmpty(gbody,3,'No active game sessions right now.');
+  if(!data.chat?.available)addLiveEmpty(cbody,2,'Chat status is temporarily unavailable.');
+  else{
+   for(const guest of chat){
+    const tr=cbody.insertRow(),td=tr.insertCell();
+    td.textContent=String(guest.name||'Anonymous')+' '+String(guest.tag||'')+(guest.role==='athlete'?' · Athlete test':'');
+    tr.insertCell().textContent=ageLabel(guest.lastSeen);
+   }
+   if(!chat.length)addLiveEmpty(cbody,2,'No recently active chat guests.');
+  }
+ }catch(error){$('liveStatus').textContent='Live activity unavailable: '+error.message}
+ finally{liveBusy=false}
+}
+
 async function load(){try{$('status').textContent='Refreshing...';const r=await fetch('/api/stats',{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw Error('HTTP '+r.status);dataset=await r.json();show();await loadHistory()}catch(e){$('status').textContent='Statistics unavailable: '+e.message}}
 $('historySort').addEventListener('change',()=>{historyOffset=0;loadHistory()});
 $('historyFind').addEventListener('click',()=>{historyFilter=$('historyName').value.trim().slice(0,16);historyOffset=0;loadHistory()});
@@ -172,7 +271,7 @@ $('historyName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDef
 $('historyClear').addEventListener('click',()=>{$('historyName').value='';historyFilter='';historyOffset=0;loadHistory()});
 $('historyPrevious').addEventListener('click',()=>{historyOffset=Math.max(0,historyOffset-200);loadHistory()});
 $('historyNext').addEventListener('click',()=>{historyOffset+=200;loadHistory()});
-$('period').addEventListener('change',show);$('refresh').addEventListener('click',load);load();setInterval(load,60000);
+$('period').addEventListener('change',show);$('refresh').addEventListener('click',()=>{load();refreshLive()});load();refreshLive();setInterval(load,60000);setInterval(refreshLive,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLive()});
 </script>
 </body>
 </html>

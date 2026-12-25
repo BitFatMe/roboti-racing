@@ -642,6 +642,33 @@ function fanfare(){[523,659,784,1047].forEach((v,i)=>setTimeout(()=>beep(v,i===3
 function showToast(txt,time=1.05){toastText=txt;toastUntil=sceneTime+time;$('toast').textContent=txt;$('toast').classList.add('show')}
 function saveName(v){try{localStorage.setItem('roboti_name',v)}catch(e){}}
 function getName(){try{return localStorage.getItem('roboti_name')||''}catch(e){return ''}}
+
+let lastPresencePing=0,lastPresenceActivity='',lastPresenceNickname='';
+function sendLivePresence(override=''){
+ try{
+  if(override!=='away'&&(document.hidden||navigator.onLine===false))return;
+  const activity=override==='away'?'away':(mode==='running'||mode==='countdown')?'racing':
+   mode==='paused'?'paused':(mode==='finished'||mode==='records')?'results':'menu';
+  const nameBox=document.getElementById('playerName');
+  const name=(nameBox?.value||getName()||'').trim().slice(0,16);
+  const moment=Date.now();
+  if(activity!=='away'&&activity===lastPresenceActivity&&name===lastPresenceNickname&&moment-lastPresencePing<12000)return;
+  lastPresencePing=moment;lastPresenceActivity=activity;lastPresenceNickname=name;
+  const officialAppPage=location.pathname==='/app'||location.pathname.startsWith('/app/');
+  const installed=officialAppPage||navigator.standalone===true||
+   !!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+  fetch('/api/presence',{method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({session:telemetrySession(),name,state:activity,surface:installed?'app':'web'}),
+   keepalive:true}).catch(()=>{});
+ }catch(_){} // Live dashboard must never interfere with a race or offline mode.
+}
+setTimeout(()=>sendLivePresence(),800);
+setInterval(()=>sendLivePresence(),25000);
+document.addEventListener('visibilitychange',()=>sendLivePresence(document.hidden?'away':''));
+window.addEventListener('pagehide',()=>sendLivePresence('away'));
+document.getElementById('playerName')?.addEventListener('change',()=>sendLivePresence());
+
 const NEW_RECORD_KEY='roboti_xmas_times_v14';
 const LEGACY_RECORD_KEY='roboti_xmas_scores_v1';
 const raceTime=r=>{const t=Number(r?.time);return Number.isFinite(t)&&t>0?t:Infinity};
@@ -739,7 +766,7 @@ async function saveOnlineResult(entry){
   }
  }
 }
-function modeTo(to){mode=to;menu.classList.toggle('hidden',to!=='menu');hud.classList.toggle('hidden',!(to==='running'||to==='countdown'));controls.classList.toggle('hidden',to!=='running');finish.classList.toggle('hidden',to!=='finished');records.classList.toggle('hidden',to!=='records');pause.classList.toggle('hidden',to!=='paused');$('countdown').classList.toggle('hidden',to!=='countdown');updateAmbient();syncMusic();}
+function modeTo(to){mode=to;menu.classList.toggle('hidden',to!=='menu');hud.classList.toggle('hidden',!(to==='running'||to==='countdown'));controls.classList.toggle('hidden',to!=='running');finish.classList.toggle('hidden',to!=='finished');records.classList.toggle('hidden',to!=='records');pause.classList.toggle('hidden',to!=='paused');$('countdown').classList.toggle('hidden',to!=='countdown');updateAmbient();syncMusic();sendLivePresence();}
 function initRun(){nearMisses=0;lastWorldIndex=0;cinemaZoom=1;cinemaTilt=0;previewRequested=false;try{chorusAudio.pause();chorusAudio.currentTime=0}catch(e){}ensureAudio();lastSectorName='';lastScrape=-10;screenFlash=0;musicNextTime=0;musicStep=0;
 sledLean=0;sledLeanVelocity=0;sledBounce=0;sledBounceVelocity=0;sledSquash=0;sledSquashVelocity=0;reactionEnd=-1;updateAmbient();playerName=($('playerName').value.trim().replace(/\s+/g,' ').slice(0,16)||'Viesis');saveName(playerName);progress=0;prevProgress=0;speed=112;lateral=0;latVel=0;cleanStreak=0;bestCleanStreak=0;cleanLevel=0;peakSpeed=112;bumps=0;stars=0;gifts=0;combo=0;bestCombo=0;starPoints=0;giftPoints=0;stylePoints=0;bonusCharged=0;boostTime=0;elapsed=0;shake=0;lastWall=-10;lastMilestone=0;particles=[];makeObjects();resetNewRace();countdownTime=2.75;countdownShown='';$('cleanFill').style.width='0%';$('cleanTime').textContent='0,0 s · +0 km/h';$('cleanLabel').textContent='❄️ TĪRS BRAUCIENS';$('cleanPanel').classList.remove('hot');$('hudSpeed').classList.remove('fast');modeTo('countdown');beep(540,.11);$('hudPoints').textContent='0';$('progress').style.width='0%';$('boost').style.setProperty('--charge','0%');$('boost').classList.remove('ready');}
 function runStart(){modeTo('running');musicWasRunning=false;updateAmbient();react('😄','AIZIET!',1.1);showToast('LAIŽAM LEJĀ! 🛷',1.25);beep(880,.16,'triangle',.055);trackGameEvent('start')}
