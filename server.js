@@ -65,7 +65,10 @@ const server=http.createServer((req,res)=>{
  if(req.method==='GET'&&(pathname==='/'||pathname==='/index.html')){
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Content-Security-Policy':"frame-ancestors 'none'"});return fs.createReadStream(htmlPath).pipe(res);
  }
- if(req.method==='GET'&&pathname==='/favicon.ico'){res.writeHead(204);return res.end()}
+ if(req.method==='GET'&&(pathname==='/favicon.png'||pathname==='/favicon.ico')){
+  res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public,max-age=86400','X-Content-Type-Options':'nosniff'});
+  return fs.createReadStream(path.join(__dirname,'public','favicon.png')).pipe(res);
+ }
  return json(res,404,{error:'Not found'});
  }catch(e){console.error('request error',e.message);if(!res.headersSent)json(res,500,{error:'Server error'});else res.end()}
 });
