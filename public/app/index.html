@@ -666,7 +666,10 @@ function telemetrySession(){
 }
 function trackGameEvent(event,extra={}){
  try{
-  const installedApp=window.navigator.standalone===true||
+  // Desktop shortcuts can report browser display-mode even when using our app.
+  const officialAppPage=window.location.pathname==='/app'||
+   window.location.pathname.startsWith('/app/');
+  const installedApp=officialAppPage||window.navigator.standalone===true||
    !!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
   const data={event,session:telemetrySession(),id:telemetryRandomId(),
    device:window.matchMedia&&window.matchMedia('(pointer:coarse)').matches?'mobile':'desktop',

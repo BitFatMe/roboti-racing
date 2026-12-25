@@ -33,10 +33,10 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 <div class="status" id="status">Loading statistics...</div>
 <section class="cards" id="cards" aria-live="polite"></section>
 <section class="section" id="surfacePanel">
- <div class="sectionhead"><h2>Browser vs Installed App</h2><span class="status">Anonymous · first recorded from 25 Dec 2026</span></div>
+ <div class="sectionhead"><h2>Browser vs App</h2><span class="status">Anonymous · first recorded from 25 Dec 2026</span></div>
  <div class="surfaceSummary" id="surfaceSummary" aria-live="polite">Waiting for playing-method statistics...</div>
  <div class="scroll"><table class="surfaceTable"><thead><tr><th>Playing method</th><th class="right">Visits</th><th class="right">Sessions</th><th class="right">Race starts</th><th class="right">Finishes</th><th class="right">Share of known visits</th></tr></thead><tbody id="surfaceRows"></tbody></table></div>
- <p class="historyHelp">Installed App means the game launched in standalone app mode. Opening the app URL inside a normal browser still counts as Browser. Older or unidentified events are not guessed.</p>
+ <p class="historyHelp">App includes installed launches and the official /app/ edition (including desktop shortcuts). A regular browser tab opened at /app/ can also count as App, so these are app-edition statistics, not verified installation counts. ROBOTI TEST practice races remain excluded. Older or unidentified events are not guessed.</p>
 </section>
 <section class="section">
  <div class="sectionhead"><h2>Activity over time</h2><div class="legend"><span><i class="dot visits"></i>Visits</span><span><i class="dot starts"></i>Races started</span><span><i class="dot finishes"></i>Finished</span></div></div>
@@ -101,10 +101,10 @@ function show(){if(!dataset)return;const period=$('period').value;const dates=cu
  const knownVisits=surfaceTotals.web.visits+surfaceTotals.app.visits;
  const appShare=knownVisits?Math.round(surfaceTotals.app.visits/knownVisits*100):0;
  $('surfaceSummary').textContent=knownVisits
-  ? 'Installed App: '+appShare+'% of '+nf(knownVisits)+' identifiable visits · Browser: '+nf(surfaceTotals.web.visits)+' · App: '+nf(surfaceTotals.app.visits)
+  ? 'App edition: '+appShare+'% of '+nf(knownVisits)+' identifiable visits · Browser: '+nf(surfaceTotals.web.visits)+' · App: '+nf(surfaceTotals.app.visits)
   : 'No identified browser/app visits yet. New activity will appear here automatically.';
  const rows=$('surfaceRows');rows.replaceChildren();
- for(const [kind,title,icon] of [['web','Browser','🌐'],['app','Installed App','📲'],['unknown','Earlier / Unidentified','◌']]){
+ for(const [kind,title,icon] of [['web','Browser','🌐'],['app','App edition','📲'],['unknown','Earlier / Unidentified','◌']]){
   const item=surfaceTotals[kind],tr=rows.insertRow(),td=tr.insertCell();
   const badge=document.createElement('span');badge.className='surfaceMethod';
   const mark=document.createElement('span');mark.className='surfaceMark '+kind;mark.textContent=icon;

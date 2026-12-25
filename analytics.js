@@ -152,7 +152,19 @@ module.exports = function createAnalytics(db, options = {}) {
     const actual = Buffer.from(decoded,'utf8');
     return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
   }
-  function validEvent(data) {
+  // Backward-compatible fallback for old cached desktop PWA pages that do not
+  // report display-mode correctly. Only our own official /app/ URL qualifies.
+  const officialAppReferrer = req => {
+    const ref = req.headers.referer;
+    if (typeof ref !== 'string' || ref.length > 2000) return false;
+    try {
+      const url = new URL(ref);
+      return (url.protocol==='https:' || url.protocol==='http:') &&
+        url.host===req.headers.host &&
+        (url.pathname==='/app' || url.pathname.startsWith('/app/'));
+    } catch { return false; }
+  };
+  function validEvent(data, officialAppHint=false) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
     if (!['visit','start','finish'].includes(data.event)) return null;
     if (typeof data.session !== 'string' || !/^[a-zA-Z0-9_-]{18,72}$/.test(data.session)) return null;
@@ -161,11 +173,11 @@ module.exports = function createAnalytics(db, options = {}) {
     const cs = data.event === 'finish' ? Math.round(Number(data.time)*100) : 0;
     if (data.event === 'finish' && (!Number.isSafeInteger(cs) || cs < 1300 || cs > 360000)) return null;
     // Older/cached clients may omit the field. Do not invent historical attribution.
-    const surface = data.surface==='app' ? 'app' : data.surface==='web' ? 'web' : 'unknown';
+    const surface = officialAppHint || data.surface==='app' ? 'app' : data.surface==='web' ? 'web' : 'unknown';
     return {event:data.event,session:data.session,id:data.id,device:data.device,surface,cs};
   }
-  function record(data, country = 'ZZ') {
-    const e = validEvent(data);
+  function record(data, country = 'ZZ', officialAppHint=false) {
+    const e = validEvent(data, officialAppHint);
     if (!e) return false;
     const today = dayNow();
     prune(today);
@@ -213,9 +225,10 @@ module.exports = function createAnalytics(db, options = {}) {
       req.on('end', () => {
         if (tooLarge) return;
         let data;try {data=JSON.parse(body)}catch(_) {json(res,400,{error:'Bad JSON'});return}
-        if (!validEvent(data)) {json(res,400,{error:'Invalid event'});return}
+        const appHint = officialAppReferrer(req);
+        if (!validEvent(data,appHint)) {json(res,400,{error:'Invalid event'});return}
         if (limited(data.session)) {json(res,429,{error:'Too many events'});return}
-        record(data,countryForRequest(req));json(res,200,{ok:true});
+        record(data,countryForRequest(req),appHint);json(res,200,{ok:true});
       });
       return true;
     }
