@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="theme-color" content="#0b2747"/>
+<title>💬 CHAT · ROBOTI RACING</title><link rel="icon" type="image/png" sizes="64x64" href="https://roboti-paddock-v3.up.railway.app/chat-favicon.png?v=20261225"/>
+<style>
+:root{color-scheme:dark;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;background:#06172a;color:#ecf9ff}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 70% 20%,#123c62 0,#061325 70%);display:flex;justify-content:center;overflow:hidden}
+#chRoot.overlay{position:relative;width:min(100vw,610px);height:100dvh;max-height:100dvh;border-left:2px solid #85c9e084;border-right:2px solid #85c9e084;box-shadow:0 0 90px #001324b8}
+.ch-header{z-index:2}.ch-sub{font-size:12px}.ch-status{font-size:11px;color:#a6e9e9;font-weight:800;white-space:nowrap}.ch-online{font-weight:900;color:#b1fad0}
+.ch-feed{min-height:0;flex:1}.ch-note{text-align:center}.ch-identity{grid-template-columns:1fr auto}
+.ch-tiny{font-size:11px}.ch-safety{font-size:11px}.ch-message-actions{flex-wrap:wrap}
+.ch-message.mine .ch-bubble{background:#5b466c}.ch-edit input{flex:1}
+.ch-verified{color:#97dbff;background:#183c65;border:1px solid #8cc7f5;border-radius:6px;padding:2px 6px;font-size:9px;font-weight:900}
+.ch-link{color:#b0f0f9;text-decoration:none}.ch-link:hover{text-decoration:underline}
+.ch-outside{font-size:11px;text-align:right}.ch-input:disabled,.ch-send:disabled{opacity:.5}
+.ch-loading{position:absolute;inset:0;z-index:99;display:grid;place-items:center;background:#091b2ff0;font-weight:900;padding:25px;text-align:center}
+.ch-loading.hidden{display:none}
+.ch-unread{background:#22637d;color:white;border-radius:10px;padding:5px 9px;font-size:11px}
+.ch-id{color:#91d6cc;font-size:10px}
+@media (max-width:410px){.ch-identity{grid-template-columns:1fr}.ch-header{padding-bottom:7px}.ch-title{font-size:25px}}
+</style>
+<style>/* ROBOTI RACING LOCAL CHAT DEMO — scoped: no existing game styles changed. */
+.ch-launch{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:7px auto 5px;padding:11px 14px;border:1px solid #d5faff9e;border-radius:15px;color:#fff4d1;background:linear-gradient(180deg,#23618d,#123d66);box-shadow:inset 0 1px #fff3,0 6px 12px #0003;font-weight:1000;font-size:clamp(13px,3vw,16px);letter-spacing:.25px;text-shadow:0 2px 3px #001c37;cursor:pointer}
+.ch-launch:focus-visible,.ch-button:focus-visible,.ch-guest:focus-visible,.ch-tiny:focus-visible,.ch-input:focus-visible,.ch-textarea:focus-visible{outline:2px solid #ffdfa3;outline-offset:3px}
+.ch-launch .ch-pill{font-size:10px;letter-spacing:1px;border-radius:9px;padding:3px 6px;background:#ffe8a6;color:#633243;text-shadow:none}
+#chRoot.overlay{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;overflow:hidden;padding:0;gap:0;isolation:isolate;text-align:left;background:radial-gradient(ellipse at 68% -12%,#3976a0 0%,#152f57 40%,#091c37 95%);color:#eaf9ff}
+#chRoot:before{content:'❄    ✦      ❄         ✦      ✦';position:absolute;inset:0 auto auto 0;width:100%;height:90px;white-space:pre;text-align:center;letter-spacing:35px;font-size:23px;color:#d9faff26;pointer-events:none;z-index:-1}
+.ch-header{flex:0 0 auto;padding:calc(10px + env(safe-area-inset-top)) 15px 9px;border-bottom:1px solid #7bb9dd55;background:linear-gradient(180deg,#1b486cdd,#102d4ed0);box-shadow:0 9px 23px #07162858}
+.ch-topline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ch-kicker{color:#ffe5a0;font-size:10px;font-weight:1000;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.ch-title{font-size:clamp(22px,6vw,32px);line-height:1.04;font-weight:1000;margin:6px 0 2px;color:#fffdf0;letter-spacing:-.7px;text-shadow:0 2px 0 #873c5d,0 5px 15px #000a}
+.ch-sub{font-size:11px;color:#bce4f7;font-weight:700;line-height:1.4;margin-top:3px}
+.ch-button{border:1px solid #a2d8ec70;background:#1a4469;color:#eff8ff;border-radius:11px;padding:7px 10px;font-size:11px;line-height:1.25;font-weight:900;cursor:pointer}
+.ch-button:hover{filter:brightness(1.13)}.ch-button:active{transform:translateY(1px)}
+.ch-back{min-height:33px;white-space:nowrap;background:#315577}
+.ch-safety{margin:8px 0 0;border-radius:10px;background:#0b2947af;border:1px solid #a9d8e747;padding:7px 9px;font-size:11px;line-height:1.35;color:#d4edfc}
+.ch-safety strong{color:#ffe8ac}
+.ch-identity{flex:0 0 auto;padding:10px 14px 8px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:#15365899;border-bottom:1px solid #7bb9dd45}
+.ch-you{font-size:11px;color:#b9daef;font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ch-you strong{font-size:14px;color:#fff2c2;letter-spacing:.1px}
+.ch-tag{font-size:9px;white-space:nowrap;border:1px solid #8cc4cc7a;color:#a6f2e7;background:#0c4e5e75;padding:2px 5px;border-radius:7px;letter-spacing:.4px;font-weight:1000}
+.ch-tag-demo{color:#ffdc91;border-color:#ffc48977;background:#694b3777}
+.ch-controls{display:flex;gap:5px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.ch-tiny{font-size:10px;padding:7px 8px;border:1px solid #7ca8c36c;border-radius:9px;color:#d7eaff;background:#0d2f51;cursor:pointer;font-weight:900}
+.ch-switcher{flex:0 0 auto;display:flex;gap:7px;align-items:center;padding:8px 14px;border-bottom:1px solid #477fa25d;overflow-x:auto;background:#0b2643a6;scrollbar-width:thin}
+.ch-switcher-title{font-size:10px;color:#a6cee1;font-weight:900;white-space:nowrap}
+.ch-guest{white-space:nowrap;border:1px solid #649cb77a;border-radius:99px;background:#113f64;color:#d5efff;padding:6px 10px;font-size:11px;font-weight:900;cursor:pointer}
+.ch-guest.active{background:#fce5a2;color:#583753;border-color:#fff8e0;box-shadow:0 0 0 2px #f4c5723a}
+.ch-feed{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:11px;padding:13px 15px 22px;scrollbar-width:thin;scrollbar-color:#77b7d38a transparent}
+.ch-day{align-self:center;color:#b9e8ef;font-size:10px;letter-spacing:1.5px;font-weight:1000;border:1px solid #acd9e459;background:#133c5d8a;border-radius:99px;padding:4px 11px}
+.ch-note{align-self:center;width:min(100%,450px);font-size:11px;line-height:1.45;text-align:center;color:#d0f0f8;background:#2e6c8580;border:1px solid #94dde46b;border-radius:12px;padding:8px 12px}
+.ch-message{max-width:92%;display:flex;align-items:flex-start;gap:8px;position:relative}
+.ch-message.mine{align-self:flex-end;flex-direction:row-reverse}
+.ch-avatar{flex:0 0 31px;width:31px;height:31px;border-radius:11px;background:linear-gradient(145deg,#34759d,#1a4d75);border:1px solid #9edcf39c;box-shadow:0 4px 8px #0003;display:grid;place-items:center;font-size:18px}
+.ch-message.mine .ch-avatar{background:linear-gradient(145deg,#fbd792,#da7885);border-color:#ffe8b6}
+.ch-bubble{min-width:0;background:#163e61d9;border:1px solid #5b92b68c;border-radius:3px 15px 15px 15px;padding:8px 10px 9px;box-shadow:0 7px 17px #00142b50}
+.ch-message.mine .ch-bubble{border-radius:15px 3px 15px 15px;background:#634664db;border-color:#e0adb46b}
+.ch-byline{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:4px;line-height:1.1}
+.ch-name{color:#c8f3ff;font-weight:1000;font-size:12px}
+.ch-message.mine .ch-name{color:#ffe5ad}
+.ch-stamp{color:#b4cad8;font-size:9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ch-message-text{font-size:13px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere;color:#f6fbff}
+.ch-message-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.ch-action{border:0;background:transparent;color:#a6cde3;font-size:10px;cursor:pointer;padding:0;font-weight:800;text-decoration:underline;text-decoration-style:dotted}
+.ch-action:hover{color:#fff}
+.ch-compose{flex:0 0 auto;border-top:1px solid #70abd075;background:linear-gradient(180deg,#143758,#0e2540);padding:10px 13px calc(11px + env(safe-area-inset-bottom))}
+.ch-compose-row{display:flex;gap:8px;align-items:flex-end}
+.ch-input{flex:1;min-width:0;resize:none;max-height:88px;min-height:44px;font:inherit;font-size:13px;line-height:1.38;color:#fff;background:#081e36;border:1px solid #86b5d17e;border-radius:12px;padding:12px 12px;outline:0}
+.ch-input::placeholder{color:#9fbdd0}
+.ch-send{flex:0 0 auto;border:1px solid #ffebac;background:linear-gradient(180deg,#ffdf94,#f4a962);border-radius:12px;padding:11px 15px;color:#693543;font-size:12px;font-weight:1000;min-height:44px;cursor:pointer;box-shadow:0 4px 0 #9c5641aa}
+.ch-send:disabled{opacity:.5;cursor:default}
+.ch-foot{display:flex;justify-content:space-between;gap:8px;font-size:10px;min-height:20px;margin-top:7px;color:#aed1df;align-items:center}
+.ch-foot .bad{color:#ffb1b1}.ch-foot .good{color:#bff3d3}
+.ch-edit{display:flex;gap:6px;margin-top:6px}
+.ch-edit .ch-input{min-height:35px;padding:8px 9px;max-height:35px}
+.ch-edit .ch-button{white-space:nowrap}
+.ch-tooltip{border:1px solid #d8c38578;background:#53475396;color:#fbe2b7;border-radius:10px;padding:8px 10px;font-size:11px;line-height:1.4;margin-top:8px}
+.ch-empty{color:#b4d7ed;text-align:center;font-size:12px;margin:auto}
+.ch-hidden-summary{align-self:center;color:#c0d0df;font-size:11px}
+@media (max-width:410px){.ch-header{padding-left:12px;padding-right:12px}.ch-identity{padding-left:11px;padding-right:11px}.ch-feed{padding-left:11px;padding-right:11px}.ch-guest{padding:5px 8px}.ch-compose{padding-left:9px;padding-right:9px}.ch-message{max-width:97%}.ch-title{font-size:24px}.ch-safety{font-size:10px}.ch-identity{grid-template-columns:1fr}.ch-controls{justify-content:flex-start}}
+@media (max-height:610px){.ch-header{padding-top:7px;padding-bottom:7px}.ch-safety{margin-top:5px;padding:5px 8px}.ch-switcher{padding-top:5px;padding-bottom:5px}.ch-feed{gap:7px;padding-top:8px;padding-bottom:8px}.ch-identity{padding-top:5px;padding-bottom:5px}}
+</style>
+</head>
+<body>
+<main id="chRoot" class="overlay" aria-label="ROBOTI RACING Paddock Chat multiplayer test">
+ <header class="ch-header">
+  <div class="ch-topline">
+   <div class="ch-kicker">ROBOTI RACING <span class="ch-tag ch-tag-demo">IN-APP CHAT</span></div>
+   <a class="ch-button ch-back ch-link" id="backToRace" href="/app/" aria-label="Return to racing without leaving the application">&#8592; BACK TO RACE</a>
+  </div>
+  <div class="ch-title">&#128172; Paddock Chat</div>
+  <div class="ch-sub">Real-time chat &middot; no registration &middot; inside your game app</div>
+  <div class="ch-safety"><strong>TEST ENVIRONMENT:</strong> Messages are shared with the existing live Paddock Chat. Racing stays separate. Please avoid personal information.</div>
+ </header>
+ <section class="ch-identity">
+  <div>
+   <div class="ch-you">YOU ARE <strong id="chActiveName">Connecting...</strong> <span class="ch-tag" id="chActiveTag">--</span> <span class="ch-verified" id="chVerified" hidden>VERIFIED TEST ATHLETE</span></div>
+   <div class="ch-sub">Your guest identity stays on this browser. Others may share a nickname, but not your unique ID.</div>
+   <div class="ch-edit" id="chEdit" hidden>
+    <input class="ch-input" id="chNameInput" type="text" autocomplete="off" maxlength="20" placeholder="Choose your guest name" aria-label="Guest nickname" />
+    <button id="chSaveName" class="ch-button" type="button">SAVE</button>
+    <button id="chCancelName" class="ch-tiny" type="button">CANCEL</button>
+   </div>
+   <div class="ch-sub" id="chNameMessage" aria-live="polite"></div>
+  </div>
+  <div class="ch-controls">
+   <button id="chRename" class="ch-tiny" type="button">RENAME</button>
+   <button id="chUnmute" class="ch-tiny" type="button" hidden>UNMUTE ALL</button>
+  </div>
+ </section>
+ <div class="ch-switcher">
+  <span class="ch-switcher-title">&#127760; LIVE CHAT</span>
+  <span class="ch-status" id="chConnected">Connecting...</span>
+  <span class="ch-status ch-online" id="chOnline">--</span>
+  <span class="ch-unread" id="chMessageCount">0 messages</span>
+ </div>
+ <section id="chFeed" class="ch-feed" role="log" aria-live="polite" aria-relevant="additions">
+  <div class="ch-note">Connecting to the separate Paddock Chat test server...</div>
+ </section>
+ <form class="ch-compose" id="chForm" autocomplete="off">
+  <div class="ch-compose-row">
+   <textarea class="ch-input" id="chText" rows="1" maxlength="180" placeholder="Write a message to the racers..." aria-label="Chat message"></textarea>
+   <button class="ch-send" type="submit" id="chSend">SEND &#10148;</button>
+  </div>
+  <div class="ch-foot"><span id="chFeedback" aria-live="polite">Enter = send; Shift + Enter = new line.</span><span id="chChars">0 / 180</span></div>
+  <div class="ch-outside"><a class="ch-link" href="https://roboti-paddock-v3.up.railway.app/chat-admin" target="_blank" rel="noopener">Owner moderation tools</a> &nbsp;&middot;&nbsp; Test messages may be removed.</div>
+ </form>
+ <div class="ch-loading" id="chLoading">Connecting to the chat server...</div>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const KEY='rr_pwa_beta_chat_identity',MUTE_KEY='rr_pwa_beta_chat_mutes',HIDDEN_KEY='rr_pwa_beta_chat_hidden';
+let token='',self=null,items=[],lastId=0,polling=false,connected=false,shouldPoll=true;
+let mutedIds=new Set(),hiddenIds=new Set(),pendingClaim='';
+function restoreSet(key){try{return new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{return new Set()}}
+function persistSet(key,set){try{localStorage.setItem(key,JSON.stringify([...set].slice(-300)))}catch{}}
+const el=(tag,cls,text)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text!==undefined)a.textContent=text;return a};
+function say(message,level=''){const t=$('chFeedback');t.textContent=message;t.className=level;}
+async function api(path,method='GET',body){
+ const r=await fetch('/app/chat'+path,{method,headers:{...(token?{'Authorization':'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'});
+ let result;try{result=await r.json()}catch{result={error:'Network response was not JSON'}}
+ if(!r.ok)throw Error(result.error||'Server HTTP '+r.status);
+ return result;
+}
+function refreshIdentity(){if(!self)return;$('chActiveName').textContent=self.name;$('chActiveTag').textContent=self.tag;
+ $('chVerified').hidden=self.role!=='athlete';$('chRename').hidden=self.role!=='guest';
+ $('chUnmute').hidden=mutedIds.size===0;
+}
+function timeLabel(value){const d=new Date(value);return Number.isNaN(d.getTime())?'--':d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}
+function avatarFor(m,mine){return m.role==='athlete'?'\u{1F3C5}':mine?'\u{1F60E}':'\u{1F6F7}';}
+function render(){const feed=$('chFeed'),nearBottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<110;
+ feed.replaceChildren(el('div','ch-day','TODAY - ONLINE TEST'));
+ feed.append(el('div','ch-note','Only real participants appear here. Athlete badges are assigned by the test server, never chosen by guests.'));
+ let shown=0;for(const m of items){if(hiddenIds.has(m.id)||mutedIds.has(m.guestId))continue;
+  const mine=m.guestId===self?.id, row=el('article','ch-message'+(mine?' mine':'')),avatar=el('div','ch-avatar',avatarFor(m,mine));
+  const bubble=el('div','ch-bubble'),by=el('div','ch-byline');
+  by.append(el('span','ch-name',m.name),el('span','ch-tag','#'+m.guestId.slice(-4).toUpperCase()));
+  if(m.role==='athlete')by.append(el('span','ch-verified','OFFICIAL (TEST)'));
+  by.append(el('span','ch-stamp',timeLabel(m.createdAt)));
+  bubble.append(by,el('div','ch-message-text',m.body));
+  if(!mine){const actions=el('div','ch-message-actions');
+   const report=el('button','ch-action','Report');report.type='button';report.dataset.action='report';report.dataset.messageId=m.id;
+   const mute=el('button','ch-action','Mute guest');mute.type='button';mute.dataset.action='mute';mute.dataset.guestId=m.guestId;
+   actions.append(report,mute);bubble.append(actions);
+  }
+  row.append(avatar,bubble);feed.append(row);shown++;
+ }
+ if(!shown)feed.append(el('div','ch-empty','No messages yet. Send the first GG!'));
+ $('chMessageCount').textContent=items.length+' messages';
+ if(nearBottom||lastId===0)feed.scrollTop=feed.scrollHeight;
+}
+async function loadFeed(){if(polling||!token||!shouldPoll)return;polling=true;
+ try{const data=await api('/api/chat/feed?after='+lastId);
+  const incoming=Array.isArray(data.messages)?data.messages:[];
+  for(const m of incoming){if(items.some(x=>x.id===m.id))continue;items.push(m);lastId=Math.max(lastId,m.id)}
+  items=items.slice(-140);
+  $('chConnected').textContent='Connected';$('chOnline').textContent=(data.online||0)+' online';connected=true;
+  if(incoming.length||items.length===0)render();
+ }catch(err){connected=false;$('chConnected').textContent='Reconnecting...';say(err.message,'bad');}
+ finally{polling=false;}
+}
+function pollLoop(){loadFeed().finally(()=>{if(shouldPoll)setTimeout(pollLoop,3000)})}
+async function send(){const v=$('chText').value.trim();if(!v){say('Type a message first.','bad');return;}
+ $('chSend').disabled=true;
+ try{await api('/api/chat/send','POST',{message:v});$('chText').value='';$('chChars').textContent='0 / 180';say('Sent to the other test racers.','good');await loadFeed();}
+ catch(e){say(e.message,'bad')}finally{$('chSend').disabled=false;}
+}
+async function rename(){const value=$('chNameInput').value;
+ try{const r=await api('/api/chat/rename','POST',{name:value});self=r.guest;refreshIdentity();$('chEdit').hidden=true;$('chNameMessage').textContent='Nickname saved. Your unique ID did not change.';say('Guest nickname changed.','good');await resetFeed();}
+ catch(e){$('chNameMessage').textContent=e.message;}
+}
+async function resetFeed(){items=[];lastId=0;await loadFeed()}
+async function claimPending(){if(!pendingClaim)return;
+ try{const r=await api('/api/chat/claim','POST',{code:pendingClaim});self=r.guest;refreshIdentity();say('Special test identity activated.','good');await resetFeed();}
+ catch(err){say('Official invitation: '+err.message,'bad');}
+ finally{history.replaceState(null,'','/');}
+}
+async function init(){mutedIds=restoreSet(MUTE_KEY);hiddenIds=restoreSet(HIDDEN_KEY);
+ pendingClaim=new URLSearchParams(location.search).get('claim')||'';
+ try{token=localStorage.getItem(KEY)||'';}catch{}
+ try{let me;
+  if(token){try{me=await api('/api/chat/me')}catch(e){if(!/identity not found/i.test(e.message))throw e;token='';}}
+  if(!token){const preferred=(()=>{try{return (localStorage.getItem('roboti_name')||'').trim().slice(0,20)}catch{return ''}})();
+   let response;try{response=await api('/api/chat/guest','POST',preferred?{name:preferred}:{})}
+   catch(e){if(!preferred)throw e;response=await api('/api/chat/guest','POST',{})}
+   token=response.token;me={guest:response.guest};try{localStorage.setItem(KEY,token)}catch{}}
+  self=me.guest;refreshIdentity();
+  $('chLoading').classList.add('hidden');$('chText').disabled=false;
+  await claimPending();render();pollLoop();
+ }catch(e){$('chLoading').textContent='Chat connection failed: '+e.message+' - refresh to retry.';}
+}
+$('chForm').addEventListener('submit',e=>{e.preventDefault();send()});
+$('chText').addEventListener('input',()=>{$('chChars').textContent=$('chText').value.length+' / 180'});
+$('chText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('chRename').addEventListener('click',()=>{$('chEdit').hidden=false;$('chNameInput').value=self?.name||'';$('chNameMessage').textContent='';$('chNameInput').focus()});
+$('chSaveName').addEventListener('click',rename);
+$('chNameInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rename()}});
+$('chCancelName').addEventListener('click',()=>{$('chEdit').hidden=true});
+$('chUnmute').addEventListener('click',()=>{mutedIds.clear();persistSet(MUTE_KEY,mutedIds);render();refreshIdentity();say('Local mutes cleared.','good')});
+$('chFeed').addEventListener('click',async e=>{
+ const btn=e.target.closest('button[data-action]');if(!btn)return;
+ if(btn.dataset.action==='mute'){mutedIds.add(btn.dataset.guestId);persistSet(MUTE_KEY,mutedIds);render();refreshIdentity();say('Guest hidden locally.','good');}
+ else if(btn.dataset.action==='report'){
+  btn.disabled=true;try{await api('/api/chat/report','POST',{messageId:Number(btn.dataset.messageId),reason:'Reported by participant'});hiddenIds.add(Number(btn.dataset.messageId));persistSet(HIDDEN_KEY,hiddenIds);render();say('Report sent to test owner. Message hidden on your device.','good');}
+  catch(err){say(err.message,'bad');btn.disabled=false;}
+ }
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadFeed()}});
+init();
+})();
+
+</script>
+</body>
+</html>

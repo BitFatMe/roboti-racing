@@ -124,6 +124,9 @@ const server=http.createServer((req,res)=>{
  if(pathname.startsWith('/pwa-test/chat/api/chat/')){
   pwaChatGateway(req,res,pathname);return;
  }
+ if(pathname.startsWith('/app/chat/api/chat/')){
+  pwaChatGateway(req,res,pathname.replace(/^\/app\/chat\//,'/pwa-test/chat/'));return;
+ }
  const pwaTestFiles={
   '/pwa-test/':['index.html','text/html; charset=utf-8'],
   '/pwa-test/index.html':['index.html','text/html; charset=utf-8'],
@@ -142,6 +145,32 @@ const server=http.createServer((req,res)=>{
   if(!fs.existsSync(filename))return json(res,404,{error:'PWA test file missing'});
   const cache=pathname.startsWith('/pwa-test/chat/')?'no-store':pathname==='/pwa-test/sw.js'?'no-cache':pathname.includes('/icons/')?'public,max-age=604800':'no-cache';
   res.writeHead(200,{'Content-Type':pwaFile[1],'Cache-Control':cache,'X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex,nofollow','Content-Security-Policy':"frame-ancestors 'none'"});
+  return fs.createReadStream(filename).pipe(res);
+ }
+ if(req.method==='GET'&&pathname==='/app'){
+  res.writeHead(302,{Location:'/app/','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow'});return res.end();
+ }
+ if(req.method==='GET'&&pathname==='/app/chat'){
+  res.writeHead(302,{Location:'/app/chat/','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow'});return res.end();
+ }
+ const liveAppFiles={
+  '/app/':['index.html','text/html; charset=utf-8'],
+  '/app/index.html':['index.html','text/html; charset=utf-8'],
+  '/app/install':['install.html','text/html; charset=utf-8'],
+  '/app/install.html':['install.html','text/html; charset=utf-8'],
+  '/app/chat/':['chat.html','text/html; charset=utf-8'],
+  '/app/chat/offline.html':['chat-offline.html','text/html; charset=utf-8'],
+  '/app/manifest.webmanifest':['manifest.webmanifest','application/manifest+json; charset=utf-8'],
+  '/app/sw.js':['sw.js','text/javascript; charset=utf-8'],
+  '/app/icons/icon-192.png':['icons/icon-192.png','image/png'],
+  '/app/icons/icon-512.png':['icons/icon-512.png','image/png']
+ };
+ const liveAppFile=liveAppFiles[pathname];
+ if(req.method==='GET'&&liveAppFile){
+  const filename=path.join(__dirname,'public','app',liveAppFile[0]);
+  if(!fs.existsSync(filename))return json(res,404,{error:'App file missing'});
+  const cache=pathname.startsWith('/app/chat/')?'no-store':pathname==='/app/sw.js'?'no-cache':pathname.includes('/icons/')?'public,max-age=604800':'no-cache';
+  res.writeHead(200,{'Content-Type':liveAppFile[1],'Cache-Control':cache,'X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex,nofollow','Content-Security-Policy':"frame-ancestors 'none'"});
   return fs.createReadStream(filename).pipe(res);
  }
  if (analytics.handle(req,res,pathname)) return;

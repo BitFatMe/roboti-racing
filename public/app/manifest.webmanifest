@@ -1,0 +1,27 @@
+{
+  "id": "/app/",
+  "name": "ROBOTI RACING — Ziemassvētku izaicinājums",
+  "short_name": "ROBOTI RACING",
+  "description": "ROBOTI RACING Christmas Challenge: race, share online records and chat with other racers.",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#081e35",
+  "theme_color": "#102c51",
+  "orientation": "portrait-primary",
+  "lang": "lv",
+  "icons": [
+    {
+      "src": "/app/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

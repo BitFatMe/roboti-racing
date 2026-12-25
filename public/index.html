@@ -193,6 +193,11 @@ body.lite-graphics #snowFX{display:none!important}
 #btnPaddockBeta:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #btnPaddockBeta:hover{filter:brightness(1.12)}
 @media (max-height:700px){#btnPaddockBeta{min-height:31px;padding:5px 8px;font-size:11px}}
+
+/* Optional installation shortcut for the official scoped PWA app; all race code untouched. */
+#btnInstallRacing{display:flex;align-items:center;justify-content:center;min-height:33px;width:100%;padding:7px 10px;text-decoration:none;background:linear-gradient(180deg,rgba(236,175,87,.98),rgba(174,100,34,.98));border:1px solid #fff0ae;border-radius:12px;box-shadow:0 3px 0 #5c371e,0 6px 12px #001c3680;color:#23190e;font-weight:1000;font-size:12px;letter-spacing:.35px;text-shadow:0 1px 0 #fff8;touch-action:manipulation}
+#btnInstallRacing:hover{filter:brightness(1.09)}#btnInstallRacing:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (max-height:700px){#btnInstallRacing{min-height:28px;padding:4px 8px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -223,6 +228,7 @@ body.lite-graphics #snowFX{display:none!important}
 <button class="btn play" id="btnStart">▶ SPĒLĒT!</button>
 <div class="menuTools"><button class="secondary" id="btnRecords">🏆 ĢIMENES TURNĪRS</button><button class="secondary soundToggle" id="btnMenuMusic" aria-label="Ieslēgt vai izslēgt mūziku">🎵</button><button class="secondary soundToggle" id="btnMenuSound" aria-label="Ieslēgt vai izslēgt skaņu">🔊</button></div>
 <a id="btnPaddockBeta" href="/chat" target="_blank" rel="noopener noreferrer" aria-label="Atvērt Paddock Chat beta jaunā cilnē">💬 PADDOCK CHAT <span class="betaTag">BETA</span> ↗</a>
+<a id="btnInstallRacing" href="/app/install" aria-label="Instalēt ROBOTI RACING lietotni">📲 INSTALĒT ROBOTI RACING</a>
 <div id="leaderPreview" class="leaderPreview hidden"></div><button type="button" id="musicHint" aria-label="Atskaņot Robotu himnu sākuma ekrānā">▶ PAKLAUSIES ROBOTU HIMNU</button>
 <button type="button" id="btnGraphics" class="qualityToggle" aria-label="Pārslēgt grafikas kvalitāti">⚙️ Grafika: AUTO</button>
 <div class="finePrint">🏁 Ātrākais laiks uzvar. Turi ◀ ▶ vai A/D, ⚡ = turbo.<br/>✨ Trāpies zelta trajektorijā, lai uzlādētu vēl vairāk turbo!</div>
