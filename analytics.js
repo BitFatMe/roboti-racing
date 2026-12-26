@@ -150,11 +150,19 @@ module.exports = function createAnalytics(db, options = {}) {
     mobile_starts=mobile_starts+excluded.mobile_starts,
     mobile_finishes=mobile_finishes+excluded.mobile_finishes
   `);
-  const runSelect = 'SELECT id,name,time_cs AS timeCs,time_ms AS timeMs,score,stars,gifts,bumps,perfect_turns AS perfectTurns,near_misses AS nearMisses,peak_kmh AS peakKmh,created_at AS createdAt FROM race_attempts';
-  const attemptRecent = db.prepare(runSelect+' ORDER BY id DESC LIMIT 200 OFFSET ?');
-  const attemptFast = db.prepare(runSelect+' ORDER BY COALESCE(time_ms,time_cs*10) ASC,score DESC,bumps ASC,id ASC LIMIT 200 OFFSET ?');
-  const attemptPlayerRecent = db.prepare(runSelect+' WHERE name_key=? ORDER BY id DESC LIMIT 200 OFFSET ?');
-  const attemptPlayerFast = db.prepare(runSelect+' WHERE name_key=? ORDER BY COALESCE(time_ms,time_cs*10) ASC,score DESC,bumps ASC,id ASC LIMIT 200 OFFSET ?');
+  // Per-finish platform, CURRENT personal best across all stored scores, and the total
+  // completed runs recorded for that nickname (not attempts before run-history launched).
+  // Name-key joins preserve the scoreboard's existing case-insensitive nickname semantics.
+  const runSelect = `SELECT a.id,a.name,a.surface,a.time_cs AS timeCs,a.time_ms AS timeMs,
+    a.score,a.stars,a.gifts,a.bumps,a.perfect_turns AS perfectTurns,
+    a.near_misses AS nearMisses,a.peak_kmh AS peakKmh,a.created_at AS createdAt,
+    h.time_cs AS personalBestCs,h.time_ms AS personalBestMs,
+    (SELECT COUNT(*) FROM race_attempts counted WHERE counted.name_key=a.name_key) AS finishedRuns
+    FROM race_attempts a LEFT JOIN highscores h ON h.name_key=a.name_key`;
+  const attemptRecent = db.prepare(runSelect+' ORDER BY a.id DESC LIMIT 200 OFFSET ?');
+  const attemptFast = db.prepare(runSelect+' ORDER BY COALESCE(a.time_ms,a.time_cs*10) ASC,a.score DESC,a.bumps ASC,a.id ASC LIMIT 200 OFFSET ?');
+  const attemptPlayerRecent = db.prepare(runSelect+' WHERE a.name_key=? ORDER BY a.id DESC LIMIT 200 OFFSET ?');
+  const attemptPlayerFast = db.prepare(runSelect+' WHERE a.name_key=? ORDER BY COALESCE(a.time_ms,a.time_cs*10) ASC,a.score DESC,a.bumps ASC,a.id ASC LIMIT 200 OFFSET ?');
   const countAttempts = db.prepare('SELECT COUNT(*) AS n FROM race_attempts');
   const countPlayerAttempts = db.prepare('SELECT COUNT(*) AS n FROM race_attempts WHERE name_key=?');
   const allDays = db.prepare('SELECT * FROM analytics_daily ORDER BY day ASC');
