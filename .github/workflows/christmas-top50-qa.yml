@@ -1,0 +1,45 @@
+name: ROBOTI Christmas TOP 50 isolated QA
+
+on:
+  push:
+    branches:
+      - feature/christmas-top50-2026-12-26
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install only package dependencies for isolated tests
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check server syntax
+        run: |
+          node --check server.js
+          node --check analytics.js
+      - name: Test full TOP 50 from local disposable SQLite, public game and app
+        run: node --test tests/christmas-top50.test.js
+      - name: Export reviewed source for browser/phone QA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roboti-top50-isolated-qa-source
+          path: |
+            server.js
+            analytics.js
+            run_history.js
+            presence.js
+            admin_stats.html
+            package.json
+            public/index.html
+            public/app/index.html
+            public/app/sw.js
+            public/app/manifest.webmanifest
+            tests/christmas-top50.test.js
+          retention-days: 3
