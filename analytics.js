@@ -153,7 +153,7 @@ module.exports = function createAnalytics(db, options = {}) {
   // Per-finish platform, CURRENT personal best across all stored scores, and the total
   // completed runs recorded for that nickname (not attempts before run-history launched).
   // Name-key joins preserve the scoreboard's existing case-insensitive nickname semantics.
-  const runSelect = `SELECT a.id,a.name,a.surface,a.time_cs AS timeCs,a.time_ms AS timeMs,
+  const runSelect = `SELECT a.id,a.name,a.surface,a.platform,a.time_cs AS timeCs,a.time_ms AS timeMs,
     a.score,a.stars,a.gifts,a.bumps,a.perfect_turns AS perfectTurns,
     a.near_misses AS nearMisses,a.peak_kmh AS peakKmh,a.created_at AS createdAt,
     h.time_cs AS personalBestCs,h.time_ms AS personalBestMs,
