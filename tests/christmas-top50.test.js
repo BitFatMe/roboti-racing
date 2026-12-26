@@ -49,7 +49,7 @@ test('50 entries are served in original time-first order; no real records touche
  const sql=read('server.js');
  assert.match(sql,/ORDER BY COALESCE\(time_ms,time_cs\*10\) ASC,score DESC,bumps ASC LIMIT 50/);
  const worker=read('public/app/sw.js');
- assert.match(worker,/roboti-live-app-v4-top50-20261226/);
+ assert.match(worker,/roboti-live-app-v5-run-details-20261226/);
  assert.match(worker,/Chat and chat API are ALWAYS network-only/);
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'roboti-top50-isolated-'));
  const p=await port(),base='http://127.0.0.1:'+p;
