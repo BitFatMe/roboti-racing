@@ -21,7 +21,11 @@ test('legacy race history migration preserves original data and source stays unk
   db.exec(`CREATE TABLE race_attempts(
     id INTEGER PRIMARY KEY AUTOINCREMENT,run_id TEXT UNIQUE NOT NULL,
     name_key TEXT NOT NULL,name TEXT NOT NULL,time_cs INTEGER NOT NULL,
-    score INTEGER NOT NULL,bumps INTEGER NOT NULL DEFAULT 0)`);
+    score INTEGER NOT NULL,stars INTEGER NOT NULL DEFAULT 0,gifts INTEGER NOT NULL DEFAULT 0,
+    bumps INTEGER NOT NULL DEFAULT 0,perfect_turns INTEGER NOT NULL DEFAULT 0,
+    near_misses INTEGER NOT NULL DEFAULT 0,peak_kmh INTEGER NOT NULL DEFAULT 0,
+    clean_seconds REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`);
   db.prepare('INSERT INTO race_attempts(run_id,name_key,name,time_cs,score) VALUES(?,?,?,?,?)').run('legacy-id','guest','Guest',2099,9000);
   require('../run_history')(db);
   const old=db.prepare('SELECT * FROM race_attempts').get();
