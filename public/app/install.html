@@ -38,7 +38,23 @@ btn.addEventListener('click',async()=>{
  try{await prompt.prompt();const choice=await prompt.userChoice;status.textContent=choice.outcome==='accepted'?'Installation accepted — find ROBOTI RACING in your app list.':'Installation dismissed — you can try again from your browser menu.';}
  catch{status.textContent='Use the browser Install app option from its menu.';}
 });
-window.addEventListener('appinstalled',()=>{status.textContent='Installed! Open ROBOTI RACING from your home screen or Start menu.';});
+function reportConfirmedInstallation(){
+ try{
+  const key='roboti_pwa_install_token_v1';
+  let token=localStorage.getItem(key)||'';
+  if(!/^[a-zA-Z0-9_-]{18,72}$/.test(token)){
+   const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
+   token=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+   localStorage.setItem(key,token);
+  }
+  fetch('/api/app-install-signal',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({token,signal:'browser-install'}),keepalive:true}).catch(()=>{});
+ }catch(e){} // The installation UI must remain functional with storage or network blocked.
+}
+window.addEventListener('appinstalled',()=>{
+ status.textContent='Installed! Open ROBOTI RACING from your home screen or Start menu.';
+ reportConfirmedInstallation();
+});
 if(matchMedia('(display-mode: standalone)').matches){status.textContent='Already running as an installed app. Open the game below.';btn.hidden=true;}
 })();
 </script></body></html>

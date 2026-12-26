@@ -716,6 +716,24 @@ function trackGameEvent(event,extra={}){
    body:JSON.stringify(data),keepalive:true}).catch(()=>{});
  }catch(e){} // Telemetry must never affect gameplay or the menu.
 }
+// Installation metrics are separate from "app edition" visit counts, which can include a browser tab.
+// Only observe a real browser install event or a real standalone launch, not merely visiting /app/.
+const ROBOTI_INSTALL_TOKEN_KEY='roboti_pwa_install_token_v1';
+function reportRobotiAppInstall(signal){
+ try{
+  let token=localStorage.getItem(ROBOTI_INSTALL_TOKEN_KEY)||'';
+  if(!/^[a-zA-Z0-9_-]{18,72}$/.test(token)){
+   token=telemetryRandomId();localStorage.setItem(ROBOTI_INSTALL_TOKEN_KEY,token);
+  }
+  fetch('/api/app-install-signal',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({token,signal}),keepalive:true}).catch(()=>{});
+ }catch(e){} // Browsing, game and offline racing must work if metrics are unavailable.
+}
+window.addEventListener('appinstalled',()=>reportRobotiAppInstall('browser-install'));
+if(navigator.standalone===true||
+ (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)){
+ reportRobotiAppInstall('standalone-open');
+}
 trackGameEvent('visit');
 
 const ONLINE_CACHE='roboti_online_scores_v1', ONLINE_QUEUE='roboti_online_pending_v1';

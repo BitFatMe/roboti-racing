@@ -81,6 +81,26 @@ module.exports = function createAnalytics(db, options = {}) {
     CREATE TABLE IF NOT EXISTS analytics_event_dedupe (
       event_id TEXT PRIMARY KEY, day TEXT NOT NULL
     );
+    -- Only a random installation token hash is stored; no account, IP, name or user agent.
+    CREATE TABLE IF NOT EXISTS analytics_installed_apps (
+      token_hash TEXT PRIMARY KEY,
+      first_seen_day TEXT NOT NULL,
+      platform TEXT NOT NULL,
+      browser_install_event INTEGER NOT NULL DEFAULT 0,
+      standalone_open INTEGER NOT NULL DEFAULT 0
+    );
+  `);
+  const recordInstall = db.prepare(`
+    INSERT INTO analytics_installed_apps(token_hash,first_seen_day,platform,browser_install_event,standalone_open)
+    VALUES(?,?,?,?,?)
+    ON CONFLICT(token_hash) DO UPDATE SET
+      browser_install_event=MAX(browser_install_event,excluded.browser_install_event),
+      standalone_open=MAX(standalone_open,excluded.standalone_open)
+  `);
+  const installDaily = db.prepare(`
+    SELECT first_seen_day AS day,COUNT(*) AS observed,
+      SUM(browser_install_event) AS browserConfirmed,SUM(standalone_open) AS standaloneOpened
+    FROM analytics_installed_apps GROUP BY first_seen_day ORDER BY first_seen_day
   `);
   const insertEvent = db.prepare('INSERT OR IGNORE INTO analytics_event_dedupe(event_id,day) VALUES(?,?)');
   const insertSession = db.prepare('INSERT OR IGNORE INTO analytics_session_days(day,session_id) VALUES(?,?)');
@@ -232,6 +252,42 @@ module.exports = function createAnalytics(db, options = {}) {
     return false;
   }
   function handle(req,res,pathname) {
+    // Official /app/ only. A /app/ page in a normal browser is NOT an installation.
+    // appinstalled (Chromium) and actual standalone launch (including iOS) are distinct signals.
+    if (req.method==='POST' && pathname==='/api/app-install-signal') {
+      let sameOrigin=true,officialAppPage=false;
+      try {
+        const origin=req.headers.origin;
+        if(origin && new URL(origin).host!==req.headers.host)sameOrigin=false;
+        if(!origin && req.headers['sec-fetch-site']!=='same-origin')sameOrigin=false;
+        const ref=new URL(req.headers.referer||'');
+        officialAppPage=ref.host===req.headers.host &&
+          (ref.pathname==='/app'||ref.pathname.startsWith('/app/'));
+      }catch{sameOrigin=false}
+      if(!sameOrigin||!officialAppPage){json(res,403,{error:'Official app only'});return true}
+      if(req.headers['content-type']?.split(';')[0].trim()!=='application/json'){
+        json(res,415,{error:'JSON required'});return true;
+      }
+      let body='',tooLarge=false;
+      req.on('data',part=>{if(body.length+part.length>512){tooLarge=true;return;}if(!tooLarge)body+=part});
+      req.on('end',()=>{
+        if(tooLarge){json(res,413,{error:'Too large'});return}
+        let data;
+        try{data=JSON.parse(body)}catch{json(res,400,{error:'Bad JSON'});return}
+        if(!data||typeof data!=='object'||Array.isArray(data)||
+          typeof data.token!=='string'||!/^[a-zA-Z0-9_-]{18,72}$/.test(data.token)||
+          !['browser-install','standalone-open'].includes(data.signal)){
+          json(res,400,{error:'Invalid signal'});return;
+        }
+        if(limited('app-install:'+data.token)){json(res,429,{error:'Too many signals'});return}
+        // Hash so a browser's random token is never retained in the database itself.
+        const tokenHash=crypto.createHash('sha256').update('roboti-install-v1:'+data.token).digest('hex');
+        recordInstall.run(tokenHash,dayNow(),platformFromAgent(req.headers['user-agent']),
+          +(data.signal==='browser-install'),+(data.signal==='standalone-open'));
+        json(res,200,{ok:true});
+      });
+      return true;
+    }
     if (req.method==='POST' && pathname==='/api/telemetry') {
       // Same-origin only. Browser requests do not need cookies or an analytics SDK.
       const origin = req.headers.origin;
@@ -287,7 +343,9 @@ module.exports = function createAnalytics(db, options = {}) {
           return out;
         }, {visits:0,sessions:0,starts:0,finishes:0,finish_time_cs:0,mobile_visits:0,mobile_starts:0,mobile_finishes:0});
         const board = db.prepare('SELECT name,time_cs AS timeCs,time_ms AS timeMs FROM highscores ORDER BY COALESCE(time_ms,time_cs*10) ASC,score DESC,bumps ASC LIMIT 200').all();
-        json(res,200,{updatedAt:new Date().toISOString(),timezone:'Europe/Riga',totals,days,board,countryDays:countryDays.all(),surfaceDays:surfaceDays.all(),platformDays:platformDays.all()});return true;
+        json(res,200,{updatedAt:new Date().toISOString(),timezone:'Europe/Riga',totals,days,board,
+          countryDays:countryDays.all(),surfaceDays:surfaceDays.all(),platformDays:platformDays.all(),
+          installTrackingSince:'2026-12-26',installDays:installDaily.all()});return true;
       }
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
         'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',

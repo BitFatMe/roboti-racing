@@ -1,0 +1,46 @@
+name: PWA install metrics isolated QA
+
+on:
+  push:
+    branches:
+      - feature/pwa-install-stats-2026-12-26
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install runtime dependencies for test only
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Verify Node source syntax
+        run: |
+          node --check server.js
+          node --check analytics.js
+          node --check run_history.js
+      - name: Test PWA analytics in a temporary local SQLite database
+        run: node --test tests/app-install-stats.test.js
+      - name: Pack exact tested files for independent QA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roboti-pwa-install-metrics-test-branch
+          path: |
+            analytics.js
+            admin_stats.html
+            server.js
+            run_history.js
+            presence.js
+            package.json
+            public/app/index.html
+            public/app/install.html
+            public/app/sw.js
+            public/app/manifest.webmanifest
+            tests/app-install-stats.test.js
+          retention-days: 3
