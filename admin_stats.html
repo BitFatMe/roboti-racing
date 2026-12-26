@@ -63,6 +63,11 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
  <p class="liveHelp">Estimated recent activity, not verified people. Nicknames can be repeated or changed. Backgrounded/disconnected players disappear automatically. This list is private and is not saved as a player history.</p>
 </section>
 <section class="cards" id="cards" aria-live="polite"></section>
+<section class="section" id="installPanel">
+ <div class="sectionhead"><h2>App installations · estimate</h2><span class="status">Anonymous · tracking started 26 Dec 2026</span></div>
+ <div class="cards" id="installCards" aria-live="polite"></div>
+ <p class="historyHelp" id="installHelp">Separate from app-edition visits: these counts require a browser's actual install event or a launch from an installed app icon. One random token per app copy prevents repeat launches from inflating the result. Browser-confirmed installs and standalone launches can overlap; do not add them together. Older installs are counted only if opened after tracking began. Uninstalls, cleared browser data, some privacy settings and unsupported browsers mean this is not a guaranteed total. No IP, nickname or device fingerprint is used.</p>
+</section>
 <section class="section" id="latestFinishes">
  <div class="sectionhead"><h2>Latest finishes · every run</h2><span class="status" id="latestFinishesStatus">Loading recent finishes...</span></div>
  <p class="recentHint">Not just personal bests: every successful upload appears here. New races show real milliseconds (0.001 s); earlier races stay at their original hundredth-second precision (0.01 s). The public Top 20 lists only each nickname's best result.</p>
@@ -122,6 +127,17 @@ const cut=(rows,period)=>{if(period==='all')return rows;const now=new Date();con
 function makeCard(label,value,note){const el=document.createElement('div');el.className='card';const l=document.createElement('label');l.textContent=label;const v=document.createElement('div');v.className='metric';v.textContent=value;const sm=document.createElement('small');sm.textContent=note;el.append(l,v,sm);return el;}
 function show(){if(!dataset)return;const period=$('period').value;const dates=cut(dataset.days,period);const t=dates.reduce((a,r)=>{for(const k of ['visits','sessions','starts','finishes','finish_time_cs','mobile_visits','mobile_starts','mobile_finishes'])a[k]+=(r[k]||0);return a},{visits:0,sessions:0,starts:0,finishes:0,finish_time_cs:0,mobile_visits:0,mobile_starts:0,mobile_finishes:0});
  const fastest=dataset.board[0];
+ const installRows=cut(dataset.installDays||[],period);
+ const installCounts=installRows.reduce((a,r)=>{
+  a.observed+=Number(r.observed)||0;
+  a.browserConfirmed+=Number(r.browserConfirmed)||0;
+  a.standaloneOpened+=Number(r.standaloneOpened)||0;
+  return a;
+ },{observed:0,browserConfirmed:0,standaloneOpened:0});
+ $('installCards').replaceChildren(
+  makeCard('Estimated app copies',nf(installCounts.observed),'Unique app installation signals first seen in this period'),
+  makeCard('Browser-confirmed installs',nf(installCounts.browserConfirmed),'Chromium install confirmation (not provided by iPhone browsers)'),
+  makeCard('Opened from app icon',nf(installCounts.standaloneOpened),'Unique standalone app copies, including iPhone and Android'));
  const cards=$('cards');cards.replaceChildren(
   makeCard('Game opens',nf(t.visits),'Web page opens and app launches'),
   makeCard('Game sessions',nf(t.sessions),'Approximate web and app sessions; no personal tracking'),
