@@ -37,9 +37,12 @@ function validRun(body){
  for(const field of ['stars','gifts','bumps','perfectTurns','nearMisses'])if(!integral(Number(body[field]??0),0,1000))return null;
  if(!integral(Number(body.peakKmh??0),0,600))return null;
  const cleanSeconds=Number(body.cleanSeconds??0);if(!Number.isFinite(cleanSeconds)||cleanSeconds<0||cleanSeconds>3600)return null;
+ // The submitted finish is labelled from the client's actual display mode, not the /app/ URL.
+ // Legacy clients that do not send a value remain unknown in private run history.
+ const surface=body.surface==='app'||body.surface==='web'?body.surface:null;
  const runId=body.runId == null ? randomUUID() : body.runId;
  if(typeof runId!=='string'|| !/^[a-zA-Z0-9_-]{18,72}$/.test(runId))return null;
- return {key:name.toLocaleLowerCase('lv'),name,runId,timeCs,timeMs,score:rawScore,stars:Number(body.stars||0),gifts:Number(body.gifts||0),bumps:Number(body.bumps||0),perfectTurns:Number(body.perfectTurns||0),nearMisses:Number(body.nearMisses||0),peakKmh:Number(body.peakKmh||0),cleanSeconds};
+ return {key:name.toLocaleLowerCase('lv'),name,runId,surface,timeCs,timeMs,score:rawScore,stars:Number(body.stars||0),gifts:Number(body.gifts||0),bumps:Number(body.bumps||0),perfectTurns:Number(body.perfectTurns||0),nearMisses:Number(body.nearMisses||0),peakKmh:Number(body.peakKmh||0),cleanSeconds};
 }
 // Presence module is an instantiated, ephemeral in-memory tracker.
 const analytics = createAnalytics(database,{getPresence:presence.snapshot});
