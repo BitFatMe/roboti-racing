@@ -247,11 +247,11 @@ body.lite-graphics #snowFX{display:none!important}
 <div id="runHighlights" class="runHighlights" aria-label="Brauciena sasniegumi"></div><p id="raceStats"></p><p id="finishExtra" class="finishExtra"></p>
 <div id="finishRival" class="finishRival"></div><div id="finishStandings" class="finishStandings"></div>
 <button class="btn play" id="btnAgain">↻ VĒLREIZ!</button>
-<div class="finishActions"><button class="btn red sm" id="btnFinishRecords">🏆 TOP 20</button></div>
+<div class="finishActions"><button class="btn red sm" id="btnFinishRecords">🏆 TOP 50</button></div>
 <button class="secondary" id="btnFinishMenu" style="width:100%;margin-top:10px">← Sākuma ekrāns</button>
 </div>
 </section>
-<section class="overlay hidden" id="records"><div class="panel"><div class="trophy">🏆</div><h2>🎄 ĢIMENES KAUSS</h2><p>🏁 <strong>Ātrākais finiša laiks uzvar!</strong> Zvaigznes un dāvanas uzlādē turbo un dod papildu punktus. Vienāda laika gadījumā izšķir punkti. Rekordi saglabājas tiešsaistē — redzami visai ģimenei jebkurā telefonā.</p><div id="podium" class="podium" aria-label="Trīs labākie braucēji"></div>
+<section class="overlay hidden" id="records"><div class="panel"><div class="trophy">🏆</div><h2>🎄 ĢIMENES KAUSS · TOP 50</h2><p>🏁 <strong>Ātrākais finiša laiks uzvar!</strong> Zvaigznes un dāvanas uzlādē turbo un dod papildu punktus. Vienāda laika gadījumā izšķir punkti. Rekordi saglabājas tiešsaistē — redzami visai ģimenei jebkurā telefonā.</p><div id="podium" class="podium" aria-label="Trīs labākie braucēji"></div>
 <div id="onlineStatus" style="font-size:12px;font-weight:900;padding:6px 9px;color:#dcffe1;letter-spacing:.35px">🌐 IELĀDĒJU ĢIMENES REKORDUS...</div>
 <div id="recordList" class="record-list"></div><button class="btn play sm" id="btnRecordsBack">← ATPAKAĻ</button><button class="secondary" id="btnResetRecords" style="margin-top:10px;font-size:11px">Dzēst rezultātus šajā ierīcē</button></div></section>
 <section class="overlay hidden" id="pause"><div class="panel"><div class="trophy">❄️</div><h2>PAUZE</h2><p>Roboti iedzer karstu kakao. ☕<br/>Trase nekur neaizbēgs!</p><button class="btn play" id="btnResume">▶ TURPINĀT</button><button class="btn red sm" id="btnQuit" style="margin-top:12px">Iziet uz izvēlni</button><button class="secondary" id="btnMusic" style="margin-top:10px;width:100%">🎵 Mūzika: ieslēgta</button><button class="secondary" id="btnSound" style="margin-top:9px;width:100%">🔊 Skaņa: ieslēgta</button>
@@ -685,7 +685,7 @@ const LEGACY_RECORD_KEY='roboti_xmas_scores_v1';
 const raceTime=r=>{const t=Number(r?.time);return Number.isFinite(t)&&t>0?t:Infinity};
 // Time is the *primary* ranking criterion. Bonus points matter only for a tie.
 function compareRuns(a,b){return raceTime(a)-raceTime(b)||(Number(b?.score)||0)-(Number(a?.score)||0)||(Number(a?.bumps)||0)-(Number(b?.bumps)||0)}
-function prepareLeaders(a){return (Array.isArray(a)?a:[]).filter(v=>v&&typeof v.name==='string'&&raceTime(v)<Infinity).slice().sort(compareRuns).slice(0,30)}
+function prepareLeaders(a){return (Array.isArray(a)?a:[]).filter(v=>v&&typeof v.name==='string'&&raceTime(v)<Infinity).slice().sort(compareRuns).slice(0,50)}
 // Online scoreboard is authoritative. Old local records remain untouched in storage.
 // A browser may show an explicitly labelled cached snapshot if temporarily offline.
 // Anonymous, lightweight first-party telemetry; no cookies, names or IP data sent.
@@ -867,7 +867,7 @@ function endRun(){
  const old=list.find(x=>x.name.toLocaleLowerCase('lv')===playerName.toLocaleLowerCase('lv'));
  const personalBest=!old||compareRuns(entry,old)<0;
  if(personalBest){list=list.filter(x=>x.name.toLocaleLowerCase('lv')!==playerName.toLocaleLowerCase('lv'));list.push(entry)}
- list.sort(compareRuns);list=list.slice(0,30);
+ list.sort(compareRuns);list=list.slice(0,50);
  const rank=list.findIndex(x=>x.name.toLocaleLowerCase('lv')===playerName.toLocaleLowerCase('lv'))+1;
  $('finishPoints').textContent=formatTime(finishedAt);
  $('sTime').textContent='+'+fmt(timePoints);
@@ -910,7 +910,7 @@ function renderFinishTournament(previous,current,rank,isBest,finishedAt){
 }
 function renderPodium(arr){let p=$('podium');p.replaceChildren();if(!arr.length){p.classList.add('hidden');return}p.classList.remove('hidden');for(const i of [1,0,2]){const v=arr[i];if(!v)continue;let col=document.createElement('div');col.className='podiumPlace '+(['first','second','third'][i]);let medal=document.createElement('div'),name=document.createElement('div'),points=document.createElement('div'),base=document.createElement('div');medal.className='podiumMedal';medal.textContent=['🥇','🥈','🥉'][i];name.className='podiumName';name.textContent=v.name||'Braucējs';points.className='podiumScore';points.textContent=formatRaceTime(v);base.className='podiumBase';base.textContent=String(i+1);col.append(medal,name,points,base);p.appendChild(col)}}
 
-function showRecords(from){nextReturn=from;$('recordList').replaceChildren();let arr=leaders().slice(0,20),html='';if(!arr.length)html='<p style="text-align:center;padding:22px 4px">Vēl nav neviena rekorda! 🎄<br/>Esi pirmais, kurš uzvar rūķu trasi.</p>';
+function showRecords(from){nextReturn=from;$('recordList').replaceChildren();let arr=leaders().slice(0,50),html='';if(!arr.length)html='<p style="text-align:center;padding:22px 4px">Vēl nav neviena rekorda! 🎄<br/>Esi pirmais, kurš uzvar rūķu trasi.</p>';
 else arr.forEach((v,i)=>{const el=document.createElement('div');el.className='record-row';const rank=document.createElement('b');rank.className='rank';rank.textContent=['🥇','🥈','🥉'][i]||`${i+1}.`;const name=document.createElement('div');name.className='person';name.textContent=v.name||'Braucējs';const sub=document.createElement('small');sub.textContent=`⭐ ${Number(v.stars)||0}   🎁 ${Number(v.gifts)||0}   💥 ${Number(v.bumps)||0}`+(v.peakKmh?`   🚀 ${v.peakKmh} km/h`:'')+(Number.isFinite(Number(v.score))?`   🎯 ${fmt(v.score)} pkt`:'')+(Number(v.perfectTurns)?`   ✨ ${v.perfectTurns}`:'')+(Number(v.nearMisses)?`   😎 ${v.nearMisses}`:'');name.appendChild(sub);const points=document.createElement('b');points.className='points';points.textContent=formatRaceTime(v);el.append(rank,name,points);$('recordList').appendChild(el)});if(!arr.length)$('recordList').innerHTML=html;renderPodium(arr);modeTo('records')}
 function pauseGame(){if(mode==='running'||mode==='countdown'){modeTo('paused');resetPointers()}else if(mode==='paused'){modeTo('running')}}
 function resetPointers(){pointerL=pointerR=false;$('left').classList.remove('pressed');$('right').classList.remove('pressed')}

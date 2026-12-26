@@ -15,7 +15,7 @@ database.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; CREATE TABLE I
 // third digit cannot be reconstructed. Never fabricate millisecond precision.
 if(!database.prepare('PRAGMA table_info(highscores)').all().some(col=>col.name==='time_ms'))
  database.exec('ALTER TABLE highscores ADD COLUMN time_ms INTEGER');
-const selectScores = database.prepare('SELECT name, time_cs AS timeCs, time_ms AS timeMs, score, stars, gifts, bumps, perfect_turns AS perfectTurns, near_misses AS nearMisses, peak_kmh AS peakKmh, clean_seconds AS cleanSeconds, substr(created_at,1,10) AS date FROM highscores ORDER BY COALESCE(time_ms,time_cs*10) ASC,score DESC,bumps ASC LIMIT 30');
+const selectScores = database.prepare('SELECT name, time_cs AS timeCs, time_ms AS timeMs, score, stars, gifts, bumps, perfect_turns AS perfectTurns, near_misses AS nearMisses, peak_kmh AS peakKmh, clean_seconds AS cleanSeconds, substr(created_at,1,10) AS date FROM highscores ORDER BY COALESCE(time_ms,time_cs*10) ASC,score DESC,bumps ASC LIMIT 50');
 const getOne=database.prepare('SELECT time_cs AS timeCs,time_ms AS timeMs,score,bumps FROM highscores WHERE name_key=?');
 const upsert=database.prepare('INSERT INTO highscores (name_key,name,time_cs,time_ms,score,stars,gifts,bumps,perfect_turns,near_misses,peak_kmh,clean_seconds) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(name_key) DO UPDATE SET name=excluded.name,time_cs=excluded.time_cs,time_ms=excluded.time_ms,score=excluded.score,stars=excluded.stars,gifts=excluded.gifts,bumps=excluded.bumps,perfect_turns=excluded.perfect_turns,near_misses=excluded.near_misses,peak_kmh=excluded.peak_kmh,clean_seconds=excluded.clean_seconds,created_at=CURRENT_TIMESTAMP');
 const history = createRunHistory(database);
