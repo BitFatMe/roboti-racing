@@ -36,8 +36,15 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 #liveStatus{font-size:11px;color:#b8d7e9}
 @media(max-width:680px){.liveColumns{grid-template-columns:minmax(0,1fr)}}
 .recentRaceScroll{overflow:auto;max-height:430px}
-.recentRaceTable{min-width:460px}
+.recentRaceTable{min-width:875px}
 .recentRaceTable th,.recentRaceTable td{padding:10px 9px}
+.recentRaceTable th:nth-child(2),.recentRaceTable td:nth-child(2){min-width:102px}
+.recentRaceTable .recentPlayer{font-weight:800;min-width:125px}
+.recentRaceTable .recentSource{font-weight:750;white-space:nowrap}
+.recentRaceTable .recentSource.app{color:#c3f5c7}
+.recentRaceTable .recentSource.web{color:#a7e7fa}
+.recentRaceTable .recentSource.unknown{color:#95aac1}
+.recentRaceTable .recentBest{color:#ffe7aa;font-weight:750;white-space:nowrap}
 .recentTime{font-weight:850;font-variant-numeric:tabular-nums;color:#e5fff7}
 .recentLink{display:inline-block;margin-top:12px;color:#9ce7ff;font-size:12px;font-weight:800;text-underline-offset:3px}
 .recentHint{margin:0 0 12px;font-size:12px;color:#bdd2e5;line-height:1.55}
@@ -72,8 +79,8 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 </section>
 <section class="section" id="latestFinishes">
  <div class="sectionhead"><h2>Latest finishes · every run</h2><span class="status" id="latestFinishesStatus">Loading recent finishes...</span></div>
- <p class="recentHint">Not just personal bests: every successful upload appears here. New races show real milliseconds (0.001 s); earlier races stay at their original hundredth-second precision (0.01 s). The public Top 20 lists only each nickname's best result.</p>
- <div class="recentRaceScroll"><table class="recentRaceTable"><thead><tr><th>Player</th><th class="right">Finish time</th><th>When (Latvia)</th></tr></thead><tbody id="latestFinishesRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
+ <p class="recentHint">Not just personal bests: every successful upload appears here. New races show real milliseconds (0.001 s); earlier races stay at their original hundredth-second precision (0.01 s). The public TOP 50 lists only each nickname's best result. App/Browser is reported for new finishes only; older races show Unknown. Personal Best is the nickname's current all-time online record, and Runs counts completed races stored since detailed history began.</p>
+ <div class="recentRaceScroll"><table class="recentRaceTable"><thead><tr><th>Player</th><th>App / Browser</th><th class="right">Personal Best</th><th class="right">Runs</th><th class="right">Finish time</th><th>When (Latvia)</th></tr></thead><tbody id="latestFinishesRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
  <a href="#historySection" class="recentLink">View all finished races, including slower runs ↓</a>
 </section>
 
@@ -240,12 +247,16 @@ async function loadLatestFinishes(){
   const rows=$('latestFinishesRows');rows.replaceChildren();
   for(const entry of data.runs.slice(0,12)){
    const tr=rows.insertRow();
-   const name=tr.insertCell();name.textContent=String(entry.name||'Guest');
+   const name=tr.insertCell();name.className='recentPlayer';name.textContent=String(entry.name||'Guest');
+   const source=tr.insertCell();source.className='recentSource '+(entry.surface==='app'?'app':entry.surface==='web'?'web':'unknown');
+   source.textContent=entry.surface==='app'?'📲 App':entry.surface==='web'?'🌐 Browser':'Unknown';
+   const best=tr.insertCell();best.className='right recentBest';best.textContent=preciseTime(entry.personalBestCs,entry.personalBestMs);
+   const runs=tr.insertCell();runs.className='right';runs.textContent=nf(Math.max(0,Number(entry.finishedRuns)||0));
    const timer=tr.insertCell();timer.className='right recentTime';
    timer.textContent=preciseTime(entry.timeCs,entry.timeMs);
    const date=tr.insertCell();date.textContent=historyDate(entry.createdAt);
   }
-  if(!rows.children.length){const tr=rows.insertRow();const td=tr.insertCell();td.colSpan=3;td.textContent='No finished races yet.'}
+  if(!rows.children.length){const tr=rows.insertRow();const td=tr.insertCell();td.colSpan=6;td.textContent='No finished races yet.'}
   $('latestFinishesStatus').textContent='Showing latest '+Math.min(12,data.runs.length)+' of '+Number(data.total||0).toLocaleString('en')+' stored runs';
  }catch(error){
   if(seq===latestFinishesRequest)$('latestFinishesStatus').textContent='Recent races unavailable: '+error.message;
