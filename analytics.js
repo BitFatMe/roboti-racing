@@ -130,11 +130,11 @@ module.exports = function createAnalytics(db, options = {}) {
     mobile_starts=mobile_starts+excluded.mobile_starts,
     mobile_finishes=mobile_finishes+excluded.mobile_finishes
   `);
-  const runSelect = 'SELECT id,name,time_cs AS timeCs,score,stars,gifts,bumps,perfect_turns AS perfectTurns,near_misses AS nearMisses,peak_kmh AS peakKmh,created_at AS createdAt FROM race_attempts';
+  const runSelect = 'SELECT id,name,time_cs AS timeCs,time_ms AS timeMs,score,stars,gifts,bumps,perfect_turns AS perfectTurns,near_misses AS nearMisses,peak_kmh AS peakKmh,created_at AS createdAt FROM race_attempts';
   const attemptRecent = db.prepare(runSelect+' ORDER BY id DESC LIMIT 200 OFFSET ?');
-  const attemptFast = db.prepare(runSelect+' ORDER BY time_cs ASC,score DESC,bumps ASC,id ASC LIMIT 200 OFFSET ?');
+  const attemptFast = db.prepare(runSelect+' ORDER BY COALESCE(time_ms,time_cs*10) ASC,score DESC,bumps ASC,id ASC LIMIT 200 OFFSET ?');
   const attemptPlayerRecent = db.prepare(runSelect+' WHERE name_key=? ORDER BY id DESC LIMIT 200 OFFSET ?');
-  const attemptPlayerFast = db.prepare(runSelect+' WHERE name_key=? ORDER BY time_cs ASC,score DESC,bumps ASC,id ASC LIMIT 200 OFFSET ?');
+  const attemptPlayerFast = db.prepare(runSelect+' WHERE name_key=? ORDER BY COALESCE(time_ms,time_cs*10) ASC,score DESC,bumps ASC,id ASC LIMIT 200 OFFSET ?');
   const countAttempts = db.prepare('SELECT COUNT(*) AS n FROM race_attempts');
   const countPlayerAttempts = db.prepare('SELECT COUNT(*) AS n FROM race_attempts WHERE name_key=?');
   const allDays = db.prepare('SELECT * FROM analytics_daily ORDER BY day ASC');
@@ -286,7 +286,7 @@ module.exports = function createAnalytics(db, options = {}) {
           for (const key of ['visits','sessions','starts','finishes','finish_time_cs','mobile_visits','mobile_starts','mobile_finishes']) out[key]+=row[key];
           return out;
         }, {visits:0,sessions:0,starts:0,finishes:0,finish_time_cs:0,mobile_visits:0,mobile_starts:0,mobile_finishes:0});
-        const board = db.prepare('SELECT name,time_cs AS timeCs FROM highscores ORDER BY time_cs ASC,score DESC,bumps ASC LIMIT 200').all();
+        const board = db.prepare('SELECT name,time_cs AS timeCs,time_ms AS timeMs FROM highscores ORDER BY COALESCE(time_ms,time_cs*10) ASC,score DESC,bumps ASC LIMIT 200').all();
         json(res,200,{updatedAt:new Date().toISOString(),timezone:'Europe/Riga',totals,days,board,countryDays:countryDays.all(),surfaceDays:surfaceDays.all(),platformDays:platformDays.all()});return true;
       }
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',

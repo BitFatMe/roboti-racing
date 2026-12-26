@@ -103,11 +103,12 @@ const $=id=>document.getElementById(id);
 const nf=n=>new Intl.NumberFormat('en').format(n);
 const compact=n=>n===null?'--':nf(n);
 const time=cs=>Number.isFinite(cs)?(cs/100).toFixed(2)+' s':'--';
+const preciseTime=(cs,ms)=>Number.isSafeInteger(ms)?(ms/1000).toFixed(3)+' s':time(cs);
 const pct=(a,b)=>b?Math.min(999,Math.round(a/b*100))+'%':'0%';
 const cut=(rows,period)=>{if(period==='all')return rows;const now=new Date();const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Riga',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);const since=new Date(today+'T12:00:00Z');since.setUTCDate(since.getUTCDate()-(+period-1));const first=since.toISOString().slice(0,10);return rows.filter(r=>r.day>=first)};
 function makeCard(label,value,note){const el=document.createElement('div');el.className='card';const l=document.createElement('label');l.textContent=label;const v=document.createElement('div');v.className='metric';v.textContent=value;const sm=document.createElement('small');sm.textContent=note;el.append(l,v,sm);return el;}
 function show(){if(!dataset)return;const period=$('period').value;const dates=cut(dataset.days,period);const t=dates.reduce((a,r)=>{for(const k of ['visits','sessions','starts','finishes','finish_time_cs','mobile_visits','mobile_starts','mobile_finishes'])a[k]+=(r[k]||0);return a},{visits:0,sessions:0,starts:0,finishes:0,finish_time_cs:0,mobile_visits:0,mobile_starts:0,mobile_finishes:0});
- const fastest=dataset.board[0]?.timeCs;
+ const fastest=dataset.board[0];
  const cards=$('cards');cards.replaceChildren(
   makeCard('Game opens',nf(t.visits),'Web page opens and app launches'),
   makeCard('Game sessions',nf(t.sessions),'Approximate web and app sessions; no personal tracking'),
@@ -116,7 +117,7 @@ function show(){if(!dataset)return;const period=$('period').value;const dates=cu
   makeCard('Completion rate',pct(t.finishes,t.starts),'Finished / started'),
   makeCard('Average finish',t.finishes?time(t.finish_time_cs/t.finishes):'--','For completed races'),
   makeCard('Mobile race starts',pct(t.mobile_starts,t.starts),'Mobile or touch devices'),
-  makeCard('Fastest family record',time(fastest),'All-time online leaderboard'));
+  makeCard('Fastest family record',preciseTime(fastest?.timeCs,fastest?.timeMs),'All-time online leaderboard · 2 decimals = legacy'));
  const keys=['visits','sessions','starts','finishes'];
  const counts=()=>({visits:0,sessions:0,starts:0,finishes:0});
  const surfaceTotals={web:counts(),app:counts(),unknown:counts()};
@@ -209,7 +210,7 @@ async function loadHistory(){
   const body=$('historyRows');body.replaceChildren();
   for(const [index,r] of data.runs.entries()){
    const tr=body.insertRow();
-   const cells=[data.offset+index+1,r.name,historyTime(r.timeCs),Number(r.score||0).toLocaleString('en'),Number(r.stars||0),Number(r.gifts||0),Number(r.bumps||0),historyDate(r.createdAt)];
+   const cells=[data.offset+index+1,r.name,Number.isSafeInteger(r.timeMs)?(r.timeMs/1000).toFixed(3)+' s':historyTime(r.timeCs),Number(r.score||0).toLocaleString('en'),Number(r.stars||0),Number(r.gifts||0),Number(r.bumps||0),historyDate(r.createdAt)];
    for(const [i,value] of cells.entries()){const cell=tr.insertCell();cell.textContent=String(value);if(i>=2&&i<=6)cell.className='right'}
   }
   if(!data.runs.length){const tr=body.insertRow(),cell=tr.insertCell();cell.colSpan=8;cell.textContent=historyFilter?'No runs for that name yet.':'No individual run history yet. Race finishes will appear here.'}

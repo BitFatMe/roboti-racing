@@ -446,7 +446,18 @@ function nearMiss(o,laneAtObject){
  if(nearMisses%3===0){react('😎','PROFI!',.9);nudgeSled(.25)}
 }
 
-const formatTime=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}.${String(Math.floor(t*100)%100).padStart(2,'0')}`;
+const formatTime=t=>{
+ const ms=Math.max(0,Math.round(Number(t)*1000));
+ return `${String(Math.floor(ms/60000)).padStart(2,'0')}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}.${String(ms%1000).padStart(3,'0')}`;
+};
+// Existing hundredth-second PBs remain two decimals. A missing third
+// digit is not zero milliseconds.
+const formatRaceTime=r=>{
+ const ms=r?.timeMs;
+ if(Number.isSafeInteger(ms)&&ms>0)return formatTime(ms/1000);
+ const cs=Math.round(raceTime(r)*100);
+ return `${String(Math.floor(cs/6000)).padStart(2,'0')}:${String(Math.floor(cs/100)%60).padStart(2,'0')}.${String(cs%100).padStart(2,'0')}`;
+};
 const fmt=v=>Math.max(0,Math.round(v)).toLocaleString('lv-LV');
 function resize(){const r=$('game').getBoundingClientRect();SIZE.w=r.width;SIZE.h=r.height;SIZE.dpr=Math.min(window.devicePixelRatio||1,qualityTier===0?1:qualityTier===1?1.35:2);canvas.width=Math.floor(r.width*SIZE.dpr);canvas.height=Math.floor(r.height*SIZE.dpr);ctx.setTransform(SIZE.dpr,0,0,SIZE.dpr,0,0);
 SIZE.half=clamp(r.width*.286,94,177);SIZE.scale=SIZE.half/120;SIZE.ppw=clamp(r.height/850,.58,1.05);SIZE.playerY=r.height*.37;
@@ -823,7 +834,7 @@ if(sceneTime>toastUntil)$('toast').classList.remove('show');}
 
 function endRun(){
  updateWorldUI();const oldLeaders=leaders();
- const finishedAt=Math.round(elapsed*100)/100;
+ const finishedAt=Math.round(elapsed*1000)/1000;
  // The time contribution is intentionally much larger than collectible bonuses.
  // However it NEVER determines podium position: exact finish time does.
  const timePoints=Math.max(1000,Math.round(34000-finishedAt*650));
@@ -831,7 +842,7 @@ function endRun(){
  const cleanBonus=Math.max(0,450-bumps*100);
  const rideBonus=Math.max(0,Math.min(550,Math.round(stylePoints+bestCleanStreak*8)));
  finalScore=Math.max(0,Math.round(timePoints+collectibles+cleanBonus+rideBonus));
- const entry={name:playerName,score:finalScore,time:finishedAt,stars,gifts,bumps,perfectTurns,nearMisses,
+ const entry={name:playerName,score:finalScore,time:finishedAt,timeMs:Math.round(finishedAt*1000),stars,gifts,bumps,perfectTurns,nearMisses,
     peakKmh:Math.round(44+peakSpeed*.53),cleanSeconds:Math.round(bestCleanStreak*10)/10,
     date:new Date().toISOString().slice(0,10),rules:'time-first-v14',runId:telemetryRandomId()};
  let list=oldLeaders.slice();
@@ -867,8 +878,8 @@ $('finishBadge').classList.toggle('hidden',!personalBest);
 }
 function startAgain(){initRun()}function backMenu(){previewRequested=musicEnabled;modeTo('menu');$('playerName').value=playerName;updateLeaderPreview()}
 
-function updateLeaderPreview(){const x=leaders()[0],el=$('leaderPreview');if(!x){el.classList.add('hidden');return}el.classList.remove('hidden');el.textContent=`🏆 Pašlaik ātrākais: ${x.name} · ${formatTime(raceTime(x))}`;}
-function renderMiniTop(arr){const box=$('finishStandings');box.replaceChildren();arr.slice(0,3).forEach((v,i)=>{let item=document.createElement('div');item.className='finishMini'+(v.name.toLocaleLowerCase('lv')===playerName.toLocaleLowerCase('lv')?' me':'');let medal=document.createElement('b'),name=document.createElement('span'),score=document.createElement('b');medal.textContent=['🥇','🥈','🥉'][i];name.textContent=v.name;score.textContent=formatTime(raceTime(v));item.append(medal,name,score);box.appendChild(item)})}
+function updateLeaderPreview(){const x=leaders()[0],el=$('leaderPreview');if(!x){el.classList.add('hidden');return}el.classList.remove('hidden');el.textContent=`🏆 Pašlaik ātrākais: ${x.name} · ${formatRaceTime(x)}`;}
+function renderMiniTop(arr){const box=$('finishStandings');box.replaceChildren();arr.slice(0,3).forEach((v,i)=>{let item=document.createElement('div');item.className='finishMini'+(v.name.toLocaleLowerCase('lv')===playerName.toLocaleLowerCase('lv')?' me':'');let medal=document.createElement('b'),name=document.createElement('span'),score=document.createElement('b');medal.textContent=['🥇','🥈','🥉'][i];name.textContent=v.name;score.textContent=formatRaceTime(v);item.append(medal,name,score);box.appendChild(item)})}
 function prepareConfetti(){const area=$('festiveConfetti');area.replaceChildren();for(let i=0;i<35;i++){let p=document.createElement('span');p.className='piece';p.style.setProperty('--left',`${noise(i*7+1)*100}%`);p.style.setProperty('--color',['#ffe69b','#f4acb5','#bdf9fc','#d0f9b9'][i%4]);p.style.setProperty('--dur',`${2.3+noise(i*11)*2.1}s`);p.style.setProperty('--delay',`${-noise(i*9)*4}s`);p.style.setProperty('--sway',`${(noise(i*4)-.5)*150}px`);area.appendChild(p)}}
 function renderFinishTournament(previous,current,rank,isBest,finishedAt){
  const beaten=previous.filter(x=>x.name.toLocaleLowerCase('lv')!==playerName.toLocaleLowerCase('lv')&&finishedAt<raceTime(x));
@@ -876,13 +887,13 @@ function renderFinishTournament(previous,current,rank,isBest,finishedAt){
  if(isBest&&rank===1)r.textContent='👑 Tu esi ātrākais ģimenē! Kurš uzlabos šo laiku?';
  else if(isBest&&beaten.length)r.textContent=`🎉 Tu apsteidzi ${beaten[0].name}${beaten.length>1?` un vēl ${beaten.length-1} braucējus`:''}! Tagad esi #${rank}.`;
  else if(isBest&&rank>1){let rival=current[rank-2],diff=Math.max(.01,Math.round((finishedAt-raceTime(rival)+.01)*100)/100);r.textContent=`🎯 Līdz ${rival.name} vēl ${diff.toFixed(2).replace('.',',')} s. Vienu braucienu vēl?`}
- else{let prev=previous.find(x=>x.name.toLocaleLowerCase('lv')===playerName.toLocaleLowerCase('lv'));r.textContent=prev?`💪 Tavs personīgais rekords joprojām ir ${formatTime(raceTime(prev))}. Mēģini vēl!`:'🎄 Nākamajā braucienā vari uzlabot savu rezultātu!'}
+ else{let prev=previous.find(x=>x.name.toLocaleLowerCase('lv')===playerName.toLocaleLowerCase('lv'));r.textContent=prev?`💪 Tavs personīgais rekords joprojām ir ${formatRaceTime(prev)}. Mēģini vēl!`:'🎄 Nākamajā braucienā vari uzlabot savu rezultātu!'}
  renderMiniTop(current);prepareConfetti();updateLeaderPreview();
 }
-function renderPodium(arr){let p=$('podium');p.replaceChildren();if(!arr.length){p.classList.add('hidden');return}p.classList.remove('hidden');for(const i of [1,0,2]){const v=arr[i];if(!v)continue;let col=document.createElement('div');col.className='podiumPlace '+(['first','second','third'][i]);let medal=document.createElement('div'),name=document.createElement('div'),points=document.createElement('div'),base=document.createElement('div');medal.className='podiumMedal';medal.textContent=['🥇','🥈','🥉'][i];name.className='podiumName';name.textContent=v.name||'Braucējs';points.className='podiumScore';points.textContent=formatTime(raceTime(v));base.className='podiumBase';base.textContent=String(i+1);col.append(medal,name,points,base);p.appendChild(col)}}
+function renderPodium(arr){let p=$('podium');p.replaceChildren();if(!arr.length){p.classList.add('hidden');return}p.classList.remove('hidden');for(const i of [1,0,2]){const v=arr[i];if(!v)continue;let col=document.createElement('div');col.className='podiumPlace '+(['first','second','third'][i]);let medal=document.createElement('div'),name=document.createElement('div'),points=document.createElement('div'),base=document.createElement('div');medal.className='podiumMedal';medal.textContent=['🥇','🥈','🥉'][i];name.className='podiumName';name.textContent=v.name||'Braucējs';points.className='podiumScore';points.textContent=formatRaceTime(v);base.className='podiumBase';base.textContent=String(i+1);col.append(medal,name,points,base);p.appendChild(col)}}
 
 function showRecords(from){nextReturn=from;$('recordList').replaceChildren();let arr=leaders().slice(0,20),html='';if(!arr.length)html='<p style="text-align:center;padding:22px 4px">Vēl nav neviena rekorda! 🎄<br/>Esi pirmais, kurš uzvar rūķu trasi.</p>';
-else arr.forEach((v,i)=>{const el=document.createElement('div');el.className='record-row';const rank=document.createElement('b');rank.className='rank';rank.textContent=['🥇','🥈','🥉'][i]||`${i+1}.`;const name=document.createElement('div');name.className='person';name.textContent=v.name||'Braucējs';const sub=document.createElement('small');sub.textContent=`⭐ ${Number(v.stars)||0}   🎁 ${Number(v.gifts)||0}   💥 ${Number(v.bumps)||0}`+(v.peakKmh?`   🚀 ${v.peakKmh} km/h`:'')+(Number.isFinite(Number(v.score))?`   🎯 ${fmt(v.score)} pkt`:'')+(Number(v.perfectTurns)?`   ✨ ${v.perfectTurns}`:'')+(Number(v.nearMisses)?`   😎 ${v.nearMisses}`:'');name.appendChild(sub);const points=document.createElement('b');points.className='points';points.textContent=formatTime(raceTime(v));el.append(rank,name,points);$('recordList').appendChild(el)});if(!arr.length)$('recordList').innerHTML=html;renderPodium(arr);modeTo('records')}
+else arr.forEach((v,i)=>{const el=document.createElement('div');el.className='record-row';const rank=document.createElement('b');rank.className='rank';rank.textContent=['🥇','🥈','🥉'][i]||`${i+1}.`;const name=document.createElement('div');name.className='person';name.textContent=v.name||'Braucējs';const sub=document.createElement('small');sub.textContent=`⭐ ${Number(v.stars)||0}   🎁 ${Number(v.gifts)||0}   💥 ${Number(v.bumps)||0}`+(v.peakKmh?`   🚀 ${v.peakKmh} km/h`:'')+(Number.isFinite(Number(v.score))?`   🎯 ${fmt(v.score)} pkt`:'')+(Number(v.perfectTurns)?`   ✨ ${v.perfectTurns}`:'')+(Number(v.nearMisses)?`   😎 ${v.nearMisses}`:'');name.appendChild(sub);const points=document.createElement('b');points.className='points';points.textContent=formatRaceTime(v);el.append(rank,name,points);$('recordList').appendChild(el)});if(!arr.length)$('recordList').innerHTML=html;renderPodium(arr);modeTo('records')}
 function pauseGame(){if(mode==='running'||mode==='countdown'){modeTo('paused');resetPointers()}else if(mode==='paused'){modeTo('running')}}
 function resetPointers(){pointerL=pointerR=false;$('left').classList.remove('pressed');$('right').classList.remove('pressed')}
 let keyL=false,keyR=false,pointerL=false,pointerR=false;

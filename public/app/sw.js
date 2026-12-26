@@ -1,4 +1,4 @@
-const CACHE_NAME='roboti-live-app-v1-20261225';
+const CACHE_NAME='roboti-live-app-v2-ms-20261226';
 const SCOPE='/app/';
 const CORE=[SCOPE,SCOPE+'install',SCOPE+'manifest.webmanifest',SCOPE+'icons/icon-192.png',SCOPE+'icons/icon-512.png',SCOPE+'chat/offline.html'];
 self.addEventListener('install',event=>{
