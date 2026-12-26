@@ -1,0 +1,46 @@
+name: ROBOTI private recent-run statistics QA
+
+on:
+  push:
+    branches:
+      - feature/recent-run-player-stats-2026-12-26
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install runtime dependencies for tests only
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Syntax check
+        run: |
+          node --check server.js
+          node --check analytics.js
+          node --check run_history.js
+          node --check public/app/sw.js
+      - name: Run existing TOP 50 test plus new private run details tests
+        run: node --test tests/christmas-top50.test.js tests/recent-run-player-stats.test.js
+      - name: Export tested source snapshot for independent review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roboti-recent-run-statistics-qa
+          path: |
+            server.js
+            analytics.js
+            run_history.js
+            admin_stats.html
+            public/index.html
+            public/app/index.html
+            public/app/sw.js
+            public/app/manifest.webmanifest
+            tests/christmas-top50.test.js
+            tests/recent-run-player-stats.test.js
+          retention-days: 3
