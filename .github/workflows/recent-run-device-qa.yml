@@ -1,0 +1,43 @@
+name: ROBOTI private device-column isolated QA
+
+on:
+  push:
+    branches:
+      - feature/recent-run-device-2026-12-26
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install runtime dependencies for tests only
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check server and stats source syntax
+        run: |
+          node --check server.js
+          node --check analytics.js
+          node --check run_history.js
+          node --check presence.js
+      - name: Verify old data, platform categories, rankings, privacy and TOP 50
+        run: node --test tests/recent-run-player-stats.test.js tests/christmas-top50.test.js
+      - name: Preserve reviewed QA source snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roboti-private-device-column-qa
+          path: |
+            server.js
+            analytics.js
+            run_history.js
+            presence.js
+            admin_stats.html
+            tests/recent-run-player-stats.test.js
+            tests/christmas-top50.test.js
+          retention-days: 3
