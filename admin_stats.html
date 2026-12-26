@@ -41,6 +41,8 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 .recentTime{font-weight:850;font-variant-numeric:tabular-nums;color:#e5fff7}
 .recentLink{display:inline-block;margin-top:12px;color:#9ce7ff;font-size:12px;font-weight:800;text-underline-offset:3px}
 .recentHint{margin:0 0 12px;font-size:12px;color:#bdd2e5;line-height:1.55}
+#installCards{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 15px}
+@media(max-width:850px){#installCards{grid-template-columns:repeat(2,minmax(0,1fr))}#installCards .card:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -66,7 +68,7 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 <section class="section" id="installPanel">
  <div class="sectionhead"><h2>App installations · estimate</h2><span class="status">Anonymous · tracking started 26 Dec 2026</span></div>
  <div class="cards" id="installCards" aria-live="polite"></div>
- <p class="historyHelp" id="installHelp">Separate from app-edition visits: these counts require a browser's actual install event or a launch from an installed app icon. One random token per app copy prevents repeat launches from inflating the result. Browser-confirmed installs and standalone launches can overlap; do not add them together. Older installs are counted only if opened after tracking began. Uninstalls, cleared browser data, some privacy settings and unsupported browsers mean this is not a guaranteed total. No IP, nickname or device fingerprint is used.</p>
+ <p class="historyHelp" id="installHelp">Separate from app-edition visits: these counts require a Chromium install acceptance event or a launch from an installed app icon. One random token per app copy prevents repeat launches from inflating the result. Browser install reports and standalone launches can overlap; do not add them together. Older installs are counted only if opened after tracking began. Uninstalls, cleared browser data, some privacy settings and unsupported browsers mean this is not a guaranteed total. No IP, nickname or device fingerprint is used.</p>
 </section>
 <section class="section" id="latestFinishes">
  <div class="sectionhead"><h2>Latest finishes · every run</h2><span class="status" id="latestFinishesStatus">Loading recent finishes...</span></div>
@@ -136,7 +138,7 @@ function show(){if(!dataset)return;const period=$('period').value;const dates=cu
  },{observed:0,browserConfirmed:0,standaloneOpened:0});
  $('installCards').replaceChildren(
   makeCard('Estimated app copies',nf(installCounts.observed),'Unique app installation signals first seen in this period'),
-  makeCard('Browser-confirmed installs',nf(installCounts.browserConfirmed),'Chromium install confirmation (not provided by iPhone browsers)'),
+  makeCard('Browser install reports',nf(installCounts.browserConfirmed),'Chrome-reported install acceptance (not available on iPhone)'),
   makeCard('Opened from app icon',nf(installCounts.standaloneOpened),'Unique standalone app copies, including iPhone and Android'));
  const cards=$('cards');cards.replaceChildren(
   makeCard('Game opens',nf(t.visits),'Web page opens and app launches'),
