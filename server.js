@@ -194,6 +194,9 @@ const server=http.createServer((req,res)=>{
   let body='';req.on('data',part=>{body+=part;if(body.length>MAX)req.destroy()});req.on('end',()=>{
    let input;try{input=JSON.parse(body)}catch(e){return json(res,400,{error:'Invalid JSON'})}
    const x=validRun(input);if(!x)return json(res,400,{error:'Invalid race result'});
+   // Use the same coarse platform classifier as the existing private platform summary.
+   // Classify at upload time; never store the raw User-Agent or a device identifier.
+   x.platform=presence.platformFromAgent(req.headers['user-agent']);
    const old=getOne.get(x.key);const newEffectiveMs=x.timeMs==null?x.timeCs*10:x.timeMs;
    const oldEffectiveMs=old?.timeMs==null?(old?.timeCs??0)*10:old.timeMs;
    let improved=!old||newEffectiveMs<oldEffectiveMs||(newEffectiveMs===oldEffectiveMs&&(x.score>old.score||(x.score===old.score&&x.bumps<old.bumps)));
