@@ -191,6 +191,11 @@ const server=http.createServer((req,res)=>{
    return json(res,200,{saved:fresh&&improved,scores:leaderboard()});
   });return;
  }
+ // World Cup lab is only routed on the isolated work branch / test sandbox.
+ if(req.method==='GET'&&pathname==='/world-cup-lab.html'){
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+  return fs.createReadStream(path.join(__dirname,'public','world-cup-lab.html')).pipe(res);
+ }
  if(req.method==='GET'&&(pathname==='/'||pathname==='/index.html')){
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Content-Security-Policy':"frame-ancestors 'none'"});return fs.createReadStream(htmlPath).pipe(res);
  }
