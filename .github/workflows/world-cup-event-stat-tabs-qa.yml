@@ -40,3 +40,31 @@ jobs:
             public/world-cup-family-beta/index.html
             tests/world-cup-event-stats.test.js
           retention-days: 3
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependencies
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.56.1
+          if command -v google-chrome >/dev/null 2>&1; then
+            google-chrome --version
+            echo "WC_CHROME_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            npx playwright install chromium
+          fi
+      - name: Exercise owner dashboard and beta visit reporting on desktop and phone
+        run: node tests/world-cup-stats-browser.js
+      - name: Capture reviewed responsive dashboard screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roboti-world-cup-event-stats-browser
+          path: world-cup-stats-browser-shots/
+          retention-days: 3
