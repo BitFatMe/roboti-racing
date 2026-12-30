@@ -1,0 +1,23 @@
+name: World Cup family beta static-host isolated QA
+
+on:
+  push:
+    branches:
+      - beta/world-cup-family-v06-2026-12-30
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check host syntax and V0.6 byte-integrity plus isolated HTTP behavior
+        run: |
+          node --check world-cup-beta/server.js
+          node --test tests/world-cup-beta-host.test.js
