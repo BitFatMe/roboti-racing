@@ -1,0 +1,35 @@
+name: World Cup family route regression checks
+
+on:
+  push:
+    branches:
+      - candidate/world-cup-v06-family-route-2026-12-30
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install existing server dependencies for isolated tests
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check server syntax and identical World Cup HTML
+        run: |
+          node --check server.js
+          node --test tests/world-cup-family-route.test.js
+      - name: Preserve CI source snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roboti-world-cup-v06-family-route-qa
+          path: |
+            server.js
+            public/world-cup-family-beta/index.html
+            tests/world-cup-family-route.test.js
+          retention-days: 3
