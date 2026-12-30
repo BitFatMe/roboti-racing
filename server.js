@@ -206,6 +206,19 @@ const server=http.createServer((req,res)=>{
    return json(res,200,{saved:fresh&&improved,scores:leaderboard()});
   });return;
  }
+ // Isolated World Cup family testing page. This route reads a static HTML file only.
+ // It cannot write to Christmas scores or chat. Every other endpoint retains its existing behavior.
+ if(req.method==='GET'&&(pathname==='/world-cup-family-beta'||pathname==='/world-cup-family-beta/'||pathname==='/world-cup-family-beta/index.html')){
+  res.writeHead(200,{
+   'Content-Type':'text/html; charset=utf-8',
+   'Cache-Control':'no-store, max-age=0, must-revalidate',
+   'X-Robots-Tag':'noindex, nofollow, noarchive',
+   'X-Content-Type-Options':'nosniff',
+   'Referrer-Policy':'no-referrer',
+   'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data: blob:; font-src data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+  });
+  return fs.createReadStream(path.join(__dirname,'public','world-cup-family-beta','index.html')).pipe(res);
+ }
  if(req.method==='GET'&&(pathname==='/'||pathname==='/index.html')){
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Content-Security-Policy':"frame-ancestors 'none'"});return fs.createReadStream(htmlPath).pipe(res);
  }
