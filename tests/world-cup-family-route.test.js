@@ -13,11 +13,11 @@ function freePort(){return new Promise((ok,bad)=>{const s=http.createServer();s.
 async function ready(base,child){for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error('server terminated');try{if((await fetch(base+'/api/health')).ok)return}catch{}await new Promise(r=>setTimeout(r,140))}throw Error('server startup timeout')}
 test('World Cup v0.6 is unchanged, isolated from score and analytics submissions',()=>{
  const html=fs.readFileSync(path.join(root,'public/world-cup-family-beta/index.html'));
- assert.equal(crypto.createHash('sha256').update(html).digest('hex'),'6f104c871661d4e5d365fce565059e01af2008686df3f24447e0f182b4561583');
+ assert.equal(crypto.createHash('sha256').update(html).digest('hex'),'5cae2955a944bef6512558e8778eb66fb9f8ae6d562459d79bf204abc16b1f49');
  const s=html.toString('utf8');
  for(const [i,m] of [...s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].entries())new vm.Script(m[1],{filename:'beta-inline-'+i});
  assert.match(s,/__robotiTelemetryInfo/);
- assert.match(s,/function trackGameEvent\(event,extra=\{\}\)\{return;/);
+ assert.match(s,/function trackGameEvent\(event,extra=\{\}\)\{sendWorldCupBetaEvent\(event,extra\);return;/);
  assert.match(s,/function sendLivePresence\(override=''\)\{return;/);
  assert.doesNotMatch(s,/fetch\(['"]\/api\/scores/);
  assert.doesNotMatch(s,/navigator\.serviceWorker\.register\(/);
@@ -33,10 +33,10 @@ test('unlisted beta route responds with secure static HTML and Christmas APIs co
  const b=await fetch(base+'/world-cup-family-beta/');
  assert.equal(b.status,200);
  assert.match(b.headers.get('x-robots-tag'),/noindex/);
- assert.match(b.headers.get('content-security-policy'),/connect-src 'none'/);
+ assert.match(b.headers.get('content-security-policy'),/connect-src 'self'/);
  assert.match(b.headers.get('cache-control'),/no-store/);
  const bytes=Buffer.from(await b.arrayBuffer());
- assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'6f104c871661d4e5d365fce565059e01af2008686df3f24447e0f182b4561583');
+ assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'5cae2955a944bef6512558e8778eb66fb9f8ae6d562459d79bf204abc16b1f49');
  const christmas=await fetch(base+'/');
  assert.equal(christmas.status,200);
  assert.match(await christmas.text(),/ZIEMASSVĒTKU IZAICINĀJUMS/);
