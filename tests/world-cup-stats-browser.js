@@ -62,8 +62,9 @@ async function ready(base,child){for(let i=0;i<80;i++){if(child.exitCode!==null)
    await publicPage.close();
    console.log(type+' browser: refreshing owner stats');
    await page.locator('#refresh').click();
-   await page.waitForFunction(()=>document.querySelector('#wcCards .card .metric')?.textContent==='1',null,{timeout:12000});
-   assert.ok((await page.locator('#wcCards .card .metric').first().innerText()).includes('1'));
+   const expectedOpens=phone?2:1;
+   await page.waitForFunction(count=>document.querySelector('#wcCards .card .metric')?.textContent===String(count),expectedOpens,{timeout:12000});
+   assert.equal(await page.locator('#wcCards .card .metric').first().innerText(),String(expectedOpens));
    await page.screenshot({path:path.join(shots,type+'-world-cup-with-visit.png'),fullPage:true});
    await page.locator('#wcHistorySort').selectOption('fastest');
    await page.locator('#wcHistoryName').fill('Nobody');
