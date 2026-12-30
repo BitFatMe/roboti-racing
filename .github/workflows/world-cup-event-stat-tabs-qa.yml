@@ -1,0 +1,42 @@
+name: World Cup event stats and Christmas dashboard isolation QA
+
+on:
+  push:
+    branches:
+      - feature/world-cup-stats-tabs-2026-12-30
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install existing server dependencies for tests only
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Source syntax checks
+        run: |
+          node --check server.js
+          node --check analytics.js
+          node --check world_cup_beta_stats.js
+          node --check run_history.js
+      - name: Isolated full-stack tests on temporary SQLite
+        run: node --test tests/world-cup-event-stats.test.js tests/christmas-top50.test.js tests/recent-run-player-stats.test.js tests/history-extra-columns.test.js tests/world-cup-family-route.test.js
+      - name: Archive tested source for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roboti-world-cup-event-stat-tabs-qa
+          path: |
+            server.js
+            analytics.js
+            world_cup_beta_stats.js
+            admin_stats.html
+            public/world-cup-family-beta/index.html
+            tests/world-cup-event-stats.test.js
+          retention-days: 3
