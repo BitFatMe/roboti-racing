@@ -58,15 +58,38 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 .recentHint{margin:0 0 12px;font-size:12px;color:#bdd2e5;line-height:1.55}
 #installCards{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 15px}
 @media(max-width:850px){#installCards{grid-template-columns:repeat(2,minmax(0,1fr))}#installCards .card:last-child{grid-column:1/-1}}
+
+/* Edition-aware private analytics: preserve the entire existing Christmas dashboard. */
+[hidden]{display:none!important}
+.editionTabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0 17px}
+.editionTabs button{border:1px solid #6b8fa8;padding:11px 17px;font-weight:850;background:#173650}
+.editionTabs button[aria-selected="true"]{background:#e5faff;color:#0b2945;border-color:#def9ff;box-shadow:0 0 0 2px #69e1e544}
+.editionTabs button:not([aria-selected="true"]){color:#c6e7f2}
+.wcEventControls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 4px}
+.wcEventControls select{max-width:100%}
+.wcBadge{font-size:11px;letter-spacing:.08em;color:#9ce7f3;font-weight:900}
+.wcWarn{font-size:12px;color:#bed3e4;line-height:1.55;margin-top:8px}
+.wcRecent,.wcHistory{max-height:430px;overflow:auto}
+.wcRecent table{min-width:880px}.wcHistory table{min-width:1230px}
+.wcRecent th,.wcHistory th{position:sticky;top:0;background:#142f4d}
+.wcMetricNote{font-size:12px;color:#b9dbe9}
+#worldCupDashboard{min-width:0;max-width:100%}
+#worldCupDashboard .tables{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+#worldCupDashboard .tables>.section{min-width:0;max-width:100%}
+#worldCupDashboard .wcRecent,#worldCupDashboard .wcHistory,#worldCupDashboard .scroll{overflow-x:auto;max-width:100%}
+@media(max-width:850px){#worldCupDashboard .tables{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:440px){.editionTabs button{flex:1;padding:11px 8px;font-size:13px}}
 </style>
 </head>
 <body>
 <main>
 <div class="top">
- <div><div class="eyebrow">PRIVATE FAMILY ANALYTICS</div><h1>ROBOTI RACING</h1><p>Christmas Challenge - visits, racing activity and records</p></div>
+ <div><div class="eyebrow">PRIVATE FAMILY ANALYTICS</div><h1>ROBOTI RACING</h1><p id="editionSubtitle">Christmas Challenge - visits, racing activity and records</p></div>
  <div class="controls"><label for="period">Period</label><select id="period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="all">All time</option></select><button id="refresh">Refresh</button></div>
 </div>
+<div class="editionTabs" role="tablist" aria-label="Choose racing edition"><button id="editionChristmas" type="button" role="tab" aria-selected="true" aria-controls="christmasDashboard">🎄 Christmas Challenge</button><button id="editionWorldCup" type="button" role="tab" aria-selected="false" aria-controls="worldCupDashboard">🏁 World Cup Challenge</button></div>
 <div class="status" id="status">Loading statistics...</div>
+<div id="christmasDashboard" role="tabpanel" aria-labelledby="editionChristmas">
 <section class="section" id="livePanel">
  <div class="sectionhead"><h2>Who's online right now?</h2><span id="liveStatus">Connecting to live activity...</span></div>
  <div class="liveCards">
@@ -130,6 +153,52 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
  <div class="historyPager"><button id="historyPrevious">← Previous 200</button><span class="status" id="historyPage"></span><button id="historyNext">Next 200 →</button></div>
 </section>
 <p class="note">Visitor counts are approximate anonymous web/app sessions, not verified people. Refreshing a page counts another visit. Country is estimated locally from each request IP; the IP itself is not stored in our analytics database or sent to a third-party lookup. A VPN or network routing can make the country inaccurate. Older visits and races have no country history or reliable browser/app attribution. Browser/App is inferred from standalone display mode, not a verified installation account. Country lookup data: <a href="https://www.maxmind.com" target="_blank" rel="noopener noreferrer" style="color:#94e4fa">MaxMind GeoLite2</a>. Daily reporting follows Latvia time.</p>
+</div><!-- christmasDashboard -->
+<div id="worldCupDashboard" role="tabpanel" aria-labelledby="editionWorldCup" hidden>
+ <section class="section">
+  <div class="sectionhead"><h2>🏁 World Cup Challenge · Men's Doubles</h2><span class="wcBadge">PRIVATE FAMILY BETA DATA</span></div>
+  <div class="wcEventControls"><label for="wcEventSelect"><strong>Event / track</strong></label><select id="wcEventSelect"><option value="sigulda-preseason-prototype-01">🇱🇻 Sigulda · Family Beta</option></select></div>
+  <p id="wcEventDescription" class="wcMetricNote">Results are separate for each World Cup event. The current Sigulda build is a practice test.</p>
+  <p class="wcWarn">This is private testing data, not official World Cup ranking. Finish summaries are reported by browsers, not independently verified. Personal telemetry traces remain on the player's device; nothing from Christmas is included.</p>
+  <div id="wcStatus" class="status" role="status">Loading Sigulda test statistics...</div>
+ </section>
+ <div class="cards" id="wcCards" aria-live="polite"></div>
+ <section class="section">
+  <div class="sectionhead"><h2>Latest World Cup finishes</h2><span class="status" id="wcLatestStatus">Waiting for race uploads...</span></div>
+  <p class="historyHelp">Each successful test finish is counted once, including slower attempts. Personal Best and Runs are scoped to this event. Milliseconds are reported by the game. Results are private. On phones, swipe the table sideways to see the other columns.</p>
+  <div class="wcRecent"><table><thead><tr><th>Player</th><th>App / Browser</th><th>Device</th><th class="right">Personal Best</th><th class="right">Runs</th><th class="right">Finish time</th><th>When (Latvia)</th></tr></thead><tbody id="wcLatestRows"><tr><td colspan="7">No runs yet.</td></tr></tbody></table></div>
+ </section>
+ <section class="tables">
+  <section class="section">
+   <h2>Devices · new beta activity</h2><div class="scroll"><table class="surfaceTable"><thead><tr><th>Platform</th><th class="right">Visits</th><th class="right">Starts</th><th class="right">Finishes</th></tr></thead><tbody id="wcDeviceRows"></tbody></table></div>
+   <p class="historyHelp">Platform is estimated from the browser, not a verified device model.</p>
+  </section>
+  <section class="section">
+   <h2>Browser vs App</h2><div class="scroll"><table class="surfaceTable"><thead><tr><th>Method</th><th class="right">Visits</th><th class="right">Starts</th><th class="right">Finishes</th></tr></thead><tbody id="wcSurfaceRows"></tbody></table></div>
+   <p class="historyHelp">App means standalone display mode, including Add to Home Screen; this beta is primarily a browser website.</p>
+  </section>
+ </section>
+ <section class="tables">
+  <section class="section">
+   <h2>Daily testing activity</h2><div class="scroll"><table><thead><tr><th>Date (Latvia)</th><th class="right">Opens</th><th class="right">Sessions</th><th class="right">Starts</th><th class="right">Finishes</th></tr></thead><tbody id="wcDailyRows"></tbody></table></div>
+  </section>
+  <section class="section">
+   <h2>Personal bests · event only</h2><div class="scroll recordScroll"><table><thead><tr><th>#</th><th>Player</th><th class="right">Best time</th><th class="right">Runs</th></tr></thead><tbody id="wcBestRows"></tbody></table></div>
+  </section>
+ </section>
+ <section class="section" id="wcHistorySection">
+  <div class="sectionhead"><h2>Every World Cup test finish</h2><span class="status">Separate history for the selected event</span></div>
+  <div class="historyTools">
+   <label for="wcHistorySort">Sort</label><select id="wcHistorySort"><option value="recent">Latest runs first</option><option value="fastest">Fastest runs first</option></select>
+   <label for="wcHistoryName">Player</label><input id="wcHistoryName" type="search" maxlength="16" placeholder="Exact nickname (optional)" autocomplete="off"/>
+   <button id="wcHistoryFind">Find</button><button id="wcHistoryClear">Clear</button>
+  </div>
+  <div id="wcHistoryStatus" class="status">Loading test race history...</div>
+  <p class="historyHelp">On small screens, swipe sideways inside the history table to see times, points and dates.</p>
+  <div class="wcHistory"><table><thead><tr><th>#</th><th>Player</th><th>Mode</th><th>Device</th><th class="right">Personal Best</th><th class="right">Runs</th><th class="right">Finish time</th><th class="right">Points</th><th class="right">Stars</th><th class="right">Gifts</th><th class="right">Bumps</th><th>When (Latvia)</th></tr></thead><tbody id="wcHistoryRows"></tbody></table></div>
+  <div class="historyPager"><button id="wcHistoryPrevious">← Previous 200</button><span class="status" id="wcHistoryPage"></span><button id="wcHistoryNext">Next 200 →</button></div>
+ </section>
+</div><!-- worldCupDashboard -->
 </main>
 <script>
 'use strict';
@@ -367,6 +436,137 @@ $('historyClear').addEventListener('click',()=>{$('historyName').value='';histor
 $('historyPrevious').addEventListener('click',()=>{historyOffset=Math.max(0,historyOffset-200);loadHistory()});
 $('historyNext').addEventListener('click',()=>{historyOffset+=200;loadHistory()});
 $('period').addEventListener('change',show);$('refresh').addEventListener('click',()=>{load();refreshLive()});load();refreshLive();setInterval(load,60000);setInterval(refreshLive,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLive()});
+
+/* Separate private World Cup edition / event dashboard. Never mixes Christmas data. */
+let chosenEdition='christmas',wcData=null,wcHistoryOffset=0,wcHistoryFilter='',wcRequest=0,wcHistoryRequest=0;
+const wcDeviceNames={iphone:'📱 iPhone',ipad:'📱 iPad',android:'🤖 Android',windows:'🖥️ Windows',mac:'💻 Mac',linux:'🐧 Linux',other:'Other',unknown:'Unknown'};
+const wcSurfaceNames={app:'📲 App',web:'🌐 Browser',unknown:'Unknown'};
+const wcTime=ms=>Number.isSafeInteger(ms)?(ms/1000).toFixed(3)+' s':'--';
+const wcCount=n=>nf(Number(n)||0);
+function wcBuildRows(target,rows,fn,colspan,empty){
+ const body=$(target);body.replaceChildren();
+ if(!rows.length){const tr=body.insertRow(),td=tr.insertCell();td.colSpan=colspan;td.textContent=empty;return}
+ rows.forEach((value,i)=>{const tr=body.insertRow();fn(value,i).forEach(([text,isNumeric])=>{const td=tr.insertCell();td.textContent=String(text);if(isNumeric)td.className='right'})});
+}
+function wcLatestCells(r){
+ return [[r.name||'Unknown'],[wcSurfaceNames[r.surface]||'Unknown'],
+ [wcDeviceNames[r.platform]||'Unknown'],[wcTime(r.personalBestMs),true],
+ [wcCount(r.finishedRuns),true],[wcTime(r.timeMs),true],[historyDate(r.createdAt)]];
+}
+function drawWorldCup(){
+ if(!wcData)return;
+ const counts=wcData.counts||{},period=$('period').value;
+ const allDays=cut(wcData.days||[],period);
+ const totals=allDays.reduce((acc,r)=>{
+  for(const key of ['visits','sessions','starts','finishes'])acc[key]+=Number(r[key])||0;
+  return acc;
+ },{visits:0,sessions:0,starts:0,finishes:0});
+ // All-time personal best/players are event-wide, explicitly not period-filtered.
+ $('wcCards').replaceChildren(
+  makeCard('Page opens',wcCount(totals.visits),'Beta page visits during selected period'),
+  makeCard('Sessions',wcCount(totals.sessions),'Approximate tab sessions, not verified people'),
+  makeCard('Race starts',wcCount(totals.starts),'Races entering the starting run'),
+  makeCard('Race finishes',wcCount(totals.finishes),'Successfully recorded test finishes'),
+  makeCard('Unique nicknames',wcCount(counts.players),'All-time distinct nicknames for this event'),
+  makeCard('Fastest test finish',wcTime(counts.bestMs),'All-time, client-reported practice result'));
+ const latest=wcData.latest||[];
+ $('wcLatestStatus').textContent='Showing '+wcCount(latest.length)+' of '+wcCount(counts.finishes)+' recorded finishes';
+ wcBuildRows('wcLatestRows',latest,wcLatestCells,7,'No uploaded finishes yet. The first completed race will appear here.');
+ wcBuildRows('wcDailyRows',allDays.slice().reverse(),r=>[
+  [r.day],[wcCount(r.visits),true],[wcCount(r.sessions),true],
+  [wcCount(r.starts),true],[wcCount(r.finishes),true]],5,'No activity recorded for this period.');
+ wcBuildRows('wcBestRows',wcData.board||[],(r,i)=>[
+  [i+1],[r.name],[wcTime(r.timeMs),true],[wcCount(r.finishedRuns),true]],4,'No personal bests recorded for this event yet.');
+ const devices=wcData.devices||[];
+ wcBuildRows('wcDeviceRows',devices,r=>[
+  [wcDeviceNames[r.platform]||'Unknown'],[wcCount(r.visits),true],[wcCount(r.starts),true],[wcCount(r.finishes),true]],4,'No device activity yet.');
+ const surfaces=wcData.surfaces||[];
+ wcBuildRows('wcSurfaceRows',surfaces,r=>[
+  [wcSurfaceNames[r.surface]||'Unknown'],[wcCount(r.visits),true],[wcCount(r.starts),true],[wcCount(r.finishes),true]],4,'No browser or app activity yet.');
+}
+async function loadWcEvents(){
+ const response=await fetch('/api/stats/world-cup/events',{cache:'no-store',credentials:'same-origin'});
+ if(!response.ok)throw Error('Event list HTTP '+response.status);
+ const catalog=(await response.json()).events||[];
+ const sel=$('wcEventSelect'),previous=sel.value;
+ sel.replaceChildren();
+ for(const event of catalog){
+  const option=document.createElement('option');
+  option.value=event.id;option.textContent=(event.country==='Latvia'?'🇱🇻 ':'')+event.track+' · '+event.label.replace(/^.* · /,'');
+  sel.appendChild(option);
+ }
+ if(catalog.some(e=>e.id===previous))sel.value=previous;
+}
+async function loadWorldCup(){
+ if(chosenEdition!=='worldcup')return;
+ const event=$('wcEventSelect').value,request=++wcRequest;
+ try{
+  $('wcStatus').textContent='Refreshing World Cup '+event+' statistics...';
+  const response=await fetch('/api/stats/world-cup?event='+encodeURIComponent(event),
+   {cache:'no-store',credentials:'same-origin'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const data=await response.json();if(request!==wcRequest||chosenEdition!=='worldcup')return;
+  wcData=data;drawWorldCup();
+  $('wcStatus').textContent='Updated '+new Date(data.updatedAt).toLocaleString('en-GB',{timeZone:'Europe/Riga'});
+  $('wcEventDescription').textContent=data.event.track+' · '+data.event.discipline+
+   ' · '+data.event.status+' · Track build '+data.event.trackVersion;
+  await loadWcHistory();
+ }catch(e){if(request===wcRequest)$('wcStatus').textContent='World Cup statistics unavailable: '+e.message}
+}
+async function loadWcHistory(){
+ if(chosenEdition!=='worldcup')return;
+ const req=++wcHistoryRequest,event=$('wcEventSelect').value;
+ const params=new URLSearchParams({event,sort:$('wcHistorySort').value,offset:String(wcHistoryOffset)});
+ if(wcHistoryFilter)params.set('name',wcHistoryFilter);
+ try{
+  const response=await fetch('/api/stats/world-cup/runs?'+params.toString(),
+   {cache:'no-store',credentials:'same-origin'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const data=await response.json();
+  if(req!==wcHistoryRequest||event!==$('wcEventSelect').value)return;
+  wcBuildRows('wcHistoryRows',data.runs||[],(r,i)=>[
+   [data.offset+i+1],[r.name],[wcSurfaceNames[r.surface]||'Unknown'],
+   [wcDeviceNames[r.platform]||'Unknown'],[wcTime(r.personalBestMs),true],
+   [wcCount(r.finishedRuns),true],[wcTime(r.timeMs),true],[wcCount(r.score),true],
+   [wcCount(r.stars),true],[wcCount(r.gifts),true],[wcCount(r.bumps),true],
+   [historyDate(r.createdAt)]],12,'No runs match this filter.');
+  const from=data.total?data.offset+1:0,to=data.offset+(data.runs||[]).length;
+  $('wcHistoryStatus').textContent=wcCount(data.total)+' recorded finishes · '+
+    (data.sort==='fastest'?'fastest first':'latest first');
+  $('wcHistoryPage').textContent='Showing '+wcCount(from)+'–'+wcCount(to)+' of '+wcCount(data.total);
+  $('wcHistoryPrevious').disabled=data.offset===0;
+  $('wcHistoryNext').disabled=to>=data.total;
+ }catch(e){if(req===wcHistoryRequest)$('wcHistoryStatus').textContent='World Cup run history unavailable: '+e.message}
+}
+async function chooseEdition(edition){
+ chosenEdition=edition==='worldcup'?'worldcup':'christmas';
+ $('editionChristmas').setAttribute('aria-selected',String(chosenEdition==='christmas'));
+ $('editionWorldCup').setAttribute('aria-selected',String(chosenEdition==='worldcup'));
+ $('christmasDashboard').hidden=chosenEdition!=='christmas';
+ $('worldCupDashboard').hidden=chosenEdition!=='worldcup';
+ $('status').hidden=chosenEdition!=='christmas';
+ $('editionSubtitle').textContent=chosenEdition==='christmas'
+  ?'Christmas Challenge — visits, racing activity and records'
+  :'World Cup Challenge — private event statistics and finished test races';
+ try{history.replaceState(null,'',chosenEdition==='worldcup'?'?edition=worldcup':'/stats')}catch(_){}
+ if(chosenEdition==='worldcup'){
+  if($('wcEventSelect').options.length===1){try{await loadWcEvents()}catch(e){$('wcStatus').textContent='Event directory unavailable: '+e.message}}
+  loadWorldCup();
+ }
+}
+$('editionChristmas').addEventListener('click',()=>chooseEdition('christmas'));
+$('editionWorldCup').addEventListener('click',()=>chooseEdition('worldcup'));
+$('wcEventSelect').addEventListener('change',()=>{wcHistoryOffset=0;wcHistoryFilter='';$('wcHistoryName').value='';wcData=null;loadWorldCup()});
+$('wcHistorySort').addEventListener('change',()=>{wcHistoryOffset=0;loadWcHistory()});
+$('wcHistoryFind').addEventListener('click',()=>{wcHistoryOffset=0;wcHistoryFilter=$('wcHistoryName').value.trim().slice(0,16);loadWcHistory()});
+$('wcHistoryClear').addEventListener('click',()=>{wcHistoryOffset=0;wcHistoryFilter='';$('wcHistoryName').value='';loadWcHistory()});
+$('wcHistoryName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('wcHistoryFind').click()}});
+$('wcHistoryPrevious').addEventListener('click',()=>{wcHistoryOffset=Math.max(0,wcHistoryOffset-200);loadWcHistory()});
+$('wcHistoryNext').addEventListener('click',()=>{wcHistoryOffset+=200;loadWcHistory()});
+$('period').addEventListener('change',()=>{if(chosenEdition==='worldcup')drawWorldCup()});
+$('refresh').addEventListener('click',()=>{if(chosenEdition==='worldcup')loadWorldCup()});
+setInterval(()=>{if(chosenEdition==='worldcup'&&!document.hidden)loadWorldCup()},60000);
+if(new URLSearchParams(location.search).get('edition')==='worldcup')chooseEdition('worldcup');
 </script>
 </body>
 </html>
