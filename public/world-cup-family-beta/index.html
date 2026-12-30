@@ -1439,7 +1439,11 @@ function endRun(){
     date:new Date().toISOString().slice(0,10),rules:'time-first-v14',runId:telemetryRandomId()};
  let list=oldLeaders.slice();
  const old=list.find(x=>x.name.toLocaleLowerCase('lv')===playerName.toLocaleLowerCase('lv'));
- const personalBest=!old||compareRuns(entry,old)<0;finishTelemetry(finishedAt,entry.runId,personalBest);
+ const personalBest=!old||compareRuns(entry,old)<0;
+  // Personal racing-line comparison is private and independent of the global board.
+  const previousTelemetryBest=getBestTelemetry(playerName);
+  const isPersonalTelemetryBest=!previousTelemetryBest||finishedAt<previousTelemetryBest.finishedAt-.0005;
+  finishTelemetry(finishedAt,entry.runId,isPersonalTelemetryBest);
  if(personalBest){list=list.filter(x=>x.name.toLocaleLowerCase('lv')!==playerName.toLocaleLowerCase('lv'));list.push(entry)}
  list.sort(compareRuns);list=list.slice(0,50);
  const rank=list.findIndex(x=>x.name.toLocaleLowerCase('lv')===playerName.toLocaleLowerCase('lv'))+1;
