@@ -206,6 +206,14 @@ const server=http.createServer((req,res)=>{
    return json(res,200,{saved:fresh&&improved,scores:leaderboard()});
   });return;
  }
+ // World Cup V0.1 is an isolated, unlisted TEST route on the development branch only.
+ // Its JS never submits scores/telemetry/presence; old Christmas APIs remain unchanged.
+ if(req.method==='GET'&&(pathname==='/world-cup'||pathname==='/world-cup/'||pathname==='/world-cup/index.html')){
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',
+   'X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex,nofollow',
+   'Content-Security-Policy':"frame-ancestors 'none'"});
+  return fs.createReadStream(path.join(__dirname,'public','world-cup','index.html')).pipe(res);
+ }
  if(req.method==='GET'&&(pathname==='/'||pathname==='/index.html')){
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Content-Security-Policy':"frame-ancestors 'none'"});return fs.createReadStream(htmlPath).pipe(res);
  }
