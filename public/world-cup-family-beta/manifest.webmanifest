@@ -1,0 +1,30 @@
+{
+  "id": "/world-cup-family-beta/",
+  "name": "ROBOTI RACING — World Cup Challenge",
+  "short_name": "ROBOTI World Cup",
+  "description": "Race the Sigulda Men's Doubles ice course and study your lap-by-lap telemetry. Public preview; results and detailed telemetry remain on your device.",
+  "start_url": "/world-cup-family-beta/",
+  "scope": "/world-cup-family-beta/",
+  "display": "standalone",
+  "display_override": [
+    "standalone"
+  ],
+  "background_color": "#081f33",
+  "theme_color": "#0b344b",
+  "orientation": "portrait-primary",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/world-cup-family-beta/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/world-cup-family-beta/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
