@@ -60,11 +60,13 @@ jobs:
             npx playwright install chromium
           fi
       - name: Exercise owner dashboard and beta visit reporting on desktop and phone
-        run: node tests/world-cup-stats-browser.js
+        run: node tests/world-cup-stats-ui-smoke.js
       - name: Capture reviewed responsive dashboard screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: roboti-world-cup-event-stats-browser
-          path: world-cup-stats-browser-shots/
+          path: |
+            wc-desktop-private-stats.png
+            wc-phone-private-stats.png
           retention-days: 3
