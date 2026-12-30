@@ -73,6 +73,11 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 .wcRecent table{min-width:880px}.wcHistory table{min-width:1230px}
 .wcRecent th,.wcHistory th{position:sticky;top:0;background:#142f4d}
 .wcMetricNote{font-size:12px;color:#b9dbe9}
+#worldCupDashboard{min-width:0;max-width:100%}
+#worldCupDashboard .tables{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+#worldCupDashboard .tables>.section{min-width:0;max-width:100%}
+#worldCupDashboard .wcRecent,#worldCupDashboard .wcHistory,#worldCupDashboard .scroll{overflow-x:auto;max-width:100%}
+@media(max-width:850px){#worldCupDashboard .tables{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:440px){.editionTabs button{flex:1;padding:11px 8px;font-size:13px}}
 </style>
 </head>
