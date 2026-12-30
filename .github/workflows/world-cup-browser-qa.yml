@@ -1,0 +1,33 @@
+name: World Cup v0.1 actual browser QA
+
+on:
+  push:
+    branches:
+      - work/world-cup-v1-2026-12-30
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright test browser
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Exercise playable desktop and phone races with isolated local HTTP server
+        run: node tests/world-cup-browser.test.js
+      - name: Save actual desktop and phone screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roboti-world-cup-v01-browser-preview
+          path: world-cup-browser-screenshots/
+          retention-days: 7
