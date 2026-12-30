@@ -36,7 +36,7 @@ test('unlisted beta route responds with secure static HTML and Christmas APIs co
  assert.match(b.headers.get('content-security-policy'),/connect-src 'self'/);
  assert.match(b.headers.get('cache-control'),/no-store/);
  const bytes=Buffer.from(await b.arrayBuffer());
- assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),crypto.createHash('sha256').update(html).digest('hex'));
+ assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'public/world-cup-family-beta/index.html'))).digest('hex'));
  const christmas=await fetch(base+'/');
  assert.equal(christmas.status,200);
  assert.match(await christmas.text(),/ZIEMASSVĒTKU IZAICINĀJUMS/);
