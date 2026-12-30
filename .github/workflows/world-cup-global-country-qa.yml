@@ -1,0 +1,57 @@
+name: World Cup global Top 50 and country analytics release gate
+on:
+  push:
+    branches:
+      - feature/world-cup-global-board-country-2026-12-30
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Node and HTML script syntax
+        run: |
+          node --check server.js
+          node --check world_cup_beta_stats.js
+          node --check analytics.js
+          sha256sum public/world-cup-family-beta/index.html
+      - name: Online board, country schema, private stats and Christmas regression
+        run: |
+          node --test tests/world-cup-global-online.test.js tests/world-cup-event-stats.test.js tests/world-cup-family-route.test.js tests/world-cup-install.test.js tests/christmas-top50.test.js tests/recent-run-player-stats.test.js tests/history-extra-columns.test.js
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium browser test dependencies
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.56.1
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "WC_CHROME_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            npx playwright install chromium
+          fi
+      - name: Existing desktop/iPhone/Android launch and offline racing checks
+        run: |
+          node tests/world-cup-install-browser.js
+          node tests/world-cup-stats-ui-smoke.js
+      - name: Upload screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roboti-world-cup-online-qacheck
+          path: |
+            world-cup-install-screenshots/
+            wc-desktop-private-stats.png
+            wc-phone-private-stats.png
+          retention-days: 4
