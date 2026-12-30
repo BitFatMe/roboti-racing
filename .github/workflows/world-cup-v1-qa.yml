@@ -1,0 +1,38 @@
+name: World Cup Sigulda v0.1 isolated QA
+
+on:
+  push:
+    branches:
+      - work/world-cup-v1-2026-12-30
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install runtime dependencies for tests only
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check server source syntax
+        run: |
+          node --check server.js
+          node --check analytics.js
+          node --check run_history.js
+      - name: Run new World Cup isolation test and existing Christmas regression tests
+        run: node --test tests/world-cup-v1.test.js tests/christmas-top50.test.js tests/recent-run-player-stats.test.js tests/history-extra-columns.test.js
+      - name: Provide offline-playable World Cup prototype and source notes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roboti-world-cup-v01-sigulda-offline-demo
+          path: |
+            public/world-cup/index.html
+            docs/WORLD_CUP_V1_PLAN.md
+            tests/world-cup-v1.test.js
+          retention-days: 7
