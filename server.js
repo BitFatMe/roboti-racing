@@ -211,6 +211,31 @@ const server=http.createServer((req,res)=>{
    return json(res,200,{saved:fresh&&improved,scores:leaderboard()});
   });return;
  }
+ // World Cup installable app assets: own path/scope, shared read-only official
+ // ROBOTI logo PNG icon bytes. Never edit Christmas /app icons or service worker.
+ const wcInstallFiles={
+  '/world-cup-family-beta/manifest.webmanifest':['manifest.webmanifest','application/manifest+json; charset=utf-8'],
+  '/world-cup-family-beta/sw.js':['sw.js','text/javascript; charset=utf-8'],
+  '/world-cup-family-beta/icons/world-cup-mark.svg':['icons/world-cup-mark.svg','image/svg+xml'],
+  '/world-cup-family-beta/icons/icon-192.png':['../app/icons/icon-192.png','image/png'],
+  '/world-cup-family-beta/icons/icon-512.png':['../app/icons/icon-512.png','image/png']
+ };
+ if(req.method==='GET'&&wcInstallFiles[pathname]){
+  const [relative,mime]=wcInstallFiles[pathname];
+  const filename=path.resolve(__dirname,'public','world-cup-family-beta',relative);
+  if(!fs.existsSync(filename))return json(res,404,{error:'World Cup app asset unavailable'});
+  const cache=pathname.endsWith('/sw.js')?'no-cache':pathname.includes('/icons/')?'public,max-age=604800':'no-cache';
+  res.writeHead(200,{
+   'Content-Type':mime,'Cache-Control':cache,'X-Content-Type-Options':'nosniff',
+   'X-Robots-Tag':'noindex,nofollow','Content-Security-Policy':"frame-ancestors 'none'"
+  });
+  return fs.createReadStream(filename).pipe(res);
+ }
+ // Friendly sharing link: keeps the existing World Cup URL and storage identity.
+ if(req.method==='GET'&&(pathname==='/world-cup'||pathname==='/world-cup/')){
+  res.writeHead(302,{Location:'/world-cup-family-beta/','Cache-Control':'no-store',
+   'X-Robots-Tag':'noindex,nofollow'});return res.end();
+ }
  // Isolated World Cup family testing page. This route reads a static HTML file only.
  // It cannot write to Christmas scores or chat. Every other endpoint retains its existing behavior.
  if(req.method==='GET'&&(pathname==='/world-cup-family-beta'||pathname==='/world-cup-family-beta/'||pathname==='/world-cup-family-beta/index.html')){
@@ -220,7 +245,7 @@ const server=http.createServer((req,res)=>{
    'X-Robots-Tag':'noindex, nofollow, noarchive',
    'X-Content-Type-Options':'nosniff',
    'Referrer-Policy':'no-referrer',
-   'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data: blob:; font-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+   'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; media-src data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
   });
   return fs.createReadStream(path.join(__dirname,'public','world-cup-family-beta','index.html')).pipe(res);
  }
