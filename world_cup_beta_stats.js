@@ -30,6 +30,7 @@ module.exports=function createWorldCupBetaStats(options={}){
  if(!options.dir||typeof options.authorized!=='function')throw Error('Missing private beta stats configuration');
  fs.mkdirSync(options.dir,{recursive:true});
  // Independent file. No ALTER, CREATE or DROP statement touches scores.sqlite.
+ const nowMs=typeof options.nowMs==='function'?options.nowMs:()=>Date.now();
  const db=new DatabaseSync(path.join(options.dir,'world_cup_beta_stats.sqlite'));
  db.exec(`PRAGMA journal_mode=WAL;PRAGMA busy_timeout=5000;
   CREATE TABLE IF NOT EXISTS wc_beta_activity (
@@ -235,7 +236,7 @@ module.exports=function createWorldCupBetaStats(options={}){
   if(!e.startId||!e.startTicket)return false;
   const start=lookupStart.get(e.startId,e.eventId,e.session);
   if(!start)return false;
-  const elapsedMs=Date.now()-start.started_ms;
+  const elapsedMs=nowMs()-start.started_ms;
   // A genuine race takes nontrivial wall time. Prevent instant API spam and
   // timestamps that outrun actual elapsed time. This is friction, not full anti-cheat.
   if(elapsedMs<10000||elapsedMs>3600000||e.run.timeMs>elapsedMs+3500)return false;
@@ -296,7 +297,7 @@ module.exports=function createWorldCupBetaStats(options={}){
      const changes=addActivity.run(e.id,e.eventId,e.kind,e.session,e.day,e.platform,e.surface,e.country);
      if(e.kind==='start'&&changes.changes===1){
       const token=randomBytes(32).toString('hex');
-      addStart.run(e.id,e.eventId,e.session,createHash('sha256').update(token).digest('hex'),Date.now());
+      addStart.run(e.id,e.eventId,e.session,createHash('sha256').update(token).digest('hex'),nowMs());
       return json(res,200,{recorded:true,eventId:e.eventId,startId:e.id,startTicket:token});
      }
      json(res,200,{recorded:changes.changes===1,eventId:e.eventId});
