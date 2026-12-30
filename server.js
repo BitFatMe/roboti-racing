@@ -6,6 +6,7 @@ const { randomUUID, createHash } = require('node:crypto');
 const createRunHistory = require('./run_history');
 const { DatabaseSync } = require('node:sqlite');
 const createAnalytics = require('./analytics');
+const createWorldCupBetaStats = require('./world_cup_beta_stats');
 const presence = require('./presence');
 const dir = process.env.SCORE_DB_DIR || path.join(__dirname, 'data');
 fs.mkdirSync(dir,{recursive:true});
@@ -46,6 +47,9 @@ function validRun(body){
 }
 // Presence module is an instantiated, ephemeral in-memory tracker.
 const analytics = createAnalytics(database,{getPresence:presence.snapshot});
+// Additive World Cup family testing analytics live in their own SQLite file.
+const worldCupStats=createWorldCupBetaStats({dir,authorized:analytics.authorized,
+ passwordEnabled:!!process.env.ANALYTICS_PASSWORD});
 
 /* Scoped PWA-chat gateway. Does not modify public game/chat routes or databases.
  * Auth to upstream test chat remains server-side; never expose CHAT_BETA_URL in HTML.
@@ -186,6 +190,7 @@ const server=http.createServer((req,res)=>{
   return fs.createReadStream(filename).pipe(res);
  }
  if (presence.handle(req,res,pathname)) return;
+ if (worldCupStats.handle(req,res,pathname)) return;
  if (analytics.handle(req,res,pathname)) return;
  if(req.method==='GET'&&pathname==='/api/health')return json(res,200,{ok:true,db:'persistent-sqlite',game:'Roboti Racing'});
  if(req.method==='GET'&&pathname==='/api/scores')return json(res,200,{scores:leaderboard(),ranking:'time-first',tieBreak:'points'});
@@ -215,7 +220,7 @@ const server=http.createServer((req,res)=>{
    'X-Robots-Tag':'noindex, nofollow, noarchive',
    'X-Content-Type-Options':'nosniff',
    'Referrer-Policy':'no-referrer',
-   'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data: blob:; font-src data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+   'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data: blob:; font-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
   });
   return fs.createReadStream(path.join(__dirname,'public','world-cup-family-beta','index.html')).pipe(res);
  }
