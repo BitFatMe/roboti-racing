@@ -20,7 +20,7 @@ test('World Cup gameplay retains local racing line telemetry and no Christmas sc
  assert.match(s,/function trackGameEvent\(event,extra=\{\}\)\{sendWorldCupBetaEvent\(event,extra\);return;/);
  assert.match(s,/function sendLivePresence\(override=''\)\{return;/);
  assert.doesNotMatch(s,/fetch\(['"]\/api\/scores/);
- assert.doesNotMatch(s,/navigator\.serviceWorker\.register\(/);
+ assert.match(s,/navigator\.serviceWorker\.register\('\/world-cup-family-beta\/sw\.js'/);
 });
 test('unlisted beta route responds with secure static HTML and Christmas APIs continue to work',async t=>{
  const dbdir=fs.mkdtempSync(path.join(os.tmpdir(),'roboti-family-beta-'));
