@@ -12,7 +12,7 @@ async function launch(){
   const p=new URL(req.url,'http://local').pathname;
   if(p==='/stats')return reply(res,markup,'text/html');
   if(p==='/api/stats/world-cup/events')return reply(res,{events:[{id:'sigulda-preseason-prototype-01',country:'Latvia',track:'Sigulda',label:'Sigulda · Family Beta V0.6'}]});
-  if(p==='/api/stats/world-cup')return reply(res,{event:{track:'Sigulda',discipline:"Men's Doubles",status:'family-beta',trackVersion:'sigulda-v05'},counts:{visits:2,sessions:2,starts:2,finishes:1,players:1,bestMs:20321},days:[{day:'2026-12-30',visits:2,sessions:2,starts:2,finishes:1}],devices:[{platform:'iphone',visits:2,starts:2,finishes:1}],surfaces:[{surface:'web',visits:2,starts:2,finishes:1}],board:[{name:'IvyTest',timeMs:20321,finishedRuns:1}],latest:[{name:'IvyTest',surface:'web',platform:'iphone',timeMs:20321,personalBestMs:20321,finishedRuns:1,createdAt:'2026-12-30T12:00:00Z'}],updatedAt:'2026-12-30T12:00:00Z'});
+  if(p==='/api/stats/world-cup')return reply(res,{event:{track:'Sigulda',discipline:"Men's Doubles",status:'family-beta',trackVersion:'sigulda-v05'},counts:{visits:2,sessions:2,starts:2,finishes:1,players:1,bestMs:20321},days:[{day:'2026-12-30',visits:2,sessions:2,starts:2,finishes:1}],devices:[{platform:'iphone',visits:2,starts:2,finishes:1}],surfaces:[{surface:'web',visits:2,starts:2,finishes:1}],board:[{name:'IvyTest',timeMs:20321,finishedRuns:1}],globalBoard:[{name:'IvyTest',timeMs:20321,finishedRuns:1}],countryDays:[{day:'2026-12-30',country:'LV',visits:2,sessions:2,starts:2,finishes:1}],latest:[{name:'IvyTest',surface:'web',platform:'iphone',timeMs:20321,personalBestMs:20321,finishedRuns:1,createdAt:'2026-12-30T12:00:00Z'}],updatedAt:'2026-12-30T12:00:00Z'});
   if(p==='/api/stats/world-cup/runs')return reply(res,{offset:0,total:1,sort:'recent',runs:[{name:'IvyTest',surface:'web',platform:'iphone',timeMs:20321,personalBestMs:20321,finishedRuns:1,score:12345,stars:5,gifts:2,bumps:0,createdAt:'2026-12-30T12:00:00Z'}]});
   if(p==='/api/stats/runs')return reply(res,{runs:[],total:0,offset:0,sort:'recent'});
   if(p==='/api/stats/presence')return reply(res,{game:{online:0,players:[]},chat:{available:false,online:0,guests:[]}});
@@ -34,6 +34,8 @@ async function launch(){
    assert.equal(await page.locator('#editionWorldCup').getAttribute('aria-selected'),'true');
    assert.equal(await page.locator('#wcCards .card').count(),6);
    assert.equal(await page.locator('#wcLatestRows tr').count(),1);
+   assert.match(await page.locator('#wcCountryRows').innerText(),/Latvia/);
+   assert.match(await page.locator('#wcGlobalRows').innerText(),/IvyTest/);
    const widths=await page.evaluate(()=>({body:document.body.scrollWidth,client:document.documentElement.clientWidth}));
    assert.ok(widths.body<=widths.client+4,'Page overflow '+JSON.stringify(widths));
    frames.push({name,goal:'World Cup Tab',widths});

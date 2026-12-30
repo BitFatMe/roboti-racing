@@ -33,11 +33,11 @@ test('existing Christmas dashboard stays present; new edition tabs and WC placeh
  assert.match(html,/Latest finishes/);
  const wc=fs.readFileSync(path.join(root,'public','world-cup-family-beta/index.html'),'utf8');
  for(const [i,s] of [...wc.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].entries())new vm.Script(s[1],{filename:'world-cup-beta-'+i});
- assert.match(wc,/sendWorldCupBetaEvent\(event,extra\)/);
- assert.match(wc,/trackGameEvent\('finish',\{run:entry\}\)/);
+ assert.match(wc,/sendWorldCupBetaEvent\(kind,extra=\{\}\)/);
+ assert.match(wc,/saveOnlineResult\(entry\)/);
  assert.match(wc,/eventId:ACTIVE_WORLD_CUP_EVENT\.id/);
- assert.match(wc,/No Christmas or public World Cup records are changed/);
- assert.match(wc,/detailed telemetry stay on this device/);
+ assert.match(wc,/These are unverified guest game results/);
+ assert.match(wc,/detailed racing-line telemetry stays on this device/);
  assert.doesNotMatch(wc,/fetch\(['"]\/api\/scores/);
 });
 

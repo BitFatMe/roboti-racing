@@ -32,7 +32,7 @@ test('World Cup install button, standalone manifest and strict SW isolation are 
  assert.match(html,/PUBLIC PREVIEW/);
  assert.match(html,/PUBLISKĀ VERSIJA/);
  assert.match(html,/__robotiTelemetryInfo/); // preserve real player telemetry
- assert.match(html,/function trackGameEvent\(event,extra=\{\}\)\{sendWorldCupBetaEvent\(event,extra\);return;/);
+ assert.match(html,/function trackGameEvent\(event\)\{/);
  assert.doesNotMatch(html,/fetch\(['"]\/api\/scores/);
  assert.equal(manifest.id,scope);
  assert.equal(manifest.start_url,scope);
@@ -73,7 +73,7 @@ test('World Cup PWA routes load correct content, share path redirects and Christ
  const sw=await fetch(base+scope+'sw.js');
  assert.equal(sw.status,200);assert.match(sw.headers.get('content-type'),/text\/javascript/);
  assert.match(sw.headers.get('cache-control'),/no-cache/);
- const swText=await sw.text();assert.match(swText,/roboti-worldcup-app-v01/);
+ const swText=await sw.text();assert.match(swText,/roboti-worldcup-app-v02/);
  for(const size of [192,512]){
   const worldcup=await fetch(base+scope+'icons/icon-'+size+'.png');
   const christmas=await fetch(base+'/app/icons/icon-'+size+'.png');

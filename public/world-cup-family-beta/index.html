@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
 <meta name="theme-color" content="#102c51"/>
-<title>ROBOTI RACING — World Cup Challenge | Sigulda V0.6 Race Telemetry</title>
+<title>ROBOTI RACING — World Cup Challenge | Sigulda Men's Doubles · Global Top 50</title>
 <link rel="manifest" href="/world-cup-family-beta/manifest.webmanifest"/>
 <link rel="icon" type="image/svg+xml" href="/world-cup-family-beta/icons/world-cup-mark.svg"/>
 <link rel="apple-touch-icon" href="/world-cup-family-beta/icons/icon-192.png"/>
@@ -433,8 +433,8 @@ body{background:radial-gradient(ellipse at 50% 30%,#13445b 0%,#061927 78%)}
   <p class="telemSourceNote" id="telemSourceNote">Recorded during this race on this device. Speed reflects the game's HUD calculation, not an actual instrument. The map uses the game's course geometry and is not an official real-world track survey. No race telemetry is uploaded.</p>
  </div>
 </section>
-<section class="overlay hidden" id="records"><div class="panel"><div class="trophy">🏆</div><h2>🏁 SIGULDA · PRACTICE BOARD</h2><p>⏱️ <strong>Fastest finish wins.</strong> Bonus points break ties. This is a private World Cup prototype: results stay on this device and never touch the Christmas Challenge leaderboard.</p><div id="podium" class="podium" aria-label="Trīs labākie braucēji"></div>
-<div id="onlineStatus" style="font-size:12px;font-weight:900;padding:6px 9px;color:#dcffe1;letter-spacing:.35px">🧪 PRACTICE ONLY · LOCAL RECORDS</div>
+<section class="overlay hidden" id="records"><div class="panel"><div class="trophy">🏆</div><h2>🏁 SIGULDA · WORLD CUP TOP 50</h2><p>⏱️ <strong>Fastest finish wins.</strong> Global Top 50 · separate from Christmas records.</p><div id="podium" class="podium" aria-label="Trīs labākie braucēji"></div>
+<div id="onlineStatus" style="font-size:12px;font-weight:900;padding:6px 9px;color:#dcffe1;letter-spacing:.35px">🌍 GLOBAL TOP 50 · LIVE</div>
 <div id="recordList" class="record-list"></div><button class="btn play sm" id="btnRecordsBack">← ATPAKAĻ</button><button class="secondary" id="btnResetRecords" style="margin-top:10px;font-size:11px">Dzēst rezultātus šajā ierīcē</button></div></section>
 <section class="overlay hidden" id="pause"><div class="panel"><div class="trophy">❄️</div><h2>PAUZE</h2><p>Roboti iedzer karstu kakao. ☕<br/>Trase nekur neaizbēgs!</p><button class="btn play" id="btnResume">▶ TURPINĀT</button><button class="btn red sm" id="btnQuit" style="margin-top:12px">Iziet uz izvēlni</button><button class="secondary" id="btnMusic" style="margin-top:10px;width:100%">🎵 Mūzika: ieslēgta</button><button class="secondary" id="btnSound" style="margin-top:9px;width:100%">🔊 Skaņa: ieslēgta</button>
 <button class="secondary" id="btnGraphicsPause" style="margin-top:9px;width:100%">⚙️ Grafika: AUTO</button></div></section>
@@ -455,7 +455,7 @@ body{background:radial-gradient(ellipse at 50% 30%,#13445b 0%,#061927 78%)}
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 // World Cup bilingual interface: every player-facing surface reads the same active language.
-const WC_TEXT = {"en":{"title":"🏁 WORLD CUP CHALLENGE · PUBLIC PREVIEW","stage":"WORLD CUP · SIGULDA PRACTICE","country":"LATVIA · MEN'S DOUBLES","venue":"🇱🇻 SIGULDA","note":"One event track · records stay local · private testing statistics for the organizer","description":"Two racers. One doubles sled. A new challenge on the ice. 🏁","name":"RACER NAME","example":"Your nickname","start":"▶ START RACE","records":"🏆 SIGULDA RECORDS","finishRecords":"🏆 EVENT TOP","help":"◀ ▶ or A/D to steer · SPACE for turbo · fastest finish wins","gameAria":"ROBOTI RACING World Cup practice","canvasAria":"Sigulda ice luge course","leftAria":"Steer left","rightAria":"Steer right","boostAria":"Turbo boost","pauseAria":"Pause","hudTime":"TIME","hudSpeed":"SPEED","hudPoints":"✦ BONUS","cleanStart":"❄️ CLEAN RUN","clean5":"✨ GAINING SPEED","clean12":"🔥 FULL SPEED","clean18":"🚀 FLAT OUT","clean24":"🏆 UNSTOPPABLE","speedText":"{seconds} s · +{kmh} km/h","pointerTip":"HOLD ◀ OR ▶ · TAP ⚡ TURBO","world0":"START STRAIGHT","world1":"FIRST SWEEP","world2":"TECHNICAL COMBINATION","world3":"FINISH APPROACH","worldTag0":"🏁 START STRAIGHT","worldTag1":"↪️ FIRST SWEEP","worldTag2":"⚡ TECHNICAL TURNS","worldTag3":"🏆 FINISH APPROACH","reactionStart":"LET’S GO!","reactionHit":"WALL!","reactionIce":"ICE BLOCK!","reactionNear":"NICE SAVE!","reactionPro":"PRO!","reactionTurbo":"TURBO!","reactionGift":"ENERGY!","reactionWow":"LOOK AT THAT!","reactionFinish":"FINISH!","reactionZone":"NEW SECTION!","perfectGate":"✨ PERFECT LINE! +80","goodGate":"✨ GOOD TURN +20","split":"🏁 SPLIT {num} · {time}","runStart":"DOWN THE ICE! 🛷","hitWall":"WALL HIT! 💥 SPEED LOST","hitIce":"ICE BLOCK! 💥","starCombo":"✦ CHAIN x{combo}! +{gain}","starPoints":"✦ +{gain}","gift":"⚡ ENERGY PICKUP +230!","turbo":"⚡ TURBO BOOST!","nearMiss":"😅 CLOSE CALL! +TURBO","streak5":"🔥 5 s! PICKING UP SPEED!","streak12":"⚡ 12 s! FLYING!","streak18":"🚀 18 s! HOLD ON!","streak24":"🏆 24 s! UNSTOPPABLE!","checkpoint":"{percent}% OF THE COURSE! 🏁","sectorActive":"{icon} {name} · HOLD YOUR LINE!","sectorSoon":"{icon} AHEAD: {name}","sectorEntry":"{icon} {name}!","ready":"GO!","qualityAuto":"AUTO","qualityLite":"LITE","qualityMed":"MEDIUM","qualityFull":"FULL","quality":"⚙️ Graphics: {mode}","musicOn":"🎵 Music: on","musicOff":"🎵 Music: off","soundOn":"🔊 Sound: on","soundOff":"🔇 Sound: off","menuMusic":"▶ LISTEN TO ROBOTI CHORUS","stopMusic":"⏸ STOP CHORUS","graphicsAria":"Switch graphics quality","musicAria":"Turn music on or off","soundAria":"Turn sound on or off","finishTitle":"FINISH!","champion":"CHAMPION!","newRecord":"NEW PERSONAL BEST!","bestInEvent":"🥇 FASTEST IN SIGULDA!","niceRun":"🏁 NICE RUN!","finishSubtitle":"FINISH TIME · ROBOTI RACING","scoreTime":"⏱️ Time points","scoreCollect":"⚡ Boost pickups","scoreClean":"❄️ Clean run","scoreRide":"🛷 Run bonus","racerStats":"✦ {stars} · ⚡ {gifts} · ✨ {turns} turns · 💥 {bumps} hits · 🚀 {speed} km/h","finishSummary":"{name} · {points} total points · {speed} km/h at finish","goldRun":"GOLD RUN","silverRun":"SILVER RUN","iceHero":"ICE TRACK HERO","nearMisses":"{count} close calls","splits":"🏁 Splits: {values}","finished":"🏁 Run completed!","again":"↻ RACE AGAIN","finishMenu":"← Main menu","finishChecking":"⏳ Saving your practice result...","finishSaved":"🏁 Practice standings updated! {rank}","rankFirst":"👑 Fastest practice run in Sigulda! Can you beat it?","rankPassed":"🎉 You passed {name}{extra}! Now #{rank}.","rankMore":" and {count} more","rankBehind":"🎯 {gap} s to {name}. Another run?","rankKeep":"💪 Your personal best is still {time}. Try again!","rankTry":"🏁 Next run could be your new best!","recordTitle":"🏁 SIGULDA · PRACTICE BOARD","recordDescription":"⏱️ <strong>Fastest finish wins.</strong> Bonus points break ties. Your practice board and detailed telemetry stay on this device. The organizer privately receives your nickname, finish time and basic race statistics. No Christmas or public World Cup records are changed.","recordsBack":"← BACK","recordsErase":"Clear practice results on this device","recordsEmpty":"No practice records yet. 🏁<br/>Be the first to finish Sigulda!","recordPlayer":"Racer","recordPts":"pts","leaderPreview":"🏆 Fastest practice: {name} · {time}","pauseTitle":"PAUSED","pauseDescription":"Catch your breath. The ice will still be here. ❄️","pauseResume":"▶ RESUME","pauseQuit":"Return to menu","pauseLabel":"Pause","saveLocal":"🧪 PRACTICE RESULT SAVED · THIS DEVICE ONLY","recordsLocal":"🧪 SIGULDA PRACTICE · LOCAL RECORDS ONLY","savingLocal":"⏳ SAVING PRACTICE RESULT...","offlineQueue":"📶 Practice result saved on this device","offlineMessage":"📶 This practice result stays on your device.","localOnly":"PRACTICE MODE · NO ONLINE UPLOAD","sectionQuick":"QUICK COMBINATION","sectionTechnical":"TECHNICAL TURNS","sectionFinalSweep":"FINAL SWEEP","sectionFinish":"FINISH SPRINT","archStart":"START","archFinish":"FINISH","bonusNote":"All competition scores are separate from Christmas Challenge.","telemButton":"📈 ANALYZE RACE","telemEyebrow":"WORLD CUP · SIGULDA · TELEMETRY","telemTitle":"RACE ANALYSIS","telemBack":"← RESULTS","telemAgain":"↻ RACE AGAIN","telemFinishLabel":"FINISH TIME","telemPeakLabel":"PEAK HUD SPEED","telemHitsLabel":"IMPACTS","telemMapTitle":"YOUR RACING LINE","telemMapDesc":"Real sled positions on the exact in-game track.","telemSpeedTitle":"SPEED TRACE","telemSpeedDesc":"Actual game HUD speed measured throughout this race.","telemSectorTitle":"SECTOR TIMES","telemEventsTitle":"RACE EVENTS","telemEventsDesc":"Tap a recorded event to locate it on the map.","telemLegendLine":"Your line","telemLegendHit":"Impact","telemLegendBoost":"Turbo","telemLegendSplit":"Split","telemPositionLabel":"COURSE","telemTimeLabel":"ELAPSED","telemSpeedLabel":"SPEED","telemLaneLabel":"LANE OFFSET","telemPickupText":"⭐ {stars} stars  ·  🎁 {gifts} gifts  ·  ✦ {perfect} perfect corners","telemSigulda":"SIGULDA · MEN’S DOUBLES","telemCompareShow":"Compare my recorded personal best","telemCompareHide":"Hide personal-best comparison","telemSector":"Sector","telemVsBest":"vs PB","telemNoSectors":"Sector data unavailable for this race","telemNoEvents":"No pickup or impact events on this run.","telemEvent_wall":"Wall impact","telemEvent_ice":"Ice obstacle hit","telemEvent_boost":"Turbo activated","telemEvent_star":"Star collected","telemEvent_gift":"Gift collected","telemEvent_perfect":"Perfect corner","telemEvent_nearMiss":"Near miss","telemUnitLane":"game units","telemSourceNote":"Recorded from your actual run on this device. Speed is the game's displayed HUD value, not a physical speed sensor. The diagram uses our game track, not an official map of Sigulda. No telemetry is uploaded. Previous races without telemetry cannot be reconstructed."},"lv":{"title":"🏁 PASAULES KAUSA IZAICINĀJUMS · PUBLISKĀ VERSIJA","stage":"PASAULES KAUSS · SIGULDAS TRENIŅŠ","country":"LATVIJA · VĪRIEŠU DIVNIEKI","venue":"🇱🇻 SIGULDA","note":"Viena sacensību trase · rekordi paliek ierīcē · privāta testa statistika rīkotājam","description":"Divi sportisti. Vienas divnieku kamanas. Jauns izaicinājums ledus trasē. 🏁","name":"BRAUCĒJA VĀRDS","example":"Tavs segvārds","start":"▶ SĀKT BRAUCIENU","records":"🏆 SIGULDAS REKORDI","finishRecords":"🏆 TRASES TOP","help":"◀ ▶ vai A/D stūrēšanai · SPACE turbo · uzvar ātrākais","gameAria":"ROBOTI RACING Pasaules kausa treniņš","canvasAria":"Siguldas ledus kamaniņu trase","leftAria":"Stūrēt pa kreisi","rightAria":"Stūrēt pa labi","boostAria":"Turbo paātrinājums","pauseAria":"Pauze","hudTime":"LAIKS","hudSpeed":"ĀTRUMS","hudPoints":"✦ BONUSS","cleanStart":"❄️ TĪRS BRAUCIENS","clean5":"✨ UZŅEM ĀTRUMU","clean12":"🔥 PILNĀ ĀTRUMĀ","clean18":"🚀 MAKSIMĀLAIS ĀTRUMS","clean24":"🏆 NEAPTURAMI","speedText":"{seconds} s · +{kmh} km/h","pointerTip":"TURI ◀ VAI ▶ · NOSPIED ⚡ TURBO","world0":"STARTA TAISNE","world1":"PIRMAIS LĪKUMS","world2":"TEHNISKĀS VIRĀŽAS","world3":"FINIŠA POSMS","worldTag0":"🏁 STARTA TAISNE","worldTag1":"↪️ PIRMAIS LĪKUMS","worldTag2":"⚡ TEHNISKĀS VIRĀŽAS","worldTag3":"🏆 FINIŠA POSMS","reactionStart":"AIZIET!","reactionHit":"BORTS!","reactionIce":"LEDUS BLUĶIS!","reactionNear":"KNAPI GARĀM!","reactionPro":"PROFI!","reactionTurbo":"TURBO!","reactionGift":"ENERĢIJA!","reactionWow":"PASKATIES!","reactionFinish":"FINIŠS!","reactionZone":"JAUNS POSMS!","perfectGate":"✨ PERFEKTA TRAJEKTORIJA! +80","goodGate":"✨ LABS LĪKUMS +20","split":"🏁 {num}. STARPFINIŠS · {time}","runStart":"LAIŽAM LEJĀ! 🛷","hitWall":"BORTS! 💥 ĀTRUMS KRĪT","hitIce":"LEDUS BLUĶIS! 💥","starCombo":"✦ KOMBO x{combo}! +{gain}","starPoints":"✦ +{gain}","gift":"⚡ ENERĢIJA +230!","turbo":"⚡ TURBO PAĀTRINĀJUMS!","nearMiss":"😅 KNAPI GARĀM! +TURBO","streak5":"🔥 5 s! UZŅEM ĀTRUMU!","streak12":"⚡ 12 s! KAMANAS LIDO!","streak18":"🚀 18 s! TURIES CIET!","streak24":"🏆 24 s! NEAPTURAMI!","checkpoint":"{percent}% TRASĒ! 🏁","sectorActive":"{icon} {name} · TURI LĪNIJU!","sectorSoon":"{icon} TŪLĪT: {name}","sectorEntry":"{icon} {name}!","ready":"AIZIET!","qualityAuto":"AUTO","qualityLite":"VIEGLĀ","qualityMed":"VIDĒJĀ","qualityFull":"PILNA","quality":"⚙️ Grafika: {mode}","musicOn":"🎵 Mūzika: ieslēgta","musicOff":"🎵 Mūzika: izslēgta","soundOn":"🔊 Skaņa: ieslēgta","soundOff":"🔇 Skaņa: izslēgta","menuMusic":"▶ PAKLAUSIES ROBOTU HIMNU","stopMusic":"⏸ APTURĒT ROBOTU HIMNU","graphicsAria":"Pārslēgt grafikas kvalitāti","musicAria":"Ieslēgt vai izslēgt mūziku","soundAria":"Ieslēgt vai izslēgt skaņu","finishTitle":"FINIŠS!","champion":"ČEMPIONS!","newRecord":"JAUNS PERSONĪGAIS REKORDS!","bestInEvent":"🥇 ĀTRĀKAIS SIGULDĀ!","niceRun":"🏁 LABS BRAUCIENS!","finishSubtitle":"FINIŠA LAIKS · ROBOTI RACING","scoreTime":"⏱️ Laika punkti","scoreCollect":"⚡ Paātrinājuma bonusi","scoreClean":"❄️ Tīrs brauciens","scoreRide":"🛷 Brauciena bonuss","racerStats":"✦ {stars} · ⚡ {gifts} · ✨ {turns} līkumi · 💥 {bumps} sadursmes · 🚀 {speed} km/h","finishSummary":"{name} · {points} punkti kopā · {speed} km/h finišā","goldRun":"ZELTA BRAUCIENS","silverRun":"SUDRABA BRAUCIENS","iceHero":"LEDUS TRASES VARONIS","nearMisses":"{count} riskanti manevri","splits":"🏁 Starpfiniši: {values}","finished":"🏁 Brauciens finišēts!","again":"↻ VĒLREIZ!","finishMenu":"← Sākuma ekrāns","finishChecking":"⏳ Saglabāju treniņa rezultātu...","finishSaved":"🏁 Treniņa rekordi atjaunināti! {rank}","rankFirst":"👑 Ātrākais treniņbrauciens Siguldā! Kurš uzlabos šo laiku?","rankPassed":"🎉 Tu apsteidzi {name}{extra}! Tagad esi #{rank}.","rankMore":" un vēl {count} braucējus","rankBehind":"🎯 Līdz {name} vēl {gap} s. Vēl vienu braucienu?","rankKeep":"💪 Tavs personīgais rekords joprojām ir {time}. Mēģini vēl!","rankTry":"🏁 Nākamajā braucienā vari uzlabot savu rezultātu!","recordTitle":"🏁 SIGULDA · TRENIŅA REKORDI","recordDescription":"⏱️ <strong>Uzvar ātrākais finiša laiks.</strong> Vienādu laiku gadījumā izšķir punkti. Tavs treniņa reitingu saraksts un detalizētā telemetrija paliek šajā ierīcē. Rīkotājs privāti saņem segvārdu, finiša laiku un brauciena pamatstatistiku. Ziemassvētku un publiskie Pasaules kausa rekordi netiek mainīti.","recordsBack":"← ATPAKAĻ","recordsErase":"Dzēst treniņa rezultātus šajā ierīcē","recordsEmpty":"Vēl nav neviena treniņa rekorda! 🏁<br/>Esi pirmais, kurš finišē Siguldā!","recordPlayer":"Braucējs","recordPts":"pkt","leaderPreview":"🏆 Ātrākais treniņbrauciens: {name} · {time}","pauseTitle":"PAUZE","pauseDescription":"Atvelc elpu. Ledus trase nekur nepazudīs. ❄️","pauseResume":"▶ TURPINĀT","pauseQuit":"Atpakaļ uz izvēlni","pauseLabel":"Pauze","saveLocal":"🧪 TRENIŅA REZULTĀTS SAGLABĀTS · TIKAI ŠAJĀ IERĪCĒ","recordsLocal":"🧪 SIGULDAS TRENIŅŠ · LOKĀLIE REKORDI","savingLocal":"⏳ SAGLABĀJU TRENIŅA REZULTĀTU...","offlineQueue":"📶 Treniņa rezultāts saglabāts šajā ierīcē","offlineMessage":"📶 Treniņa rezultāts paliek šajā ierīcē.","localOnly":"TRENIŅA REŽĪMS · BEZ TIEŠSAISTES REZULTĀTIEM","sectionQuick":"ĀTRĀ VIRĀŽU SĒRIJA","sectionTechnical":"TEHNISKĀS VIRĀŽAS","sectionFinalSweep":"FINIŠA LĪKUMS","sectionFinish":"FINIŠA SPRINTS","archStart":"STARTS","archFinish":"FINIŠS","bonusNote":"Visi sacensību rezultāti ir atsevišķi no Ziemassvētku izaicinājuma.","telemButton":"📈 ANALIZĒT BRAUCIENU","telemEyebrow":"PASAULES KAUSS · SIGULDA · TELEMETRIJA","telemTitle":"BRAUCIENA ANALĪZE","telemBack":"← REZULTĀTI","telemAgain":"↻ BRAUKT VĒLREIZ","telemFinishLabel":"FINIŠA LAIKS","telemPeakLabel":"MAKS. ĀTRUMS SPĒLĒ","telemHitsLabel":"SADURSMES","telemMapTitle":"TAVA TRAJEKTORIJA","telemMapDesc":"Īstās kamanu pozīcijas uz spēles trases.","telemSpeedTitle":"ĀTRUMA GRAFIKS","telemSpeedDesc":"Brauciena laikā reģistrētais ātrums, ko rāda spēle.","telemSectorTitle":"SEKTORU LAIKI","telemEventsTitle":"BRAUCIENA NOTIKUMI","telemEventsDesc":"Pieskaries notikumam, lai redzētu to kartē.","telemLegendLine":"Tava trajektorija","telemLegendHit":"Sadursme","telemLegendBoost":"Turbo","telemLegendSplit":"Starplaiks","telemPositionLabel":"TRASE","telemTimeLabel":"LAIKS","telemSpeedLabel":"ĀTRUMS","telemLaneLabel":"NOBĪDE NO CENTRA","telemPickupText":"⭐ {stars} zvaigznes  ·  🎁 {gifts} dāvanas  ·  ✦ {perfect} precīzi līkumi","telemSigulda":"SIGULDA · VĪRIEŠU DIVNIEKI","telemCompareShow":"Salīdzināt ar saglabāto personīgo rekordu","telemCompareHide":"Paslēpt rekorda salīdzinājumu","telemSector":"Sektors","telemVsBest":"pret rekordu","telemNoSectors":"Šim braucienam nav sektoru datu","telemNoEvents":"Šajā braucienā nav reģistrētu notikumu.","telemEvent_wall":"Sadursme ar malu","telemEvent_ice":"Sadursme ar ledus šķērsli","telemEvent_boost":"Iedarbināts turbo","telemEvent_star":"Savākta zvaigzne","telemEvent_gift":"Savākta dāvana","telemEvent_perfect":"Precīzs līkums","telemEvent_nearMiss":"Bīstami tuvu šķērslim","telemUnitLane":"spēles vien.","telemSourceNote":"Dati reģistrēti šī brauciena laikā tavā ierīcē. Ātrums ir spēles rādījums, nevis reāls sensors. Karte rāda mūsu spēles trasi, nevis oficiālo Siguldas trases uzmērījumu. Dati netiek augšupielādēti. Iepriekšējo braucienu telemetriju nevar atjaunot."}};
+const WC_TEXT = {"en":{"title":"🏁 WORLD CUP CHALLENGE · PUBLIC PREVIEW","stage":"WORLD CUP · SIGULDA","country":"LATVIA · MEN'S DOUBLES","venue":"🇱🇻 SIGULDA","note":"Global Top 50 · one event track for everyone · fastest finish wins","description":"Two racers. One doubles sled. A new challenge on the ice. 🏁","name":"RACER NAME","example":"Your nickname","start":"▶ START RACE","records":"🏆 GLOBAL TOP 50","finishRecords":"🏆 EVENT TOP","help":"◀ ▶ or A/D to steer · SPACE for turbo · fastest finish wins","gameAria":"ROBOTI RACING World Cup practice","canvasAria":"Sigulda ice luge course","leftAria":"Steer left","rightAria":"Steer right","boostAria":"Turbo boost","pauseAria":"Pause","hudTime":"TIME","hudSpeed":"SPEED","hudPoints":"✦ BONUS","cleanStart":"❄️ CLEAN RUN","clean5":"✨ GAINING SPEED","clean12":"🔥 FULL SPEED","clean18":"🚀 FLAT OUT","clean24":"🏆 UNSTOPPABLE","speedText":"{seconds} s · +{kmh} km/h","pointerTip":"HOLD ◀ OR ▶ · TAP ⚡ TURBO","world0":"START STRAIGHT","world1":"FIRST SWEEP","world2":"TECHNICAL COMBINATION","world3":"FINISH APPROACH","worldTag0":"🏁 START STRAIGHT","worldTag1":"↪️ FIRST SWEEP","worldTag2":"⚡ TECHNICAL TURNS","worldTag3":"🏆 FINISH APPROACH","reactionStart":"LET’S GO!","reactionHit":"WALL!","reactionIce":"ICE BLOCK!","reactionNear":"NICE SAVE!","reactionPro":"PRO!","reactionTurbo":"TURBO!","reactionGift":"ENERGY!","reactionWow":"LOOK AT THAT!","reactionFinish":"FINISH!","reactionZone":"NEW SECTION!","perfectGate":"✨ PERFECT LINE! +80","goodGate":"✨ GOOD TURN +20","split":"🏁 SPLIT {num} · {time}","runStart":"DOWN THE ICE! 🛷","hitWall":"WALL HIT! 💥 SPEED LOST","hitIce":"ICE BLOCK! 💥","starCombo":"✦ CHAIN x{combo}! +{gain}","starPoints":"✦ +{gain}","gift":"⚡ ENERGY PICKUP +230!","turbo":"⚡ TURBO BOOST!","nearMiss":"😅 CLOSE CALL! +TURBO","streak5":"🔥 5 s! PICKING UP SPEED!","streak12":"⚡ 12 s! FLYING!","streak18":"🚀 18 s! HOLD ON!","streak24":"🏆 24 s! UNSTOPPABLE!","checkpoint":"{percent}% OF THE COURSE! 🏁","sectorActive":"{icon} {name} · HOLD YOUR LINE!","sectorSoon":"{icon} AHEAD: {name}","sectorEntry":"{icon} {name}!","ready":"GO!","qualityAuto":"AUTO","qualityLite":"LITE","qualityMed":"MEDIUM","qualityFull":"FULL","quality":"⚙️ Graphics: {mode}","musicOn":"🎵 Music: on","musicOff":"🎵 Music: off","soundOn":"🔊 Sound: on","soundOff":"🔇 Sound: off","menuMusic":"▶ LISTEN TO ROBOTI CHORUS","stopMusic":"⏸ STOP CHORUS","graphicsAria":"Switch graphics quality","musicAria":"Turn music on or off","soundAria":"Turn sound on or off","finishTitle":"FINISH!","champion":"CHAMPION!","newRecord":"NEW PERSONAL BEST!","bestInEvent":"🥇 FASTEST IN SIGULDA!","niceRun":"🏁 NICE RUN!","finishSubtitle":"FINISH TIME · ROBOTI RACING","scoreTime":"⏱️ Time points","scoreCollect":"⚡ Boost pickups","scoreClean":"❄️ Clean run","scoreRide":"🛷 Run bonus","racerStats":"✦ {stars} · ⚡ {gifts} · ✨ {turns} turns · 💥 {bumps} hits · 🚀 {speed} km/h","finishSummary":"{name} · {points} total points · {speed} km/h at finish","goldRun":"GOLD RUN","silverRun":"SILVER RUN","iceHero":"ICE TRACK HERO","nearMisses":"{count} close calls","splits":"🏁 Splits: {values}","finished":"🏁 Run completed!","again":"↻ RACE AGAIN","finishMenu":"← Main menu","finishChecking":"⏳ Saving your practice result...","finishSaved":"Global result saved {rank}","rankFirst":"👑 Fastest practice run in Sigulda! Can you beat it?","rankPassed":"🎉 You passed {name}{extra}! Now #{rank}.","rankMore":" and {count} more","rankBehind":"🎯 {gap} s to {name}. Another run?","rankKeep":"💪 Your personal best is still {time}. Try again!","rankTry":"🏁 Next run could be your new best!","recordTitle":"🏁 SIGULDA · WORLD CUP TOP 50","recordDescription":"⏱️ <strong>Fastest finish wins.</strong> Bonus points break ties; fewer bumps break further ties. Names and results of online races appear on the worldwide Top 50. Offline races remain personal practice only. Your detailed racing-line telemetry stays on this device. These are unverified guest game results, not official FIL competition records.","recordsBack":"← BACK","recordsErase":"Clear practice results on this device","recordsEmpty":"No online records yet. Be the first to set a time!","recordPlayer":"Racer","recordPts":"pts","leaderPreview":"🏆 Fastest practice: {name} · {time}","pauseTitle":"PAUSED","pauseDescription":"Catch your breath. The ice will still be here. ❄️","pauseResume":"▶ RESUME","pauseQuit":"Return to menu","pauseLabel":"Pause","saveLocal":"🧪 PRACTICE RESULT SAVED · THIS DEVICE ONLY","recordsLocal":"🧪 SIGULDA PRACTICE · LOCAL RECORDS ONLY","savingLocal":"⏳ SAVING PRACTICE RESULT...","offlineQueue":"📡 RESULT QUEUED · WAITING FOR INTERNET","offlineMessage":"📶 This practice result stays on your device.","localOnly":"PRACTICE MODE · NO ONLINE UPLOAD","sectionQuick":"QUICK COMBINATION","sectionTechnical":"TECHNICAL TURNS","sectionFinalSweep":"FINAL SWEEP","sectionFinish":"FINISH SPRINT","archStart":"START","archFinish":"FINISH","bonusNote":"All competition scores are separate from Christmas Challenge.","telemButton":"📈 ANALYZE RACE","telemEyebrow":"WORLD CUP · SIGULDA · TELEMETRY","telemTitle":"RACE ANALYSIS","telemBack":"← RESULTS","telemAgain":"↻ RACE AGAIN","telemFinishLabel":"FINISH TIME","telemPeakLabel":"PEAK HUD SPEED","telemHitsLabel":"IMPACTS","telemMapTitle":"YOUR RACING LINE","telemMapDesc":"Real sled positions on the exact in-game track.","telemSpeedTitle":"SPEED TRACE","telemSpeedDesc":"Actual game HUD speed measured throughout this race.","telemSectorTitle":"SECTOR TIMES","telemEventsTitle":"RACE EVENTS","telemEventsDesc":"Tap a recorded event to locate it on the map.","telemLegendLine":"Your line","telemLegendHit":"Impact","telemLegendBoost":"Turbo","telemLegendSplit":"Split","telemPositionLabel":"COURSE","telemTimeLabel":"ELAPSED","telemSpeedLabel":"SPEED","telemLaneLabel":"LANE OFFSET","telemPickupText":"⭐ {stars} stars  ·  🎁 {gifts} gifts  ·  ✦ {perfect} perfect corners","telemSigulda":"SIGULDA · MEN’S DOUBLES","telemCompareShow":"Compare my recorded personal best","telemCompareHide":"Hide personal-best comparison","telemSector":"Sector","telemVsBest":"vs PB","telemNoSectors":"Sector data unavailable for this race","telemNoEvents":"No pickup or impact events on this run.","telemEvent_wall":"Wall impact","telemEvent_ice":"Ice obstacle hit","telemEvent_boost":"Turbo activated","telemEvent_star":"Star collected","telemEvent_gift":"Gift collected","telemEvent_perfect":"Perfect corner","telemEvent_nearMiss":"Near miss","telemUnitLane":"game units","telemSourceNote":"Recorded from your actual run on this device. Speed is the game's displayed HUD value, not a physical speed sensor. The diagram uses our game track, not an official map of Sigulda. No telemetry is uploaded. Previous races without telemetry cannot be reconstructed.","recordsGlobal":"🌍 GLOBAL TOP 50 · LIVE","recordsUnavailable":"🌐 OFFLINE · CACHED TOP 50","saveOnline":"✅ SAVED TO GLOBAL TOP 50","savingOnline":"⏳ UPLOADING ONLINE RESULT","unrankedRace":"⚠️ LOCAL PRACTICE · NOT ON GLOBAL BOARD","unrankedInfo":"This run was not eligible for the online leaderboard. Begin a race while connected, then finish online. Your local telemetry is still available.","finishSavedOutside":"Global result saved · outside Top 50"},"lv":{"title":"🏁 PASAULES KAUSA IZAICINĀJUMS · PUBLISKĀ VERSIJA","stage":"PASAULES KAUSS · SIGULDA","country":"LATVIJA · VĪRIEŠU DIVNIEKI","venue":"🇱🇻 SIGULDA","note":"Pasaules TOP 50 · viena sacensību trase visiem · uzvar ātrākais","description":"Divi sportisti. Vienas divnieku kamanas. Jauns izaicinājums ledus trasē. 🏁","name":"BRAUCĒJA VĀRDS","example":"Tavs segvārds","start":"▶ SĀKT BRAUCIENU","records":"🏆 PASAULES TOP 50","finishRecords":"🏆 TRASES TOP","help":"◀ ▶ vai A/D stūrēšanai · SPACE turbo · uzvar ātrākais","gameAria":"ROBOTI RACING Pasaules kausa treniņš","canvasAria":"Siguldas ledus kamaniņu trase","leftAria":"Stūrēt pa kreisi","rightAria":"Stūrēt pa labi","boostAria":"Turbo paātrinājums","pauseAria":"Pauze","hudTime":"LAIKS","hudSpeed":"ĀTRUMS","hudPoints":"✦ BONUSS","cleanStart":"❄️ TĪRS BRAUCIENS","clean5":"✨ UZŅEM ĀTRUMU","clean12":"🔥 PILNĀ ĀTRUMĀ","clean18":"🚀 MAKSIMĀLAIS ĀTRUMS","clean24":"🏆 NEAPTURAMI","speedText":"{seconds} s · +{kmh} km/h","pointerTip":"TURI ◀ VAI ▶ · NOSPIED ⚡ TURBO","world0":"STARTA TAISNE","world1":"PIRMAIS LĪKUMS","world2":"TEHNISKĀS VIRĀŽAS","world3":"FINIŠA POSMS","worldTag0":"🏁 STARTA TAISNE","worldTag1":"↪️ PIRMAIS LĪKUMS","worldTag2":"⚡ TEHNISKĀS VIRĀŽAS","worldTag3":"🏆 FINIŠA POSMS","reactionStart":"AIZIET!","reactionHit":"BORTS!","reactionIce":"LEDUS BLUĶIS!","reactionNear":"KNAPI GARĀM!","reactionPro":"PROFI!","reactionTurbo":"TURBO!","reactionGift":"ENERĢIJA!","reactionWow":"PASKATIES!","reactionFinish":"FINIŠS!","reactionZone":"JAUNS POSMS!","perfectGate":"✨ PERFEKTA TRAJEKTORIJA! +80","goodGate":"✨ LABS LĪKUMS +20","split":"🏁 {num}. STARPFINIŠS · {time}","runStart":"LAIŽAM LEJĀ! 🛷","hitWall":"BORTS! 💥 ĀTRUMS KRĪT","hitIce":"LEDUS BLUĶIS! 💥","starCombo":"✦ KOMBO x{combo}! +{gain}","starPoints":"✦ +{gain}","gift":"⚡ ENERĢIJA +230!","turbo":"⚡ TURBO PAĀTRINĀJUMS!","nearMiss":"😅 KNAPI GARĀM! +TURBO","streak5":"🔥 5 s! UZŅEM ĀTRUMU!","streak12":"⚡ 12 s! KAMANAS LIDO!","streak18":"🚀 18 s! TURIES CIET!","streak24":"🏆 24 s! NEAPTURAMI!","checkpoint":"{percent}% TRASĒ! 🏁","sectorActive":"{icon} {name} · TURI LĪNIJU!","sectorSoon":"{icon} TŪLĪT: {name}","sectorEntry":"{icon} {name}!","ready":"AIZIET!","qualityAuto":"AUTO","qualityLite":"VIEGLĀ","qualityMed":"VIDĒJĀ","qualityFull":"PILNA","quality":"⚙️ Grafika: {mode}","musicOn":"🎵 Mūzika: ieslēgta","musicOff":"🎵 Mūzika: izslēgta","soundOn":"🔊 Skaņa: ieslēgta","soundOff":"🔇 Skaņa: izslēgta","menuMusic":"▶ PAKLAUSIES ROBOTU HIMNU","stopMusic":"⏸ APTURĒT ROBOTU HIMNU","graphicsAria":"Pārslēgt grafikas kvalitāti","musicAria":"Ieslēgt vai izslēgt mūziku","soundAria":"Ieslēgt vai izslēgt skaņu","finishTitle":"FINIŠS!","champion":"ČEMPIONS!","newRecord":"JAUNS PERSONĪGAIS REKORDS!","bestInEvent":"🥇 ĀTRĀKAIS SIGULDĀ!","niceRun":"🏁 LABS BRAUCIENS!","finishSubtitle":"FINIŠA LAIKS · ROBOTI RACING","scoreTime":"⏱️ Laika punkti","scoreCollect":"⚡ Paātrinājuma bonusi","scoreClean":"❄️ Tīrs brauciens","scoreRide":"🛷 Brauciena bonuss","racerStats":"✦ {stars} · ⚡ {gifts} · ✨ {turns} līkumi · 💥 {bumps} sadursmes · 🚀 {speed} km/h","finishSummary":"{name} · {points} punkti kopā · {speed} km/h finišā","goldRun":"ZELTA BRAUCIENS","silverRun":"SUDRABA BRAUCIENS","iceHero":"LEDUS TRASES VARONIS","nearMisses":"{count} riskanti manevri","splits":"🏁 Starpfiniši: {values}","finished":"🏁 Brauciens finišēts!","again":"↻ VĒLREIZ!","finishMenu":"← Sākuma ekrāns","finishChecking":"⏳ Saglabāju treniņa rezultātu...","finishSaved":"Tiešsaistes rezultāts saglabāts {rank}","rankFirst":"👑 Ātrākais treniņbrauciens Siguldā! Kurš uzlabos šo laiku?","rankPassed":"🎉 Tu apsteidzi {name}{extra}! Tagad esi #{rank}.","rankMore":" un vēl {count} braucējus","rankBehind":"🎯 Līdz {name} vēl {gap} s. Vēl vienu braucienu?","rankKeep":"💪 Tavs personīgais rekords joprojām ir {time}. Mēģini vēl!","rankTry":"🏁 Nākamajā braucienā vari uzlabot savu rezultātu!","recordTitle":"🏁 SIGULDA · PASAULES TOP 50","recordDescription":"⏱️ <strong>Uzvar ātrākais finiša laiks.</strong> Vienādu laiku gadījumā izšķir punkti un pēc tam mazāks sadursmju skaits. Tiešsaistes braucienu segvārdi un rezultāti tiek rādīti visiem TOP 50. Bezsaistes braucieni paliek tikai vietējai trenēšanās statistikai. Detalizētā telemetrija paliek šajā ierīcē. Tie ir nepārbaudīti viesu rezultāti, nevis oficiāli FIL sacensību rekordi.","recordsBack":"← ATPAKAĻ","recordsErase":"Dzēst treniņa rezultātus šajā ierīcē","recordsEmpty":"Pagaidām nav tiešsaistes rekordu. Esi pirmais!","recordPlayer":"Braucējs","recordPts":"pkt","leaderPreview":"🏆 Ātrākais treniņbrauciens: {name} · {time}","pauseTitle":"PAUZE","pauseDescription":"Atvelc elpu. Ledus trase nekur nepazudīs. ❄️","pauseResume":"▶ TURPINĀT","pauseQuit":"Atpakaļ uz izvēlni","pauseLabel":"Pauze","saveLocal":"🧪 TRENIŅA REZULTĀTS SAGLABĀTS · TIKAI ŠAJĀ IERĪCĒ","recordsLocal":"🧪 SIGULDAS TRENIŅŠ · LOKĀLIE REKORDI","savingLocal":"⏳ SAGLABĀJU TRENIŅA REZULTĀTU...","offlineQueue":"📡 REZULTĀTS GAIDA INTERNETU","offlineMessage":"📶 Treniņa rezultāts paliek šajā ierīcē.","localOnly":"TRENIŅA REŽĪMS · BEZ TIEŠSAISTES REZULTĀTIEM","sectionQuick":"ĀTRĀ VIRĀŽU SĒRIJA","sectionTechnical":"TEHNISKĀS VIRĀŽAS","sectionFinalSweep":"FINIŠA LĪKUMS","sectionFinish":"FINIŠA SPRINTS","archStart":"STARTS","archFinish":"FINIŠS","bonusNote":"Visi sacensību rezultāti ir atsevišķi no Ziemassvētku izaicinājuma.","telemButton":"📈 ANALIZĒT BRAUCIENU","telemEyebrow":"PASAULES KAUSS · SIGULDA · TELEMETRIJA","telemTitle":"BRAUCIENA ANALĪZE","telemBack":"← REZULTĀTI","telemAgain":"↻ BRAUKT VĒLREIZ","telemFinishLabel":"FINIŠA LAIKS","telemPeakLabel":"MAKS. ĀTRUMS SPĒLĒ","telemHitsLabel":"SADURSMES","telemMapTitle":"TAVA TRAJEKTORIJA","telemMapDesc":"Īstās kamanu pozīcijas uz spēles trases.","telemSpeedTitle":"ĀTRUMA GRAFIKS","telemSpeedDesc":"Brauciena laikā reģistrētais ātrums, ko rāda spēle.","telemSectorTitle":"SEKTORU LAIKI","telemEventsTitle":"BRAUCIENA NOTIKUMI","telemEventsDesc":"Pieskaries notikumam, lai redzētu to kartē.","telemLegendLine":"Tava trajektorija","telemLegendHit":"Sadursme","telemLegendBoost":"Turbo","telemLegendSplit":"Starplaiks","telemPositionLabel":"TRASE","telemTimeLabel":"LAIKS","telemSpeedLabel":"ĀTRUMS","telemLaneLabel":"NOBĪDE NO CENTRA","telemPickupText":"⭐ {stars} zvaigznes  ·  🎁 {gifts} dāvanas  ·  ✦ {perfect} precīzi līkumi","telemSigulda":"SIGULDA · VĪRIEŠU DIVNIEKI","telemCompareShow":"Salīdzināt ar saglabāto personīgo rekordu","telemCompareHide":"Paslēpt rekorda salīdzinājumu","telemSector":"Sektors","telemVsBest":"pret rekordu","telemNoSectors":"Šim braucienam nav sektoru datu","telemNoEvents":"Šajā braucienā nav reģistrētu notikumu.","telemEvent_wall":"Sadursme ar malu","telemEvent_ice":"Sadursme ar ledus šķērsli","telemEvent_boost":"Iedarbināts turbo","telemEvent_star":"Savākta zvaigzne","telemEvent_gift":"Savākta dāvana","telemEvent_perfect":"Precīzs līkums","telemEvent_nearMiss":"Bīstami tuvu šķērslim","telemUnitLane":"spēles vien.","telemSourceNote":"Dati reģistrēti šī brauciena laikā tavā ierīcē. Ātrums ir spēles rādījums, nevis reāls sensors. Karte rāda mūsu spēles trasi, nevis oficiālo Siguldas trases uzmērījumu. Dati netiek augšupielādēti. Iepriekšējo braucienu telemetriju nevar atjaunot.","recordsGlobal":"🌍 PASAULES TOP 50 · TIEŠSAISTĒ","recordsUnavailable":"🌐 BEZSAISTĒ · SAGLABĀTAIS TOP 50","saveOnline":"✅ SAGLABĀTS PASAULES TOP 50","savingOnline":"⏳ NOSŪTA REZULTĀTU TIEŠSAISTĒ","unrankedRace":"⚠️ LOKĀLS TRENIŅŠ · NAV TOP 50","unrankedInfo":"Šis brauciens neatbilst tiešsaistes reitinga prasībām. Sāc braucienu ar internetu un finišē tiešsaistē. Vietējā telemetrija ir pieejama.","finishSavedOutside":"Rezultāts saglabāts · ārpus TOP 50"}};
 let gameLanguage='en';
 try{const saved=localStorage.getItem('roboti_wc_language_v2');if(saved==='en'||saved==='lv')gameLanguage=saved}catch(e){}
 function t(key,values){
@@ -956,7 +956,7 @@ const LEGACY_RECORD_KEY='roboti_wc_lab_legacy_v1';
 const raceTime=r=>{const t=Number(r?.time);return Number.isFinite(t)&&t>0?t:Infinity};
 // Time is the *primary* ranking criterion. Bonus points matter only for a tie.
 function compareRuns(a,b){return raceTime(a)-raceTime(b)||(Number(b?.score)||0)-(Number(a?.score)||0)||(Number(a?.bumps)||0)-(Number(b?.bumps)||0)}
-function prepareLeaders(a){return (Array.isArray(a)?a:[]).filter(v=>v&&typeof v.name==='string'&&raceTime(v)<Infinity).slice().sort(compareRuns).slice(0,30)}
+function prepareLeaders(a){return (Array.isArray(a)?a:[]).filter(v=>v&&typeof v.name==='string'&&raceTime(v)<Infinity).slice().sort(compareRuns).slice(0,50)}
 // Online scoreboard is authoritative. Old local records remain untouched in storage.
 // A browser may show an explicitly labelled cached snapshot if temporarily offline.
 // Anonymous, lightweight first-party telemetry; no cookies, names or IP data sent.
@@ -973,10 +973,10 @@ function telemetrySession(){
  }}catch(e){telemetrySessionId=telemetryRandomId()}
  return telemetrySessionId;
 }
-// Family beta visits, race starts and finish summaries go only to the owner's
-// separate World Cup statistics database. Detailed racing-line telemetry is local.
-// This does not submit to the Christmas or any public World Cup scoreboard.
-let wcBetaSessionId='';
+// World Cup event tracker and event-specific global Top 50.
+// Race paths, telemetry traces and older private-practice runs remain local.
+// This is separate from the Christmas leaderboard and Christmas analytics.
+let wcBetaSessionId='',wcRaceGeneration=0,wcStartState=null,wcStartReady=null;
 function wcBetaSession(){
  if(wcBetaSessionId)return wcBetaSessionId;
  try{
@@ -988,90 +988,141 @@ function wcBetaSession(){
  }catch(_){wcBetaSessionId=telemetryRandomId()}
  return wcBetaSessionId;
 }
-function sendWorldCupBetaEvent(kind,extra={}){
- if(!['visit','start','finish'].includes(kind))return;
- try{
-  const installed=navigator.standalone===true||
-   !!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
-  const payload={eventId:ACTIVE_WORLD_CUP_EVENT.id,kind,
-   session:wcBetaSession(),id:telemetryRandomId(),surface:installed?'app':'web'};
-  if(kind==='finish')payload.run=extra.run;
-  fetch('/api/world-cup-beta/record',{
-   method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify(payload),keepalive:true,credentials:'same-origin'
-  }).catch(()=>{});
- }catch(_){} // Best-effort stats must never interrupt racing or offline mode.
+async function sendWorldCupBetaEvent(kind,extra={}){
+ if(!['visit','start','finish'].includes(kind))return null;
+ const installed=navigator.standalone===true||
+  !!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+ const payload={eventId:ACTIVE_WORLD_CUP_EVENT.id,kind,
+  session:extra.session||wcBetaSession(),id:telemetryRandomId(),surface:installed?'app':'web'};
+ if(kind==='finish'){
+  payload.run=extra.run;
+  if(extra.startId&&extra.startTicket){
+   payload.startId=extra.startId;payload.startTicket=extra.startTicket;
+  }
+ }
+ const response=await fetch('/api/world-cup-beta/record',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify(payload),keepalive:true,credentials:'same-origin'
+ });
+ if(!response.ok)throw Error('World Cup upload HTTP '+response.status);
+ return response.json();
 }
-function trackGameEvent(event,extra={}){sendWorldCupBetaEvent(event,extra);return;
- try{
-  const installedApp=window.navigator.standalone===true||
-   !!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
-  const data={event,session:telemetrySession(),id:telemetryRandomId(),
-   device:window.matchMedia&&window.matchMedia('(pointer:coarse)').matches?'mobile':'desktop',
-   surface:installedApp?'app':'web',...extra};
-  fetch('/api/telemetry',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify(data),keepalive:true}).catch(()=>{});
- }catch(e){} // Telemetry must never affect gameplay or the menu.
+function trackGameEvent(event){
+ if(event==='visit'){sendWorldCupBetaEvent('visit').catch(()=>{});return;}
+ if(event==='start'){
+  const generation=wcRaceGeneration;
+  wcStartReady=sendWorldCupBetaEvent('start').then(result=>{
+   if(generation===wcRaceGeneration&&result?.startId&&result?.startTicket){
+    wcStartState={startId:result.startId,startTicket:result.startTicket,session:wcBetaSession()};
+   }
+   return result;
+  }).catch(()=>null);
+ }
 }
 trackGameEvent('visit');
 
-// Event-keyed local scores: absolutely no Christmas API, stats, chat, or records writes.
+// Do NOT migrate old private practice leaderboards to the public World Cup.
 const WORLD_CUP_PREVIEW_STORAGE='roboti_wc_preview_'+ACTIVE_WORLD_CUP_EVENT.id;
-let ONLINE_CACHE=WORLD_CUP_PREVIEW_STORAGE+'_records', ONLINE_QUEUE=WORLD_CUP_PREVIEW_STORAGE+'_queue';
-let onlineLeaders=[], onlineReady=false, onlineBusy=false;
+const ONLINE_CACHE=WORLD_CUP_PREVIEW_STORAGE+'_global_top50_v1';
+const ONLINE_QUEUE=WORLD_CUP_PREVIEW_STORAGE+'_verified_pending_v1';
+let onlineLeaders=[],onlineReady=false,onlineBusy=false;
 const syncBadge=()=>document.getElementById('onlineStatus');
-function setOnlineStatus(text,good=false){const el=syncBadge();if(el){el.textContent=text;el.style.color=good?'#dcffe1':'#fff0c8';}}
-try{onlineLeaders=prepareLeaders(JSON.parse(localStorage.getItem(ONLINE_CACHE)||'[]'))}catch(e){}
+function setOnlineStatus(text,good=false){
+ const el=syncBadge();if(el){el.textContent=text;el.style.color=good?'#dcffe1':'#fff0c8';}
+}
+try{onlineLeaders=prepareLeaders(JSON.parse(localStorage.getItem(ONLINE_CACHE)||'[]'))}catch(_){}
 function leaders(){return onlineLeaders.slice()}
-function writeLeaders(a){onlineLeaders=prepareLeaders(a);try{localStorage.setItem(ONLINE_CACHE,JSON.stringify(onlineLeaders))}catch(e){}}
+function writeLeaders(rows){
+ onlineLeaders=prepareLeaders(rows);
+ try{localStorage.setItem(ONLINE_CACHE,JSON.stringify(onlineLeaders))}catch(_){}
+}
 async function fetchOnlineLeaders(){
- try{onlineLeaders=prepareLeaders(JSON.parse(localStorage.getItem(ONLINE_CACHE)||'[]'))}catch(_){onlineLeaders=[]}
- onlineReady=true;setOnlineStatus(t('recordsLocal'),true);
- if(mode==='records')showRecords(nextReturn);
- if(mode==='menu')updateLeaderPreview();
- return true;
-}
-function getPending(){try{return JSON.parse(localStorage.getItem(ONLINE_QUEUE)||'[]').slice(0,12)}catch(e){return []}}
-function setPending(a){try{localStorage.setItem(ONLINE_QUEUE,JSON.stringify(a.slice(0,12)))}catch(e){}}
-async function sendResult(entry){
- let saved=false,list=leaders(),key=entry.name.toLocaleLowerCase('lv');
- const old=list.find(x=>x.name.toLocaleLowerCase('lv')===key);
- if(!old||compareRuns(entry,old)<0){list=list.filter(x=>x.name.toLocaleLowerCase('lv')!==key);list.push(entry);saved=true}
- writeLeaders(list);onlineReady=true;
- setOnlineStatus(t('saveLocal'),true);
- return {saved,scores:leaders()};
-}
-async function flushPending(){
- if(onlineBusy)return;onlineBusy=true;
  try{
-  // Read queue fresh after every await so that rapid consecutive finishes aren't lost.
-  while(getPending().length){
-   const first=getPending()[0];
-   try{await sendResult(first)}catch(e){break}
-   let current=getPending();
-   const n=current.findIndex(x=>x.name===first.name&&x.time===first.time&&x.score===first.score);
-   if(n>=0){current.splice(n,1);setPending(current)}
-  }
- }finally{onlineBusy=false}
-}
-async function saveOnlineResult(entry){
- let q=getPending();q.push(entry);setPending(q);
- setOnlineStatus(t('savingLocal'));
- await flushPending();
- if(getPending().length){setOnlineStatus(t('offlineQueue'));if(mode==='finished') $('finishRival').textContent=t('offlineMessage');}
- if(mode==='finished' && entry.name===playerName){
-  const current=leaders(),rank=current.findIndex(x=>x.name.toLocaleLowerCase('lv')===entry.name.toLocaleLowerCase('lv'))+1;
-  const previous=current.filter(x=>x.name.toLocaleLowerCase('lv')!==entry.name.toLocaleLowerCase('lv'));
-  renderMiniTop(current);updateLeaderPreview();
-  if(onlineReady){
-   $('finishTitle').textContent=t(rank===1?'champion':'finishTitle');
-   $('finishIcon').textContent=rank===1?'🥇':'🏁🛷';
-   if(rank===1){$('finishBadge').classList.remove('hidden');$('finishBadge').textContent=t('bestInEvent');}
-   else $('finishBadge').classList.add('hidden');
-   $('finishRival').textContent=t('finishSaved',{rank:rank?'#'+rank:''});
-  }
+  const response=await fetch('/api/world-cup/leaderboard?event='+encodeURIComponent(ACTIVE_WORLD_CUP_EVENT.id),
+   {cache:'no-store',credentials:'same-origin'});
+  if(!response.ok)throw Error('Leaderboard HTTP '+response.status);
+  const data=await response.json();
+  if(data.eventId!==ACTIVE_WORLD_CUP_EVENT.id||!Array.isArray(data.scores))
+   throw Error('Wrong World Cup event response');
+  writeLeaders(data.scores);onlineReady=true;
+  setOnlineStatus(t('recordsGlobal'),true);
+  if(mode==='records')showRecords(nextReturn);
+  if(mode==='menu')updateLeaderPreview();
+  return true;
+ }catch(error){
+  onlineReady=false;setOnlineStatus(t('recordsUnavailable'));
+  if(mode==='records')showRecords(nextReturn);
+  if(mode==='menu')updateLeaderPreview();
+  return false;
  }
 }
+function getPending(){
+ try{return JSON.parse(localStorage.getItem(ONLINE_QUEUE)||'[]').filter(x=>
+  x&&x.run?.runId&&x.startId&&x.startTicket&&x.session).slice(0,12)}catch(_){return []}
+}
+function setPending(rows){try{localStorage.setItem(ONLINE_QUEUE,JSON.stringify(rows.slice(0,12)))}catch(_){}}
+async function sendResult(payload){
+ const data=await sendWorldCupBetaEvent('finish',payload);
+ if(data?.publicAccepted===true&&Array.isArray(data.scores)){
+  writeLeaders(data.scores);onlineReady=true;setOnlineStatus(t('saveOnline'),true);
+ }
+ return data;
+}
+async function flushPending(){
+ if(onlineBusy)return {pending:true};
+ onlineBusy=true;const accepted=[],rejected=[];
+ try{
+  while(getPending().length){
+   const queue=getPending(),first=queue[0];
+   let data;
+   try{data=await sendResult(first)}catch(_){break}
+   const updated=getPending().filter(item=>item.run.runId!==first.run.runId);
+   setPending(updated);
+   if(data?.publicAccepted)accepted.push(first.run.runId);
+   else rejected.push(first.run.runId);
+  }
+ }finally{onlineBusy=false}
+ return {accepted,rejected,pending:getPending().length>0};
+}
+async function saveOnlineResult(entry){
+ const generation=wcRaceGeneration;
+ if(wcStartReady)await Promise.race([wcStartReady,new Promise(resolve=>setTimeout(resolve,2400))]);
+ const ticket=generation===wcRaceGeneration?wcStartState:null;
+ if(!ticket){
+  // Even offline/older-browser finishes may populate the owner's private
+  // all-run history when online; they must never enter the public Top 50.
+  try{await sendWorldCupBetaEvent('finish',{run:entry})}catch(_){}
+  setOnlineStatus(t('unrankedRace'));
+  if(mode==='finished')$('finishRival').textContent=t('unrankedInfo');
+  return;
+ }
+ const pending={run:entry,startId:ticket.startId,startTicket:ticket.startTicket,
+  session:ticket.session,createdAt:Date.now()};
+ setPending([...getPending().filter(x=>x.run.runId!==entry.runId),pending]);
+ setOnlineStatus(t('savingOnline'));
+ const report=await flushPending();
+ if(report.accepted?.includes(entry.runId)){
+  const current=leaders(),rank=current.findIndex(x=>
+   x.name.toLocaleLowerCase('lv')===entry.name.toLocaleLowerCase('lv'))+1;
+  if(mode==='finished'&&playerName===entry.name){
+   renderMiniTop(current);updateLeaderPreview();
+   $('finishTitle').textContent=t(rank===1?'champion':'finishTitle');
+   $('finishIcon').textContent=rank===1?'🥇':'🏁🛷';
+   $('finishBadge').classList.toggle('hidden',rank!==1);
+   if(rank===1)$('finishBadge').textContent=t('bestInEvent');
+   $('finishRival').textContent=rank?t('finishSaved',{rank:'#'+rank}):t('finishSavedOutside');
+  }
+ }else if(report.rejected?.includes(entry.runId)){
+  setOnlineStatus(t('unrankedRace'));
+  if(mode==='finished')$('finishRival').textContent=t('unrankedInfo');
+ }else{
+  setOnlineStatus(t('offlineQueue'));
+  if(mode==='finished')$('finishRival').textContent=t('offlineQueue');
+ }
+}
+window.addEventListener('online',()=>{
+ fetchOnlineLeaders().then(()=>flushPending()).catch(()=>{});
+});
 // World Cup V0.6 — player-facing telemetry. Sampling is observational;
 // it must never change speed, lateral, time, collisions, ranking, or score.
 const TELEMETRY_SCHEMA=1;
@@ -1319,7 +1370,7 @@ function showTelemetry(){
 }
 
 function modeTo(to){mode=to;menu.classList.toggle('hidden',to!=='menu');hud.classList.toggle('hidden',!(to==='running'||to==='countdown'));controls.classList.toggle('hidden',to!=='running');finish.classList.toggle('hidden',to!=='finished');analysis.classList.toggle('hidden',to!=='analysis');records.classList.toggle('hidden',to!=='records');pause.classList.toggle('hidden',to!=='paused');$('countdown').classList.toggle('hidden',to!=='countdown');updateAmbient();syncMusic();sendLivePresence();}
-function initRun(){nearMisses=0;lastWorldIndex=0;cinemaZoom=1;cinemaTilt=0;previewRequested=false;try{chorusAudio.pause();chorusAudio.currentTime=0}catch(e){}ensureAudio();lastSectorName='';lastScrape=-10;screenFlash=0;musicNextTime=0;musicStep=0;
+function initRun(){wcRaceGeneration++;wcStartState=null;wcStartReady=null;nearMisses=0;lastWorldIndex=0;cinemaZoom=1;cinemaTilt=0;previewRequested=false;try{chorusAudio.pause();chorusAudio.currentTime=0}catch(e){}ensureAudio();lastSectorName='';lastScrape=-10;screenFlash=0;musicNextTime=0;musicStep=0;
 sledLean=0;sledLeanVelocity=0;sledBounce=0;sledBounceVelocity=0;sledSquash=0;sledSquashVelocity=0;reactionEnd=-1;updateAmbient();playerName=($('playerName').value.trim().replace(/\s+/g,' ').slice(0,16)||t('recordPlayer'));saveName(playerName);progress=0;prevProgress=0;speed=112;lateral=0;latVel=0;cleanStreak=0;bestCleanStreak=0;cleanLevel=0;peakSpeed=112;bumps=0;stars=0;gifts=0;combo=0;bestCombo=0;starPoints=0;giftPoints=0;stylePoints=0;bonusCharged=0;boostTime=0;elapsed=0;shake=0;lastWall=-10;lastMilestone=0;particles=[];makeObjects();resetNewRace();countdownTime=2.75;countdownShown='';$('cleanFill').style.width='0%';$('cleanTime').textContent='0,0 s · +0 km/h';$('cleanLabel').textContent='❄️ TĪRS BRAUCIENS';$('cleanPanel').classList.remove('hot');$('hudSpeed').classList.remove('fast');modeTo('countdown');beep(540,.11);$('hudPoints').textContent='0';$('progress').style.width='0%';$('boost').style.setProperty('--charge','0%');$('boost').classList.remove('ready');}
 function runStart(){modeTo('running');beginTelemetry();musicWasRunning=false;updateAmbient();react('😄',t('reactionStart'),1.1);showToast(t('runStart'),1.25);beep(880,.16,'triangle',.055);trackGameEvent('start')}
 function hitWall(){if(elapsed-lastWall<.65)return;lastWall=elapsed;bumps++;recordTelemetryEvent('wall');combo=0;cleanStreak=0;cleanLevel=0;boostTime=0;speed=Math.max(82,speed*.73-22);stylePoints=Math.max(0,stylePoints-100);shake=11;impactSound();nudgeSled(1.65);react('😵',t('reactionHit'),1.1);showToast(t('hitWall'));emit(SIZE.w/2+lateral*SIZE.scale,SIZE.playerY,20,'snow');try{navigator.vibrate?.(45)}catch(e){}}
@@ -1388,9 +1439,13 @@ function endRun(){
     date:new Date().toISOString().slice(0,10),rules:'time-first-v14',runId:telemetryRandomId()};
  let list=oldLeaders.slice();
  const old=list.find(x=>x.name.toLocaleLowerCase('lv')===playerName.toLocaleLowerCase('lv'));
- const personalBest=!old||compareRuns(entry,old)<0;finishTelemetry(finishedAt,entry.runId,personalBest);
+ const personalBest=!old||compareRuns(entry,old)<0;
+  // Personal racing-line comparison is private and independent of the global board.
+  const previousTelemetryBest=getBestTelemetry(playerName);
+  const isPersonalTelemetryBest=!previousTelemetryBest||finishedAt<previousTelemetryBest.finishedAt-.0005;
+  finishTelemetry(finishedAt,entry.runId,isPersonalTelemetryBest);
  if(personalBest){list=list.filter(x=>x.name.toLocaleLowerCase('lv')!==playerName.toLocaleLowerCase('lv'));list.push(entry)}
- list.sort(compareRuns);list=list.slice(0,30);
+ list.sort(compareRuns);list=list.slice(0,50);
  const rank=list.findIndex(x=>x.name.toLocaleLowerCase('lv')===playerName.toLocaleLowerCase('lv'))+1;
  $('finishPoints').textContent=formatTime(finishedAt);
  $('sTime').textContent='+'+fmt(timePoints);
@@ -1408,7 +1463,7 @@ $('finishBadge').classList.toggle('hidden',!personalBest);
  $('finishTitle').textContent=t(rank===1&&personalBest?'champion':'finishTitle');
  $('finishIcon').textContent=rank===1&&personalBest?'🥇':'🏁🛷';
  renderFinishTournament(oldLeaders,list,rank,personalBest,finishedAt);
- modeTo('finished');updateAmbient();fanfare();trackGameEvent('finish',{run:entry});
+ modeTo('finished');updateAmbient();fanfare();/* Online finish submission is handled once by saveOnlineResult. */
   // Server is the only persistent leaderboard. Pending submissions retry automatically.
   $('finishBadge').classList.add('hidden');
   $('finishTitle').textContent=t('finishTitle');
@@ -1435,7 +1490,7 @@ function renderPodium(arr){let p=$('podium');p.replaceChildren();if(!arr.length)
 
 function showRecords(from){
  nextReturn=from;$('recordList').replaceChildren();
- const arr=leaders().slice(0,20);
+ const arr=leaders().slice(0,50);
  if(!arr.length){const p=document.createElement('p');p.style.cssText='text-align:center;padding:22px 4px';p.innerHTML=t('recordsEmpty');$('recordList').appendChild(p)}
  else arr.forEach((v,i)=>{
   const el=document.createElement('div');el.className='record-row';

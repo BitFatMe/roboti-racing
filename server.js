@@ -49,7 +49,8 @@ function validRun(body){
 const analytics = createAnalytics(database,{getPresence:presence.snapshot});
 // Additive World Cup family testing analytics live in their own SQLite file.
 const worldCupStats=createWorldCupBetaStats({dir,authorized:analytics.authorized,
- passwordEnabled:!!process.env.ANALYTICS_PASSWORD});
+ passwordEnabled:!!process.env.ANALYTICS_PASSWORD,
+ countryForRequest:analytics.countryForRequest});
 
 /* Scoped PWA-chat gateway. Does not modify public game/chat routes or databases.
  * Auth to upstream test chat remains server-side; never expose CHAT_BETA_URL in HTML.
