@@ -1,0 +1,12 @@
+{
+  "name": "roboti-world-cup-family-beta",
+  "version": "0.6.0",
+  "private": true,
+  "description": "Static World Cup family testing site, fully isolated from Christmas scores",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
