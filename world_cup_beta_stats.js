@@ -206,7 +206,8 @@ module.exports=function createWorldCupBetaStats(options={}){
    devices:Array.from(devices.values()).sort((a,b)=>b.visits-a.visits),
    surfaces:Array.from(surfaces.values()).sort((a,b)=>b.visits-a.visits),
    countryDays:Array.from(geo.values()).sort((a,b)=>a.day.localeCompare(b.day)||a.country.localeCompare(b.country)),
-   board:ordered,latest:selectRecent.all(eventId,0).slice(0,12),updatedAt:new Date().toISOString(),
+   board:ordered,globalBoard:publicLeaderboard(eventId).scores,
+   latest:selectRecent.all(eventId,0).slice(0,12),updatedAt:new Date().toISOString(),
    note:'Private World Cup analytics include earlier practice runs. Public Top 50 begins with valid online races after launch; browser results are not independently verified. Full telemetry stays on each device.'};
  }
  function getRuns(url){
