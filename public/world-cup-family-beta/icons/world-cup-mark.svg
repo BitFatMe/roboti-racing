@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="ROBOTI RACING World Cup icon">
+<defs><linearGradient id="sky" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#081b35"/><stop offset="1" stop-color="#165970"/></linearGradient><linearGradient id="ice" x1="0" x2="1" y1="0" y2=".6"><stop stop-color="#ecffff"/><stop offset=".6" stop-color="#66d3e6"/><stop offset="1" stop-color="#1488ac"/></linearGradient></defs>
+<rect width="512" height="512" rx="100" fill="url(#sky)"/>
+<path d="M75 332Q196 134 307 200Q403 258 334 361Q262 444 143 378" stroke="#031427" stroke-width="92" stroke-linecap="round" fill="none"/>
+<path d="M75 332Q196 134 307 200Q403 258 334 361Q262 444 143 378" stroke="url(#ice)" stroke-width="69" stroke-linecap="round" fill="none"/>
+<path d="M74 332Q196 134 307 200Q403 258 334 361Q262 444 143 378" stroke="#faffff" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 12" fill="none" opacity=".8"/>
+<path d="M48 53H464V118H48Z" fill="#82213c"/>
+<text x="256" y="97" font-family="Arial, Helvetica, sans-serif" font-size="33" font-weight="900" text-anchor="middle" fill="#fff">ROBOTI RACING</text>
+<text x="256" y="302" font-family="Arial, Helvetica, sans-serif" font-size="130" font-weight="900" text-anchor="middle" fill="#062035" stroke="#f7ffff" stroke-width="9" paint-order="stroke">WC</text>
+<path d="M75 430H437" stroke="#c1eef6" stroke-width="5"/>
+<text x="256" y="470" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="900" text-anchor="middle" letter-spacing="3" fill="#f3ffff">WORLD CUP</text>
+</svg>
