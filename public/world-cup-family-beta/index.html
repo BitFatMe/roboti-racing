@@ -973,10 +973,10 @@ function telemetrySession(){
  }}catch(e){telemetrySessionId=telemetryRandomId()}
  return telemetrySessionId;
 }
-// Family beta visits, race starts and finish summaries go only to the owner's
-// separate World Cup statistics database. Detailed racing-line telemetry is local.
-// This does not submit to the Christmas or any public World Cup scoreboard.
-let wcBetaSessionId='';
+// World Cup event tracker and event-specific global Top 50.
+// Race paths, telemetry traces and older private-practice runs remain local.
+// This is separate from the Christmas leaderboard and Christmas analytics.
+let wcBetaSessionId='',wcRaceGeneration=0,wcStartState=null,wcStartReady=null;
 function wcBetaSession(){
  if(wcBetaSessionId)return wcBetaSessionId;
  try{
@@ -988,90 +988,141 @@ function wcBetaSession(){
  }catch(_){wcBetaSessionId=telemetryRandomId()}
  return wcBetaSessionId;
 }
-function sendWorldCupBetaEvent(kind,extra={}){
- if(!['visit','start','finish'].includes(kind))return;
- try{
-  const installed=navigator.standalone===true||
-   !!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
-  const payload={eventId:ACTIVE_WORLD_CUP_EVENT.id,kind,
-   session:wcBetaSession(),id:telemetryRandomId(),surface:installed?'app':'web'};
-  if(kind==='finish')payload.run=extra.run;
-  fetch('/api/world-cup-beta/record',{
-   method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify(payload),keepalive:true,credentials:'same-origin'
-  }).catch(()=>{});
- }catch(_){} // Best-effort stats must never interrupt racing or offline mode.
+async function sendWorldCupBetaEvent(kind,extra={}){
+ if(!['visit','start','finish'].includes(kind))return null;
+ const installed=navigator.standalone===true||
+  !!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+ const payload={eventId:ACTIVE_WORLD_CUP_EVENT.id,kind,
+  session:extra.session||wcBetaSession(),id:telemetryRandomId(),surface:installed?'app':'web'};
+ if(kind==='finish'){
+  payload.run=extra.run;
+  if(extra.startId&&extra.startTicket){
+   payload.startId=extra.startId;payload.startTicket=extra.startTicket;
+  }
+ }
+ const response=await fetch('/api/world-cup-beta/record',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify(payload),keepalive:true,credentials:'same-origin'
+ });
+ if(!response.ok)throw Error('World Cup upload HTTP '+response.status);
+ return response.json();
 }
-function trackGameEvent(event,extra={}){sendWorldCupBetaEvent(event,extra);return;
- try{
-  const installedApp=window.navigator.standalone===true||
-   !!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
-  const data={event,session:telemetrySession(),id:telemetryRandomId(),
-   device:window.matchMedia&&window.matchMedia('(pointer:coarse)').matches?'mobile':'desktop',
-   surface:installedApp?'app':'web',...extra};
-  fetch('/api/telemetry',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify(data),keepalive:true}).catch(()=>{});
- }catch(e){} // Telemetry must never affect gameplay or the menu.
+function trackGameEvent(event){
+ if(event==='visit'){sendWorldCupBetaEvent('visit').catch(()=>{});return;}
+ if(event==='start'){
+  const generation=wcRaceGeneration;
+  wcStartReady=sendWorldCupBetaEvent('start').then(result=>{
+   if(generation===wcRaceGeneration&&result?.startId&&result?.startTicket){
+    wcStartState={startId:result.startId,startTicket:result.startTicket,session:wcBetaSession()};
+   }
+   return result;
+  }).catch(()=>null);
+ }
 }
 trackGameEvent('visit');
 
-// Event-keyed local scores: absolutely no Christmas API, stats, chat, or records writes.
+// Do NOT migrate old private practice leaderboards to the public World Cup.
 const WORLD_CUP_PREVIEW_STORAGE='roboti_wc_preview_'+ACTIVE_WORLD_CUP_EVENT.id;
-let ONLINE_CACHE=WORLD_CUP_PREVIEW_STORAGE+'_records', ONLINE_QUEUE=WORLD_CUP_PREVIEW_STORAGE+'_queue';
-let onlineLeaders=[], onlineReady=false, onlineBusy=false;
+const ONLINE_CACHE=WORLD_CUP_PREVIEW_STORAGE+'_global_top50_v1';
+const ONLINE_QUEUE=WORLD_CUP_PREVIEW_STORAGE+'_verified_pending_v1';
+let onlineLeaders=[],onlineReady=false,onlineBusy=false;
 const syncBadge=()=>document.getElementById('onlineStatus');
-function setOnlineStatus(text,good=false){const el=syncBadge();if(el){el.textContent=text;el.style.color=good?'#dcffe1':'#fff0c8';}}
-try{onlineLeaders=prepareLeaders(JSON.parse(localStorage.getItem(ONLINE_CACHE)||'[]'))}catch(e){}
+function setOnlineStatus(text,good=false){
+ const el=syncBadge();if(el){el.textContent=text;el.style.color=good?'#dcffe1':'#fff0c8';}
+}
+try{onlineLeaders=prepareLeaders(JSON.parse(localStorage.getItem(ONLINE_CACHE)||'[]'))}catch(_){}
 function leaders(){return onlineLeaders.slice()}
-function writeLeaders(a){onlineLeaders=prepareLeaders(a);try{localStorage.setItem(ONLINE_CACHE,JSON.stringify(onlineLeaders))}catch(e){}}
+function writeLeaders(rows){
+ onlineLeaders=prepareLeaders(rows);
+ try{localStorage.setItem(ONLINE_CACHE,JSON.stringify(onlineLeaders))}catch(_){}
+}
 async function fetchOnlineLeaders(){
- try{onlineLeaders=prepareLeaders(JSON.parse(localStorage.getItem(ONLINE_CACHE)||'[]'))}catch(_){onlineLeaders=[]}
- onlineReady=true;setOnlineStatus(t('recordsLocal'),true);
- if(mode==='records')showRecords(nextReturn);
- if(mode==='menu')updateLeaderPreview();
- return true;
-}
-function getPending(){try{return JSON.parse(localStorage.getItem(ONLINE_QUEUE)||'[]').slice(0,12)}catch(e){return []}}
-function setPending(a){try{localStorage.setItem(ONLINE_QUEUE,JSON.stringify(a.slice(0,12)))}catch(e){}}
-async function sendResult(entry){
- let saved=false,list=leaders(),key=entry.name.toLocaleLowerCase('lv');
- const old=list.find(x=>x.name.toLocaleLowerCase('lv')===key);
- if(!old||compareRuns(entry,old)<0){list=list.filter(x=>x.name.toLocaleLowerCase('lv')!==key);list.push(entry);saved=true}
- writeLeaders(list);onlineReady=true;
- setOnlineStatus(t('saveLocal'),true);
- return {saved,scores:leaders()};
-}
-async function flushPending(){
- if(onlineBusy)return;onlineBusy=true;
  try{
-  // Read queue fresh after every await so that rapid consecutive finishes aren't lost.
-  while(getPending().length){
-   const first=getPending()[0];
-   try{await sendResult(first)}catch(e){break}
-   let current=getPending();
-   const n=current.findIndex(x=>x.name===first.name&&x.time===first.time&&x.score===first.score);
-   if(n>=0){current.splice(n,1);setPending(current)}
-  }
- }finally{onlineBusy=false}
-}
-async function saveOnlineResult(entry){
- let q=getPending();q.push(entry);setPending(q);
- setOnlineStatus(t('savingLocal'));
- await flushPending();
- if(getPending().length){setOnlineStatus(t('offlineQueue'));if(mode==='finished') $('finishRival').textContent=t('offlineMessage');}
- if(mode==='finished' && entry.name===playerName){
-  const current=leaders(),rank=current.findIndex(x=>x.name.toLocaleLowerCase('lv')===entry.name.toLocaleLowerCase('lv'))+1;
-  const previous=current.filter(x=>x.name.toLocaleLowerCase('lv')!==entry.name.toLocaleLowerCase('lv'));
-  renderMiniTop(current);updateLeaderPreview();
-  if(onlineReady){
-   $('finishTitle').textContent=t(rank===1?'champion':'finishTitle');
-   $('finishIcon').textContent=rank===1?'🥇':'🏁🛷';
-   if(rank===1){$('finishBadge').classList.remove('hidden');$('finishBadge').textContent=t('bestInEvent');}
-   else $('finishBadge').classList.add('hidden');
-   $('finishRival').textContent=t('finishSaved',{rank:rank?'#'+rank:''});
-  }
+  const response=await fetch('/api/world-cup/leaderboard?event='+encodeURIComponent(ACTIVE_WORLD_CUP_EVENT.id),
+   {cache:'no-store',credentials:'same-origin'});
+  if(!response.ok)throw Error('Leaderboard HTTP '+response.status);
+  const data=await response.json();
+  if(data.eventId!==ACTIVE_WORLD_CUP_EVENT.id||!Array.isArray(data.scores))
+   throw Error('Wrong World Cup event response');
+  writeLeaders(data.scores);onlineReady=true;
+  setOnlineStatus(t('recordsGlobal'),true);
+  if(mode==='records')showRecords(nextReturn);
+  if(mode==='menu')updateLeaderPreview();
+  return true;
+ }catch(error){
+  onlineReady=false;setOnlineStatus(t('recordsUnavailable'));
+  if(mode==='records')showRecords(nextReturn);
+  if(mode==='menu')updateLeaderPreview();
+  return false;
  }
 }
+function getPending(){
+ try{return JSON.parse(localStorage.getItem(ONLINE_QUEUE)||'[]').filter(x=>
+  x&&x.run?.runId&&x.startId&&x.startTicket&&x.session).slice(0,12)}catch(_){return []}
+}
+function setPending(rows){try{localStorage.setItem(ONLINE_QUEUE,JSON.stringify(rows.slice(0,12)))}catch(_){}}
+async function sendResult(payload){
+ const data=await sendWorldCupBetaEvent('finish',payload);
+ if(data?.publicAccepted===true&&Array.isArray(data.scores)){
+  writeLeaders(data.scores);onlineReady=true;setOnlineStatus(t('saveOnline'),true);
+ }
+ return data;
+}
+async function flushPending(){
+ if(onlineBusy)return {pending:true};
+ onlineBusy=true;const accepted=[],rejected=[];
+ try{
+  while(getPending().length){
+   const queue=getPending(),first=queue[0];
+   let data;
+   try{data=await sendResult(first)}catch(_){break}
+   const updated=getPending().filter(item=>item.run.runId!==first.run.runId);
+   setPending(updated);
+   if(data?.publicAccepted)accepted.push(first.run.runId);
+   else rejected.push(first.run.runId);
+  }
+ }finally{onlineBusy=false}
+ return {accepted,rejected,pending:getPending().length>0};
+}
+async function saveOnlineResult(entry){
+ const generation=wcRaceGeneration;
+ if(wcStartReady)await Promise.race([wcStartReady,new Promise(resolve=>setTimeout(resolve,2400))]);
+ const ticket=generation===wcRaceGeneration?wcStartState:null;
+ if(!ticket){
+  // Even offline/older-browser finishes may populate the owner's private
+  // all-run history when online; they must never enter the public Top 50.
+  try{await sendWorldCupBetaEvent('finish',{run:entry})}catch(_){}
+  setOnlineStatus(t('unrankedRace'));
+  if(mode==='finished')$('finishRival').textContent=t('unrankedInfo');
+  return;
+ }
+ const pending={run:entry,startId:ticket.startId,startTicket:ticket.startTicket,
+  session:ticket.session,createdAt:Date.now()};
+ setPending([...getPending().filter(x=>x.run.runId!==entry.runId),pending]);
+ setOnlineStatus(t('savingOnline'));
+ const report=await flushPending();
+ if(report.accepted?.includes(entry.runId)){
+  const current=leaders(),rank=current.findIndex(x=>
+   x.name.toLocaleLowerCase('lv')===entry.name.toLocaleLowerCase('lv'))+1;
+  if(mode==='finished'&&playerName===entry.name){
+   renderMiniTop(current);updateLeaderPreview();
+   $('finishTitle').textContent=t(rank===1?'champion':'finishTitle');
+   $('finishIcon').textContent=rank===1?'🥇':'🏁🛷';
+   $('finishBadge').classList.toggle('hidden',rank!==1);
+   if(rank===1)$('finishBadge').textContent=t('bestInEvent');
+   $('finishRival').textContent=rank?t('finishSaved',{rank:'#'+rank}):t('finishSavedOutside');
+  }
+ }else if(report.rejected?.includes(entry.runId)){
+  setOnlineStatus(t('unrankedRace'));
+  if(mode==='finished')$('finishRival').textContent=t('unrankedInfo');
+ }else{
+  setOnlineStatus(t('offlineQueue'));
+  if(mode==='finished')$('finishRival').textContent=t('offlineQueue');
+ }
+}
+window.addEventListener('online',()=>{
+ fetchOnlineLeaders().then(()=>flushPending()).catch(()=>{});
+});
 // World Cup V0.6 — player-facing telemetry. Sampling is observational;
 // it must never change speed, lateral, time, collisions, ranking, or score.
 const TELEMETRY_SCHEMA=1;
