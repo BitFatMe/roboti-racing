@@ -28,9 +28,12 @@ async function ready(base,child){for(let i=0;i<80;i++){if(child.exitCode!==null)
     httpCredentials:{username:'owner',password:'browser-isolated-password'}
    });
    const page=await ctx.newPage(),errors=[];
+   page.setDefaultTimeout(6500);
+   console.log(type+' browser: loading private World Cup statistics');
    page.on('pageerror',err=>errors.push(err.message));
    await page.goto(base+'/stats?edition=worldcup',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>document.querySelector('#wcStatus')?.textContent?.startsWith('Updated'),null,{timeout:15000});
+   console.log(type+' browser: World Cup tab loaded');
    assert.equal(await page.locator('#editionWorldCup').getAttribute('aria-selected'),'true');
    assert.equal(await page.locator('#editionChristmas').getAttribute('aria-selected'),'false');
    assert.ok(await page.locator('#worldCupDashboard').isVisible());
@@ -44,16 +47,20 @@ async function ready(base,child){for(let i=0;i<80;i++){if(child.exitCode!==null)
    }));
    assert.ok(widths.body<=widths.viewport+4,'Unexpected horizontal page overflow: '+JSON.stringify(widths));
    await page.screenshot({path:path.join(shots,type+'-world-cup-empty.png'),fullPage:true});
+   console.log(type+' browser: opening live beta game inside isolated test server');
    const publicPage=await ctx.newPage();
+   publicPage.setDefaultTimeout(6500);
    const badRequests=[];publicPage.on('request',req=>{if(req.url().endsWith('/api/scores')&&req.method()==='POST')badRequests.push(req.url())});
    const visitResponse=publicPage.waitForResponse(resp=>resp.url().endsWith('/api/world-cup-beta/record')&&resp.request().method()==='POST',{timeout:15000});
    await publicPage.goto(base+'/world-cup-family-beta/',{waitUntil:'domcontentloaded'});
    const visit=await visitResponse;
    assert.equal(visit.status(),200);
+   console.log(type+' browser: recorded visit '+visit.status());
    assert.equal((await visit.json()).eventId,'sigulda-preseason-prototype-01');
    await publicPage.locator('#worldCupLabMenu').waitFor();
    assert.deepEqual(badRequests,[]);
    await publicPage.close();
+   console.log(type+' browser: refreshing owner stats');
    await page.locator('#refresh').click();
    await page.waitForFunction(()=>document.querySelector('#wcCards .card .metric')?.textContent==='1',null,{timeout:12000});
    assert.ok((await page.locator('#wcCards .card .metric').first().innerText()).includes('1'));
@@ -63,6 +70,7 @@ async function ready(base,child){for(let i=0;i<80;i++){if(child.exitCode!==null)
    await page.locator('#wcHistoryFind').click();
    assert.match(await page.locator('#wcHistoryRows').innerText(),/No runs match/);
    await page.locator('#wcHistoryClear').click();
+   console.log(type+' browser: switching back to Christmas');
    await page.locator('#editionChristmas').click();
    assert.ok(await page.locator('#christmasDashboard').isVisible());
    assert.equal(await page.locator('#worldCupDashboard').isVisible(),false);
@@ -72,6 +80,7 @@ async function ready(base,child){for(let i=0;i<80;i++){if(child.exitCode!==null)
    assert.deepEqual(errors,[],'Browser page errors in '+type);
    console.log(JSON.stringify({type,visitRecorded:visit.status(),worldcupCards:6,
     editionSwitch:true,filter:true,noPageOverflow:true,noJsErrors:true,noChristmasScorePosts:true}));
+   console.log(type+' browser: closing isolated test context');
    await ctx.close();
   }
  }finally{
