@@ -11,9 +11,9 @@ const {spawn}=require('node:child_process');
 const root=path.join(__dirname,'..');
 function freePort(){return new Promise((ok,bad)=>{const s=http.createServer();s.once('error',bad);s.listen(0,'127.0.0.1',()=>{let p=s.address().port;s.close(()=>ok(p))})})}
 async function ready(base,child){for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error('server terminated');try{if((await fetch(base+'/api/health')).ok)return}catch{}await new Promise(r=>setTimeout(r,140))}throw Error('server startup timeout')}
-test('World Cup v0.6 is unchanged, isolated from score and analytics submissions',()=>{
+test('World Cup gameplay retains local racing line telemetry and no Christmas score uploads after install changes',()=>{
  const html=fs.readFileSync(path.join(root,'public/world-cup-family-beta/index.html'));
- assert.equal(crypto.createHash('sha256').update(html).digest('hex'),'5cae2955a944bef6512558e8778eb66fb9f8ae6d562459d79bf204abc16b1f49');
+ assert.equal(crypto.createHash('sha256').update(html).digest('hex'),'5e6c51fc3a57bc40cc458838414ea002541d7ac074dbf87ad9a555e685fd4a68');
  const s=html.toString('utf8');
  for(const [i,m] of [...s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].entries())new vm.Script(m[1],{filename:'beta-inline-'+i});
  assert.match(s,/__robotiTelemetryInfo/);
@@ -36,7 +36,7 @@ test('unlisted beta route responds with secure static HTML and Christmas APIs co
  assert.match(b.headers.get('content-security-policy'),/connect-src 'self'/);
  assert.match(b.headers.get('cache-control'),/no-store/);
  const bytes=Buffer.from(await b.arrayBuffer());
- assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'5cae2955a944bef6512558e8778eb66fb9f8ae6d562459d79bf204abc16b1f49');
+ assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'5e6c51fc3a57bc40cc458838414ea002541d7ac074dbf87ad9a555e685fd4a68');
  const christmas=await fetch(base+'/');
  assert.equal(christmas.status,200);
  assert.match(await christmas.text(),/ZIEMASSVĒTKU IZAICINĀJUMS/);
