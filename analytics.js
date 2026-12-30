@@ -364,5 +364,5 @@ module.exports = function createAnalytics(db, options = {}) {
     return false;
   }
   // Reuse exactly the same owner Basic Auth policy for separate event statistics.
-  return {handle,record,authorized};
+  return {handle,record,authorized,countryForRequest};
 };
