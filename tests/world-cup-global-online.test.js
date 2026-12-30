@@ -31,7 +31,7 @@ async function fixture(t){
    ...(options.authorized?{Authorization:'Basic owner-test'}:{}),
    ...(options.country?{'X-Test-Country':options.country}:{})
   },...(body?{body:JSON.stringify(body)}:{})});
-  const txt=await result.text();return {status:result.status,data:JSON.parse(txt)};
+  const txt=await result.text();let data;try{data=JSON.parse(txt)}catch{data={message:txt}}return {status:result.status,data};
  };
  return {request,advance:ms=>{now+=ms},dir};
 }
