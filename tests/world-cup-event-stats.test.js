@@ -30,7 +30,7 @@ test('existing Christmas dashboard stays present; new edition tabs and WC placeh
  assert.match(html,/id="christmasDashboard"/);
  assert.match(html,/\/api\/stats\/world-cup\/runs/);
  assert.match(html,/\/api\/stats\/runs\?/);
- assert.match(html,/Get?/.replace('Get?','Latest finishes'));
+ assert.match(html,/Latest finishes/);
  const wc=fs.readFileSync(path.join(root,'public','world-cup-family-beta/index.html'),'utf8');
  for(const [i,s] of [...wc.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].entries())new vm.Script(s[1],{filename:'world-cup-beta-'+i});
  assert.match(wc,/sendWorldCupBetaEvent\(event,extra\)/);
