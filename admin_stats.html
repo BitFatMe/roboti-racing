@@ -156,7 +156,7 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
 </div><!-- christmasDashboard -->
 <div id="worldCupDashboard" role="tabpanel" aria-labelledby="editionWorldCup" hidden>
  <section class="section">
-  <div class="sectionhead"><h2>🏁 World Cup Challenge · Men's Doubles</h2><span class="wcBadge">PRIVATE FAMILY BETA DATA</span></div>
+  <div class="sectionhead"><h2>🏁 World Cup Challenge · Men's Doubles</h2><span class="wcBadge">PRIVATE EVENT STATISTICS</span></div>
   <div class="wcEventControls"><label for="wcEventSelect"><strong>Event / track</strong></label><select id="wcEventSelect"><option value="sigulda-preseason-prototype-01">🇱🇻 Sigulda · Family Beta</option></select></div>
   <p id="wcEventDescription" class="wcMetricNote">Results are separate for each World Cup event. The current Sigulda build is a practice test.</p>
   <p class="wcWarn">This is private testing data, not official World Cup ranking. Finish summaries are reported by browsers, not independently verified. Personal telemetry traces remain on the player's device; nothing from Christmas is included.</p>
@@ -180,10 +180,23 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
  </section>
  <section class="tables">
   <section class="section">
+   <h2>Visitors by country · World Cup</h2>
+   <p class="historyHelp">Estimated from the visitor's network location. Raw IP addresses are never stored. Older World Cup activity appears as Unknown.</p>
+   <p class="status" id="wcCountrySummary">No country data yet.</p>
+   <div class="scroll"><table><thead><tr><th>Country</th><th class="right">Visits</th><th class="right">Sessions</th><th class="right">Starts</th><th class="right">Finishes</th></tr></thead><tbody id="wcCountryRows"></tbody></table></div>
+  </section>
+  <section class="section">
+   <h2>Global Top 50 · public board</h2>
+   <div class="scroll recordScroll"><table><thead><tr><th>#</th><th>Player</th><th class="right">Best time</th><th class="right">Runs</th></tr></thead><tbody id="wcGlobalRows"></tbody></table></div>
+   <p class="historyHelp">Only new eligible online World Cup runs appear here. Earlier private practice results stay private. Rankings are nickname-based and guest-reported.</p>
+  </section>
+ </section>
+ <section class="tables">
+  <section class="section">
    <h2>Daily testing activity</h2><div class="scroll"><table><thead><tr><th>Date (Latvia)</th><th class="right">Opens</th><th class="right">Sessions</th><th class="right">Starts</th><th class="right">Finishes</th></tr></thead><tbody id="wcDailyRows"></tbody></table></div>
   </section>
   <section class="section">
-   <h2>Personal bests · event only</h2><div class="scroll recordScroll"><table><thead><tr><th>#</th><th>Player</th><th class="right">Best time</th><th class="right">Runs</th></tr></thead><tbody id="wcBestRows"></tbody></table></div>
+   <h2>All finishes · private personal bests</h2><div class="scroll recordScroll"><table><thead><tr><th>#</th><th>Player</th><th class="right">Best time</th><th class="right">Runs</th></tr></thead><tbody id="wcBestRows"></tbody></table></div>
   </section>
  </section>
  <section class="section" id="wcHistorySection">
@@ -468,7 +481,7 @@ function drawWorldCup(){
   makeCard('Race starts',wcCount(totals.starts),'Races entering the starting run'),
   makeCard('Race finishes',wcCount(totals.finishes),'Successfully recorded test finishes'),
   makeCard('Unique nicknames',wcCount(counts.players),'All-time distinct nicknames for this event'),
-  makeCard('Fastest test finish',wcTime(counts.bestMs),'All-time, client-reported practice result'));
+  makeCard('Fastest recorded finish',wcTime(counts.bestMs),'All-time, including earlier private practice runs'));
  const latest=wcData.latest||[];
  $('wcLatestStatus').textContent='Showing '+wcCount(latest.length)+' of '+wcCount(counts.finishes)+' recorded finishes';
  wcBuildRows('wcLatestRows',latest,wcLatestCells,7,'No uploaded finishes yet. The first completed race will appear here.');
@@ -477,6 +490,29 @@ function drawWorldCup(){
   [wcCount(r.starts),true],[wcCount(r.finishes),true]],5,'No activity recorded for this period.');
  wcBuildRows('wcBestRows',wcData.board||[],(r,i)=>[
   [i+1],[r.name],[wcTime(r.timeMs),true],[wcCount(r.finishedRuns),true]],4,'No personal bests recorded for this event yet.');
+ // Keep the public competition ranking distinct from all private practice runs.
+ wcBuildRows('wcGlobalRows',wcData.globalBoard||[],(r,i)=>[
+  [i+1],[r.name],[wcTime(r.timeMs),true],[wcCount(r.finishedRuns),true]],
+  4,'No eligible World Cup online finishes yet.');
+ const countries=new Map(),countryDays=cut(wcData.countryDays||[],period);
+ for(const record of countryDays){
+  const code=/^[A-Z]{2}$/.test(record.country)?record.country:'ZZ';
+  if(!countries.has(code))countries.set(code,{country:code,visits:0,sessions:0,starts:0,finishes:0});
+  const item=countries.get(code);
+  for(const k of ['visits','sessions','starts','finishes'])item[k]+=Number(record[k])||0;
+ }
+ const rankedCountries=Array.from(countries.values()).sort((a,b)=>
+  (a.country==='ZZ')-(b.country==='ZZ')||b.visits-a.visits||b.starts-a.starts);
+ let regionNames;try{regionNames=new Intl.DisplayNames(['en'],{type:'region'})}catch(_){regionNames=null}
+ const nameOf=code=>code==='ZZ'?'Unknown / earlier':regionNames?.of(code)||code;
+ const flagOf=code=>code==='ZZ'?'🌍':Array.from(code).map(ch=>String.fromCodePoint(127397+ch.charCodeAt(0))).join('');
+ wcBuildRows('wcCountryRows',rankedCountries,r=>[
+  [flagOf(r.country)+' '+nameOf(r.country)],[wcCount(r.visits),true],
+  [wcCount(r.sessions),true],[wcCount(r.starts),true],[wcCount(r.finishes),true]],
+  5,'No World Cup country activity for this period yet.');
+ const known=rankedCountries.filter(x=>x.country!=='ZZ');
+ $('wcCountrySummary').textContent=known.length+' '+(known.length===1?'country':'countries')+
+  ' reached · '+(known.length?'Most visits: '+nameOf(known[0].country):'Waiting for first identifiable visitor');
  const devices=wcData.devices||[];
  wcBuildRows('wcDeviceRows',devices,r=>[
   [wcDeviceNames[r.platform]||'Unknown'],[wcCount(r.visits),true],[wcCount(r.starts),true],[wcCount(r.finishes),true]],4,'No device activity yet.');
