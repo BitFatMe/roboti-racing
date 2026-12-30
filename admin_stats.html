@@ -165,7 +165,7 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
  <div class="cards" id="wcCards" aria-live="polite"></div>
  <section class="section">
   <div class="sectionhead"><h2>Latest World Cup finishes</h2><span class="status" id="wcLatestStatus">Waiting for race uploads...</span></div>
-  <p class="historyHelp">Each successful test finish is counted once, including slower attempts. Personal Best and Runs are scoped to this event. Milliseconds are reported by the game. Results are private.</p>
+  <p class="historyHelp">Each successful test finish is counted once, including slower attempts. Personal Best and Runs are scoped to this event. Milliseconds are reported by the game. Results are private. On phones, swipe the table sideways to see the other columns.</p>
   <div class="wcRecent"><table><thead><tr><th>Player</th><th>App / Browser</th><th>Device</th><th class="right">Personal Best</th><th class="right">Runs</th><th class="right">Finish time</th><th>When (Latvia)</th></tr></thead><tbody id="wcLatestRows"><tr><td colspan="7">No runs yet.</td></tr></tbody></table></div>
  </section>
  <section class="tables">
@@ -194,6 +194,7 @@ main{max-width:1100px;margin:0 auto;padding:24px 18px 70px}
    <button id="wcHistoryFind">Find</button><button id="wcHistoryClear">Clear</button>
   </div>
   <div id="wcHistoryStatus" class="status">Loading test race history...</div>
+  <p class="historyHelp">On small screens, swipe sideways inside the history table to see times, points and dates.</p>
   <div class="wcHistory"><table><thead><tr><th>#</th><th>Player</th><th>Mode</th><th>Device</th><th class="right">Personal Best</th><th class="right">Runs</th><th class="right">Finish time</th><th class="right">Points</th><th class="right">Stars</th><th class="right">Gifts</th><th class="right">Bumps</th><th>When (Latvia)</th></tr></thead><tbody id="wcHistoryRows"></tbody></table></div>
   <div class="historyPager"><button id="wcHistoryPrevious">← Previous 200</button><span class="status" id="wcHistoryPage"></span><button id="wcHistoryNext">Next 200 →</button></div>
  </section>
