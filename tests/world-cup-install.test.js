@@ -73,7 +73,7 @@ test('World Cup PWA routes load correct content, share path redirects and Christ
  const sw=await fetch(base+scope+'sw.js');
  assert.equal(sw.status,200);assert.match(sw.headers.get('content-type'),/text\/javascript/);
  assert.match(sw.headers.get('cache-control'),/no-cache/);
- const swText=await sw.text();assert.match(swText,/roboti-worldcup-app-v03/);
+ const swText=await sw.text();assert.match(swText,/roboti-worldcup-app-v04/);
  assert.match(swText,/history\.html/);
  for(const size of [192,512]){
   const worldcup=await fetch(base+scope+'icons/icon-'+size+'.png');
