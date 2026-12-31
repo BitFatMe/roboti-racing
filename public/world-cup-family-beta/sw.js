@@ -3,8 +3,8 @@
    private /stats, chat, or API requests; never cache private reporting. */
 'use strict';
 const WC_SCOPE='/world-cup-family-beta/';
-const WC_CACHE='roboti-worldcup-app-v02-20261230';
-const WC_CORE=[WC_SCOPE,WC_SCOPE+'manifest.webmanifest',
+const WC_CACHE='roboti-worldcup-app-v03-20261231';
+const WC_CORE=[WC_SCOPE,WC_SCOPE+'history.html',WC_SCOPE+'manifest.webmanifest',
  WC_SCOPE+'icons/icon-192.png',WC_SCOPE+'icons/icon-512.png'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(WC_CACHE)
@@ -26,12 +26,12 @@ self.addEventListener('fetch',event=>{
  if(req.mode==='navigate'){
   event.respondWith(fetch(req,{cache:'no-store'}).then(response=>{
    if(!response.ok)throw Error('World Cup page unavailable');
-   if(url.pathname===WC_SCOPE||url.pathname===WC_SCOPE+'index.html'){
+   if(url.pathname===WC_SCOPE||url.pathname===WC_SCOPE+'index.html'||url.pathname===WC_SCOPE+'history.html'){
     const copy=response.clone();
-    event.waitUntil(caches.open(WC_CACHE).then(c=>c.put(WC_SCOPE,copy)).catch(()=>{}));
+    event.waitUntil(caches.open(WC_CACHE).then(c=>c.put(url.pathname===WC_SCOPE+'history.html'?WC_SCOPE+'history.html':WC_SCOPE,copy)).catch(()=>{}));
    }
    return response;
-  }).catch(async()=>await caches.match(WC_SCOPE)||
+  }).catch(async()=>await caches.match(url.pathname===WC_SCOPE+'history.html'?WC_SCOPE+'history.html':WC_SCOPE)||
    new Response('World Cup is offline. Open the game once online to enable offline racing.',
     {status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})));
   return;
