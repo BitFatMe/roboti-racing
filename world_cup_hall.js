@@ -21,6 +21,8 @@ function startHall({db,events,getChristmasScores,nowMs=()=>Date.now()}){
  if(!db||!Array.isArray(events)||!events.length)throw Error('History requires a World Cup event catalogue');
  if(typeof getChristmasScores!=='function')throw Error('History needs read-only Christmas leaderboard');
  const eventIds=new Set(events.map(e=>e.id));
+ const eventOrder=new Map([[CHRISTMAS_ID,-1],...events.map((e,i)=>[e.id,i])]);
+ const orderOf=id=>eventOrder.has(id)?eventOrder.get(id):9999;
  db.exec(`CREATE TABLE IF NOT EXISTS rr_hof_events(
   event_id TEXT PRIMARY KEY, title TEXT NOT NULL,
   edition TEXT NOT NULL CHECK(edition IN ('christmas','worldcup')),
@@ -104,7 +106,7 @@ function startHall({db,events,getChristmasScores,nowMs=()=>Date.now()}){
   }));
  };
  function seasonStandings(season=CHAMPIONSHIP){
-  const rows=savedSeason.all(season),people=new Map(),eventNames=new Map();
+  const rows=savedSeason.all(season).sort((a,b)=>orderOf(a.eventId)-orderOf(b.eventId)||a.place-b.place),people=new Map(),eventNames=new Map();
   for(const entry of allEvents.all())if(entry.edition==='worldcup'&&entry.season===season)
    eventNames.set(entry.event_id,{eventId:entry.event_id,title:entry.title,status:entry.status});
   for(const r of rows){
@@ -129,7 +131,7 @@ function startHall({db,events,getChristmasScores,nowMs=()=>Date.now()}){
   const standings=peopleSorted.map((p,i)=>({
    place:i+1,name:p.name,points:p.total,races:p.races,wins:p.wins,events:p.events
   }));
-  const schedule=Array.from(eventNames.values());
+  const schedule=Array.from(eventNames.values()).sort((a,b)=>orderOf(a.eventId)-orderOf(b.eventId));
   return {id:season,title:'ROBOTI RACING Championship '+season,
    formula:'FIL World Cup 2026 artificial-track points, awarded once per finalized event',
    finishedEvents:schedule.filter(e=>e.status==='archived').length,
@@ -138,7 +140,7 @@ function startHall({db,events,getChristmasScores,nowMs=()=>Date.now()}){
    identityNote:'Standings currently combine case-insensitive guest nicknames, not verified racer accounts.'};
  }
  function getHistory(){
-  const all=allEvents.all();
+  const all=allEvents.all().sort((a,b)=>orderOf(a.event_id)-orderOf(b.event_id));
   return {updatedAt:stamp(),events:all.map(e=>{
    const full=publicResultRows(e.event_id)||[],top=full.slice(0,50);
    return {
