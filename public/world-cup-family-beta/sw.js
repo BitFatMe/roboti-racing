@@ -3,7 +3,7 @@
    private /stats, chat, or API requests; never cache private reporting. */
 'use strict';
 const WC_SCOPE='/world-cup-family-beta/';
-const WC_CACHE='roboti-worldcup-app-v03-20261231';
+const WC_CACHE='roboti-worldcup-app-v04-20261231';
 const WC_CORE=[WC_SCOPE,WC_SCOPE+'history.html',WC_SCOPE+'manifest.webmanifest',
  WC_SCOPE+'icons/icon-192.png',WC_SCOPE+'icons/icon-512.png'];
 self.addEventListener('install',event=>{
