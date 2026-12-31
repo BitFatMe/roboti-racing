@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#091e30"/><meta name="color-scheme" content="dark"/>
+<meta name="description" content="ROBOTI RACING Hall of Fame: Christmas 2026 legends, Sigulda World Cup live records and FIL-style championship standings."/>
+<link rel="manifest" href="/world-cup-family-beta/manifest.webmanifest"/>
+<link rel="icon" type="image/svg+xml" href="/world-cup-family-beta/icons/world-cup-mark.svg"/>
+<link rel="apple-touch-icon" href="/world-cup-family-beta/icons/icon-192.png"/>
+<title>ROBOTI RACING · Hall of Fame & Championship</title>
+<style>
+:root{color-scheme:dark;--navy:#081b2d;--ice:#86dfe9;--light:#effaff;--muted:#aec4d5;--border:#375673;--gold:#ffdf91;--card:#122d46;}
+*{box-sizing:border-box}
+html{background:var(--navy);scroll-behavior:smooth}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--light);
+ font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+ background:radial-gradient(ellipse at 87% 2%,#215775 0,transparent 39%),
+ linear-gradient(160deg,#081a2b 0%,#102942 54%,#08192b 100%)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd678;outline-offset:3px}
+.wrap{width:min(1100px,calc(100% - 32px));margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0 16px}
+.logo{display:flex;align-items:center;gap:11px;font-weight:950;letter-spacing:1.9px;font-size:clamp(15px,3vw,19px)}
+.logo img{width:37px;height:37px;object-fit:contain;border-radius:10px;background:#d9f4f4;padding:4px}
+.back{display:inline-flex;align-items:center;gap:6px;border:1px solid #78acb9;border-radius:999px;
+ color:#e4ffff;background:#124058;padding:9px 13px;font-size:13px;font-weight:800;white-space:nowrap}
+.hero{padding:21px 0 28px}
+.eyebrow{font-size:11px;letter-spacing:2px;color:#99dfec;font-weight:900}
+h1{font-size:clamp(31px,7vw,57px);line-height:1.03;letter-spacing:-1.6px;margin:9px 0 12px}
+h1 em{font-style:normal;color:var(--gold)}
+h2{font-size:clamp(19px,4vw,25px);line-height:1.2;margin:0}
+h3{margin:0;font-size:16px}
+.hero p{margin:0;color:#d4e4ee;max-width:660px}
+.heroAccent{width:74px;height:4px;background:linear-gradient(90deg,#d33658,#fff,#72dbea);margin:18px 0}
+.segment{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:19px}
+.segment button{border:1px solid #5b8092;border-radius:12px;background:#102d45;color:#d7e8f4;
+ padding:11px 16px;font-weight:850;font-size:13px}
+.segment button[aria-selected="true"]{color:#082536;background:#e8fdff;border-color:#e8fdff}
+.status{margin-left:auto;font-size:12px;color:#accbd5}
+.warning{border-left:3px solid #edca82;padding-left:13px;font-size:12px;color:#cbd9e6;max-width:720px}
+.eventGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.eventCard{border:1px solid var(--border);text-align:left;color:var(--light);
+ border-radius:17px;padding:15px 16px;background:linear-gradient(130deg,#142f49,#0d253d);
+ min-width:0;display:flex;flex-direction:column;gap:7px;box-shadow:0 6px 20px #0001}
+.eventCard[aria-pressed="true"]{border:2px solid #93eef0;background:linear-gradient(125deg,#174359,#0d293c)}
+.eventCard .minor{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;font-weight:850;color:#9cc8d8}
+.eventCard strong{font-size:17px;line-height:1.2}
+.eventCard .bottom{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px;color:#c4dfec}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #6c9da6;border-radius:999px;
+ padding:3px 8px;white-space:nowrap;font-size:10px;font-weight:850;letter-spacing:.5px}
+.chip.live{color:#ccffec;border-color:#408a68;background:#134b46}
+.chip.archived{color:#ffebc4;border-color:#947a50;background:#54402044}
+.chip.scheduled{color:#c4e7f2;border-color:#5786a1;background:#183c5b}
+.panel{background:linear-gradient(140deg,#142e49ec,#0b2239f2);
+ border:1px solid var(--border);border-radius:20px;padding:clamp(14px,3vw,25px);
+ box-shadow:0 16px 38px #03101a27;margin-bottom:16px}
+.panelTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sub{margin:8px 0 14px;color:#b9d1df;font-size:13px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 18px}
+.podiumCell{border:1px solid #617e92;background:#091d32b3;border-radius:16px;padding:15px 10px 12px;
+ min-width:0;text-align:center;display:flex;align-items:center;flex-direction:column;gap:6px}
+.podiumCell.first{background:linear-gradient(140deg,#5b4b2c7d,#142f44);border-color:#e8c473;box-shadow:0 0 25px #e6bd4233}
+.podiumCell .medal{font-size:30px}
+.podiumCell .place{font-size:10px;letter-spacing:1.1px;font-weight:900;color:#b8d5e0}
+.podiumCell .person{font-size:clamp(13px,3vw,19px);font-weight:950;overflow-wrap:anywhere;line-height:1.2}
+.podiumCell .result{font-size:clamp(12px,2.4vw,17px);font-weight:850;color:#d2f7ff;font-variant-numeric:tabular-nums}
+.podiumCell .points{color:#ffe7a7;font-size:11px}
+.tableWrap{width:100%;max-height:420px;overflow:auto;border-radius:12px;border:1px solid #335571}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;color:#a6d9e5;background:#0a2941;position:sticky;top:0;padding:11px 13px;
+ font-size:11px;text-transform:uppercase;letter-spacing:.75px;z-index:1;white-space:nowrap}
+td{padding:10px 13px;border-top:1px solid #28465e;color:#eef8fc;white-space:nowrap;font-size:13px}
+td.name{font-weight:800;white-space:normal;overflow-wrap:anywhere}
+th.right,td.right{text-align:right}
+tr:nth-child(even) td{background:#ffffff05}
+.hint{font-size:11px;color:#a5c4d2;margin:9px 0 0}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.smallButton{padding:9px 14px;border:1px solid #94bfcc;background:#17495c;color:#eafaff;
+ border-radius:10px;font-size:12px;font-weight:850}
+.mini{font-size:12px;color:#a9d8e1;font-weight:700}
+.seasonIntro{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.seasonStat{display:inline-flex;align-items:center;gap:5px;border:1px solid #446e81;border-radius:10px;padding:6px 10px;font-weight:800;font-size:12px;color:#c4e7ef}
+.empty{text-align:center;background:#091b2b99;border:1px dashed #527486;border-radius:14px;padding:28px 18px;margin:16px 0}
+.empty strong{display:block;font-size:20px;margin-bottom:6px}
+.pointsInline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+.pointsInline span{font-size:12px;color:#fce5a9;border:1px solid #876d49;border-radius:8px;padding:5px 8px;background:#624c2a42}
+.footer{padding:14px 0 34px;font-size:11px;color:#90b3c5;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:620px){
+ .wrap{width:min(100% - 22px,1100px)}
+ .top{padding:12px 0 9px}.logo{letter-spacing:1px;font-size:13px}.logo img{width:31px;height:31px}
+ .back{padding:8px 10px;font-size:11px}
+ .hero{padding:12px 0 20px}
+ .eventGrid{grid-template-columns:1fr;gap:8px}
+ .podium{gap:5px}.podiumCell{padding:12px 5px}
+ .podiumCell .medal{font-size:24px}
+ .status{width:100%;margin-left:0}
+ .segment button{flex:1}
+ .panel{border-radius:16px}
+ .panelTop{flex-direction:column}
+ .tableWrap{overflow-x:auto}
+}
+@media(max-width:330px){.top .logo{font-size:10px}.top .back{font-size:10px}}
+</style></head>
+<body>
+<div class="wrap">
+<header class="top">
+ <a class="logo" href="/world-cup-family-beta/" aria-label="Return to ROBOTI RACING World Cup">
+  <img src="/favicon.png" alt=""/><span>ROBOTI RACING</span>
+ </a>
+ <a class="back" href="/world-cup-family-beta/" id="backRace">← <span id="backLabel">Back to Race</span></a>
+</header>
+<section class="hero">
+ <div class="eyebrow">ROBOTI RACING · LEGACY & WORLD CUP</div>
+ <h1 id="pageTitle">🏆 Hall <em>of Fame</em></h1>
+ <div class="heroAccent"></div>
+ <p id="pageSubtitle">The races may end. The champions stay. Browse Christmas 2026 legends, today's Sigulda results and our first World Cup championship.</p>
+</section>
+<nav class="segment" aria-label="View history or championship">
+ <button id="tabEvents" role="tab" aria-selected="true" aria-controls="viewEvents">🏆 Event History</button>
+ <button id="tabSeason" role="tab" aria-selected="false" aria-controls="viewSeason">🌍 Championship 2026/27</button>
+ <button id="langSwitch" type="button" class="smallButton" title="Switch language">🇱🇻 LV</button>
+ <span class="status" id="statusLine" role="status">Loading real race records...</span>
+</nav>
+<section id="viewEvents" role="tabpanel" aria-labelledby="tabEvents">
+ <div id="eventGrid" class="eventGrid" aria-label="Choose historic competition"></div>
+ <section class="panel" id="eventPanel">
+  <div class="panelTop">
+   <div><div class="eyebrow" id="eventEyebrow">EVENT HISTORY</div><h2 id="eventTitle">Select an event</h2></div>
+   <span id="eventStatus" class="chip archived">ARCHIVED</span>
+  </div>
+  <p id="eventSubtitle" class="sub"></p>
+  <div id="podium" class="podium" aria-label="Top three finishers"></div>
+  <div class="panelTop"><h3 id="tableTitle">🏁 Top 50 records</h3><span class="mini" id="eventCount"></span></div>
+  <div class="tableWrap"><table>
+   <thead><tr><th id="thPlace">Place</th><th id="thRacer">Racer</th><th class="right" id="thTime">Best time</th><th class="right" id="thPoints">Points</th></tr></thead>
+   <tbody id="recordRows"></tbody>
+  </table></div>
+  <p class="hint" id="recordNote"></p>
+  <div class="actions"><a class="smallButton" id="playEvent" href="/world-cup-family-beta/">🏁 Race the active track</a></div>
+ </section>
+</section>
+<section id="viewSeason" role="tabpanel" aria-labelledby="tabSeason" hidden>
+ <section class="panel">
+  <div class="seasonIntro">
+   <div><div class="eyebrow" id="seasonEyebrow">2026/27 · MEN'S DOUBLES</div><h2 id="seasonTitle">World Cup Championship</h2></div>
+   <span id="seasonCount" class="seasonStat">0 finalized events</span>
+  </div>
+  <p class="sub" id="seasonDescription">Official FIL-style points are awarded when each ROBOTI RACING World Cup event is closed. Christmas is a special archived event and does not award World Cup points.</p>
+  <div id="seasonEmpty" class="empty" hidden><strong>🏁 Championship begins here</strong><span id="seasonEmptyText">Sigulda is still live. Its points will be awarded once the event closes and the next track begins.</span></div>
+  <div class="tableWrap" id="seasonTableWrap"><table><thead><tr>
+   <th id="seasonThPlace">Place</th><th id="seasonThRacer">Racer</th>
+   <th class="right" id="seasonThRaces">Events</th><th class="right" id="seasonThWins">Wins</th>
+   <th class="right" id="seasonThTotal">FIL Points</th></tr></thead><tbody id="seasonRows"></tbody></table></div>
+  <p id="seasonNote" class="hint">Guest nicknames are not identity verified. These are recreational standings, not an official FIL competition.</p>
+  <div class="pointsInline" id="pointsPreview"></div>
+ </section>
+ <section class="panel">
+  <h2 id="formulaTitle">How FIL championship points work</h2>
+  <p class="sub" id="formulaDesc">One award per finishing position when an event closes. The fastest event time wins; repeated runs do not generate extra championship points.</p>
+  <div class="tableWrap" style="max-height:240px"><table>
+   <thead><tr><th id="formulaPlace">Position</th><th class="right" id="formulaPoints">Points</th></tr></thead>
+   <tbody id="formulaRows"></tbody>
+  </table></div>
+ </section>
+</section>
+<footer class="footer">ROBOTI RACING · Community racing experience · Not affiliated with or endorsed by FIL.</footer>
+</div>
+<script>
+(()=>{'use strict';
+const API='/api/world-cup/history';
+const el=id=>document.getElementById(id);
+let data=null,selected=null,tab='events',lang='en';
+const labels={
+ en:{
+  back:'Back to Race',title:'🏆 Hall of Fame',sub:'The races may end. The champions stay. Browse Christmas 2026 legends, today’s Sigulda results and our first World Cup championship.',
+  events:'🏆 Event History',season:'🌍 Championship 2026/27',statusLoading:'Loading real race records...',statusGood:'Live records updated',statusBad:'Unable to load online history. Reconnect and try again.',
+  live:'LIVE EVENT',closed:'ARCHIVED',upcoming:'UPCOMING',scheduledNote:'This World Cup track is scheduled for a future event. No race results are available yet.',christmas:'CHRISTMAS 2026',worldcup:'WORLD CUP · SIGULDA',
+  table:'🏁 Top 50 records',place:'Place',racer:'Racer',time:'Best time',points:'FIL points',noTimes:'No recorded race times yet',count:'recorded racers',
+  activeNote:'Live times can still change. FIL point values are projections only; no season points awarded until the event closes.',
+  christmasNote:'Preserved Top 50 snapshot from Christmas Challenge 2026. Historic hundredth-second results retain two decimals. The original Christmas game remains playable.',
+  closedNote:'Final standings are frozen. FIL championship points were awarded once per finishing place.',
+  race:'🏁 Race the active track',snapshot:'Historic podium',provisional:'Provisional podium',
+  seasonTitle:'World Cup Championship',finalCount:'finalized events',seasonDescription:'FIL-style championship points are credited once per World Cup event when it closes. Christmas is a special archived event, excluded from the championship.',
+  none:'Sigulda is still live. Season points will be awarded after the event closes and the next track begins.',
+  seasonWarn:'Guest nicknames are not verified racer identities. This is a recreational championship, not an official FIL competition.',
+  wins:'Wins',total:'FIL points',races:'Events',
+  formulaTitle:'How FIL championship points work',formulaDesc:'One FIL points award per final event ranking. Multiple attempts on the same track do not earn extra championship points.',
+  pointsName:'Scoring system',projection:'Projected Sigulda points (not yet awarded)',loading:'Loading...',unknown:'Not available'
+ },
+ lv:{
+  back:'Atpakaļ uz spēli',title:'🏆 Slavas zāle',sub:'Sacensības beidzas, bet čempioni paliek. Apskati 2026. gada Ziemassvētku rezultātus, Siguldas reitingu un mūsu Pasaules kausa kopvērtējumu.',
+  events:'🏆 Sacensību vēsture',season:'🌍 Kopvērtējums 2026/27',statusLoading:'Ielādē īstos rezultātus...',statusGood:'Rezultāti atjaunoti',statusBad:'Vēsturi neizdevās ielādēt. Pārbaudi internetu.',
+  live:'AKTĪVA TRASE',closed:'ARHĪVS',upcoming:'GAIDĀMS',scheduledNote:'Šī Pasaules kausa trase paredzēta nākamajām sacensībām. Rezultātu vēl nav.',christmas:'ZIEMASSVĒTKI 2026',worldcup:'PASAULES KAUSS · SIGULDA',
+  table:'🏁 TOP 50 rezultāti',place:'Vieta',racer:'Braucējs',time:'Labākais laiks',points:'FIL punkti',noTimes:'Pagaidām nav rezultātu',count:'braucēji',
+  activeNote:'Aktīvie laiki var mainīties. FIL punkti ir tikai prognoze – tos piešķir pēc sacensību beigām.',
+  christmasNote:'Saglabāts Ziemassvētku izaicinājuma 2026 TOP 50. Vecākajiem rezultātiem ir tikai divas zīmes aiz komata. Ziemassvētku spēle joprojām darbojas.',
+  closedNote:'Gala rezultāti ir iesaldēti. FIL čempionāta punkti piešķirti vienu reizi par iegūto vietu.',
+  race:'🏁 Braukt aktīvajā trasē',snapshot:'Vēsturiskais pjedestāls',provisional:'Provizoriskais pjedestāls',
+  seasonTitle:'Pasaules kausa kopvērtējums',finalCount:'noslēgtas sacensības',seasonDescription:'FIL punktus piešķir vienu reizi pēc katras Pasaules kausa sacensības noslēguma. Ziemassvētku sacensības paliek arhīvā, bet nedod kopvērtējuma punktus.',
+  none:'Siguldā vēl notiek sacensības. Punktus piešķirs pēc to beigām, kad sāksies nākamā trase.',
+  seasonWarn:'Segvārdi nav pārbaudītas braucēju identitātes. Tās nav oficiālas FIL sacensības.',
+  wins:'Uzvaras',total:'FIL punkti',races:'Posmi',
+  formulaTitle:'Kā aprēķina FIL kopvērtējuma punktus',formulaDesc:'FIL punkti par vietu tiek piešķirti vienu reizi katra posma beigās. Atkārtoti braucieni nedod papildu kopvērtējuma punktus.',
+  pointsName:'Punktu sistēma',projection:'Prognozētie Siguldas punkti (vēl nav piešķirti)',loading:'Ielādē...',unknown:'Nav pieejams'
+ }
+};
+const T=k=>(labels[lang]||labels.en)[k]||labels.en[k]||k;
+const set=(id,txt)=>{const n=el(id);if(n)n.textContent=txt};
+const cell=(tr,value,cls)=>{const td=document.createElement('td');td.textContent=String(value);if(cls)td.className=cls;tr.appendChild(td)};
+const time=row=>{
+ const n=Number(row.timeMs);
+ return Number.isFinite(n)?(n/1000).toFixed(row.precise===0?2:3)+' s':'—';
+};
+const colorStatus=event=>event.status==='active'?'live':event.status==='scheduled'?'scheduled':'archived';
+function fillEmpty(parent,columns,label){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=columns;td.textContent=label;td.style.textAlign='center';td.style.color='#aac7d5';td.style.padding='22px';tr.appendChild(td);parent.appendChild(tr)}
+function drawPodium(rows,event){
+ const target=el('podium');target.replaceChildren();
+ const medals=['🥇','🥈','🥉'];
+ for(let i=0;i<3;i++){
+  const r=rows[i],c=document.createElement('div');c.className='podiumCell'+(i===0?' first':'');
+  const medal=document.createElement('span');medal.className='medal';medal.textContent=medals[i];c.appendChild(medal);
+  const position=document.createElement('span');position.className='place';position.textContent='#'+(i+1);c.appendChild(position);
+  const name=document.createElement('div');name.className='person';name.textContent=r?.name||'—';c.appendChild(name);
+  const result=document.createElement('div');result.className='result';result.textContent=r?time(r):'—';c.appendChild(result);
+  if(r&&event.edition==='worldcup'){
+   const points=document.createElement('div');points.className='points';
+   points.textContent=(event.status==='active'?'~':'')+(r.points||0)+' FIL pts';c.appendChild(points);
+  }
+  target.appendChild(c);
+ }
+}
+function drawEvent(){
+ if(!data)return;
+ const e=data.events.find(x=>x.id===selected)||data.events[0];if(!e)return;
+ selected=e.id;
+ el('eventGrid').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.event===selected)));
+ set('eventEyebrow',e.edition==='christmas'?T('christmas'):T('worldcup'));
+ set('eventTitle',e.title);
+ const status=el('eventStatus');status.textContent=T(e.status==='active'?'live':e.status==='scheduled'?'upcoming':'closed');status.className='chip '+colorStatus(e);
+ set('eventSubtitle',e.edition==='christmas'?'Christmas Challenge · 2026':'Men’s Doubles · '+(e.season||'2026/27')+' · '+(e.status==='active'?'Live championship event':e.status==='scheduled'?'Upcoming championship event':'Final results'));
+ set('eventCount',e.resultsCount+' '+T('count'));
+ drawPodium(e.top50||[],e);
+ set('tableTitle',T('table'));
+ set('thPlace',T('place'));set('thRacer',T('racer'));set('thTime',T('time'));set('thPoints',e.edition==='christmas'?'—':T('points'));
+ const body=el('recordRows');body.replaceChildren();
+ const rows=e.top50||[];
+ if(!rows.length)fillEmpty(body,4,T('noTimes'));
+ for(const r of rows){
+  const tr=document.createElement('tr');
+  cell(tr,'#'+r.place);cell(tr,r.name,'name');cell(tr,time(r),'right');
+  cell(tr,e.edition==='christmas'?'—':(e.status==='active'?'~':'')+(r.points||0),'right');
+  body.appendChild(tr);
+ }
+ set('recordNote',e.edition==='christmas'?T('christmasNote'):e.status==='active'?T('activeNote'):e.status==='scheduled'?T('scheduledNote'):T('closedNote'));
+}
+function drawEventCards(){
+ const target=el('eventGrid');target.replaceChildren();
+ for(const event of data.events){
+  const card=document.createElement('button');card.type='button';card.className='eventCard';
+  card.dataset.event=event.id;card.setAttribute('aria-pressed',String(event.id===selected));
+  const minor=document.createElement('span');minor.className='minor';minor.textContent=event.edition==='christmas'?'🎄 CHRISTMAS CHALLENGE':'🇱🇻 WORLD CUP · MEN’S DOUBLES';
+  const strong=document.createElement('strong');strong.textContent=event.title;
+  const bottom=document.createElement('div');bottom.className='bottom';
+  const count=document.createElement('span');count.textContent=event.resultsCount+' '+T('count');
+  const chip=document.createElement('span');chip.className='chip '+colorStatus(event);chip.textContent=T(event.status==='active'?'live':event.status==='scheduled'?'upcoming':'closed');
+  bottom.append(count,chip);card.append(minor,strong,bottom);
+  card.addEventListener('click',()=>{selected=event.id;drawEvent()});
+  target.appendChild(card);
+ }
+}
+function drawSeason(){
+ const season=data.championship||{},rows=season.standings||[];
+ set('seasonEyebrow','2026/27 · MEN’S DOUBLES');
+ set('seasonTitle',T('seasonTitle'));set('seasonCount',(season.finishedEvents||0)+' '+T('finalCount'));
+ set('seasonDescription',T('seasonDescription'));set('seasonNote',T('seasonWarn'));
+ set('seasonThPlace',T('place'));set('seasonThRacer',T('racer'));
+ set('seasonThWins',T('wins'));set('seasonThRaces',T('races'));set('seasonThTotal',T('total'));
+ el('seasonEmpty').hidden=rows.length!==0;set('seasonEmptyText',T('none'));el('seasonTableWrap').hidden=rows.length===0;
+ const body=el('seasonRows');body.replaceChildren();
+ for(const r of rows){
+  const tr=document.createElement('tr');
+  cell(tr,'#'+r.place);cell(tr,r.name,'name');cell(tr,r.races,'right');cell(tr,r.wins,'right');cell(tr,r.points,'right');
+  body.appendChild(tr);
+ }
+ set('formulaTitle',T('formulaTitle'));set('formulaDesc',T('formulaDesc'));
+ set('formulaPlace',T('place'));set('formulaPoints',T('points'));
+ const tbody=el('formulaRows');tbody.replaceChildren();
+ for(const r of data.pointsSchedule||[]){
+  const tr=document.createElement('tr');cell(tr,'#'+r.place);cell(tr,r.points,'right');tbody.appendChild(tr);
+ }
+ const previews=el('pointsPreview');previews.replaceChildren();
+ const active=(data.events||[]).find(e=>e.edition==='worldcup'&&e.status==='active'&&e.top50.length);
+ if(active){
+  const name=document.createElement('div');name.className='mini';name.textContent=T('projection')+':';previews.appendChild(name);
+  for(const row of active.top50.slice(0,3)){
+   const chip=document.createElement('span');chip.textContent='#'+row.place+' '+row.name+' · ~'+row.points+' pts';previews.appendChild(chip);
+  }
+ }
+}
+function redraw(){
+ const w=labels[lang];
+ document.documentElement.lang=lang;
+ document.title=lang==='lv'?'ROBOTI RACING · Slavas zāle':'ROBOTI RACING · Hall of Fame & Championship';
+ set('backLabel',T('back'));set('pageTitle',T('title'));set('pageSubtitle',T('sub'));
+ set('tabEvents',T('events'));set('tabSeason',T('season'));
+ set('langSwitch',lang==='en'?'🇱🇻 LV':'🇺🇸 EN');
+ if(data){drawEventCards();drawEvent();drawSeason()}
+}
+function setTab(which){
+ tab=which;
+ el('viewEvents').hidden=tab!=='events';el('viewSeason').hidden=tab!=='season';
+ el('tabEvents').setAttribute('aria-selected',String(tab==='events'));
+ el('tabSeason').setAttribute('aria-selected',String(tab==='season'));
+ try{history.replaceState(null,'',tab==='season'?'?view=championship':'?view=events')}catch(_){}
+}
+async function load(){
+ try{
+  set('statusLine',T('statusLoading'));
+  const r=await fetch(API,{cache:'no-store',credentials:'same-origin'});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const json=await r.json();
+  if(!json||!Array.isArray(json.events)||!json.championship||!Array.isArray(json.pointsSchedule))throw Error('Unexpected history response');
+  data=json;
+  if(!selected||!data.events.some(e=>e.id===selected)){
+   selected=data.events.find(e=>e.status==='active')?.id||data.events[0]?.id||null;
+  }
+  redraw();set('statusLine',T('statusGood'));
+ }catch(e){set('statusLine',T('statusBad'))}
+}
+el('tabEvents').addEventListener('click',()=>setTab('events'));
+el('tabSeason').addEventListener('click',()=>setTab('season'));
+el('langSwitch').addEventListener('click',()=>{lang=lang==='en'?'lv':'en';redraw()});
+setTab(new URLSearchParams(location.search).get('view')==='championship'?'season':'events');
+redraw();load();
+window.addEventListener('online',load);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+setInterval(()=>{if(!document.hidden)load()},60000);
+})();
+</script>
+</body></html>

@@ -332,6 +332,16 @@ body{background:radial-gradient(ellipse at 50% 30%,#13445b 0%,#061927 78%)}
  font:900 15px system-ui;cursor:pointer}
 #wcInstallHelp .wcInstallClose:focus-visible,#btnInstallRacing:focus-visible{outline:3px solid #ffdf71;outline-offset:3px}
 </style>
+<style id="worldCupHallLinkStyle">
+#btnHallOfFame,#btnHallFromRecords{display:flex;align-items:center;justify-content:center;text-align:center;gap:7px;
+ min-height:36px;width:100%;padding:8px 11px;border:1px solid #e8ca85;border-radius:12px;
+ background:linear-gradient(110deg,#3b3426,#165068);color:#fff3c9;
+ font:900 13px/1.2 system-ui,sans-serif;letter-spacing:.25px;text-decoration:none;
+ box-shadow:inset 0 1px 0 #fff2aa44,0 3px 8px #0006;cursor:pointer}
+#btnHallOfFame:focus-visible,#btnHallFromRecords:focus-visible{outline:3px solid #ffe27d;outline-offset:3px}
+#btnHallFromRecords{margin-top:9px}
+@media(max-height:700px){#btnHallOfFame{padding:6px;min-height:31px;font-size:12px}}
+</style>
 </head>
 <body>
 <main id="game" aria-label="ROBOTI RACING World Cup practice">
@@ -361,6 +371,7 @@ body{background:radial-gradient(ellipse at 50% 30%,#13445b 0%,#061927 78%)}
 <button class="btn play" id="btnStart">▶ START RACE</button>
 <div class="menuTools"><button class="secondary" id="btnRecords">🏆 EVENT RECORDS</button><button class="secondary soundToggle" id="btnMenuMusic" aria-label="Ieslēgt vai izslēgt mūziku">🎵</button><button class="secondary soundToggle" id="btnMenuSound" aria-label="Ieslēgt vai izslēgt skaņu">🔊</button></div>
 <a id="btnPaddockBeta" href="/chat" target="_blank" rel="noopener noreferrer" aria-label="Atvērt Paddock Chat beta jaunā cilnē">💬 PADDOCK CHAT <span class="betaTag">BETA</span> ↗</a>
+<a id="btnHallOfFame" href="/world-cup-family-beta/history.html">🏆 HALL OF FAME · CHAMPIONSHIP</a>
 <button type="button" id="btnInstallRacing" aria-label="Install World Cup Challenge">📲 INSTALL WORLD CUP</button>
 <div id="leaderPreview" class="leaderPreview hidden"></div><button type="button" id="musicHint" aria-label="Atskaņot Robotu himnu sākuma ekrānā">▶ PAKLAUSIES ROBOTU HIMNU</button>
 <button type="button" id="btnGraphics" class="qualityToggle" aria-label="Pārslēgt grafikas kvalitāti">⚙️ Grafika: AUTO</button>
@@ -435,7 +446,7 @@ body{background:radial-gradient(ellipse at 50% 30%,#13445b 0%,#061927 78%)}
 </section>
 <section class="overlay hidden" id="records"><div class="panel"><div class="trophy">🏆</div><h2>🏁 SIGULDA · WORLD CUP TOP 50</h2><p>⏱️ <strong>Fastest finish wins.</strong> Global Top 50 · separate from Christmas records.</p><div id="podium" class="podium" aria-label="Trīs labākie braucēji"></div>
 <div id="onlineStatus" style="font-size:12px;font-weight:900;padding:6px 9px;color:#dcffe1;letter-spacing:.35px">🌍 GLOBAL TOP 50 · LIVE</div>
-<div id="recordList" class="record-list"></div><button class="btn play sm" id="btnRecordsBack">← ATPAKAĻ</button><button class="secondary" id="btnResetRecords" style="margin-top:10px;font-size:11px">Dzēst rezultātus šajā ierīcē</button></div></section>
+<div id="recordList" class="record-list"></div><a id="btnHallFromRecords" href="/world-cup-family-beta/history.html">🏆 HISTORY & CHAMPIONS</a><button class="btn play sm" id="btnRecordsBack">← ATPAKAĻ</button><button class="secondary" id="btnResetRecords" style="margin-top:10px;font-size:11px">Dzēst rezultātus šajā ierīcē</button></div></section>
 <section class="overlay hidden" id="pause"><div class="panel"><div class="trophy">❄️</div><h2>PAUZE</h2><p>Roboti iedzer karstu kakao. ☕<br/>Trase nekur neaizbēgs!</p><button class="btn play" id="btnResume">▶ TURPINĀT</button><button class="btn red sm" id="btnQuit" style="margin-top:12px">Iziet uz izvēlni</button><button class="secondary" id="btnMusic" style="margin-top:10px;width:100%">🎵 Mūzika: ieslēgta</button><button class="secondary" id="btnSound" style="margin-top:9px;width:100%">🔊 Skaņa: ieslēgta</button>
 <button class="secondary" id="btnGraphicsPause" style="margin-top:9px;width:100%">⚙️ Grafika: AUTO</button></div></section>
 <div id="snowFX"></div>
@@ -2118,6 +2129,19 @@ setupWorldCupPreview();
 requestAnimationFrame(frame);
 window.__robotiTelemetryInfo=()=>({samples:lastRaceTelemetry?.samples.length||0,events:lastRaceTelemetry?.events.length||0,runId:lastRaceTelemetry?.runId||null,finishedAt:lastRaceTelemetry?.finishedAt||null,selected:telemetrySelected,track:TELEMETRY_TRACK_SIGNATURE,pbAvailable:!!personalBestTelemetry});
 window.__robotiDebug=()=>({worldCupPreview:true,eventId:ACTIVE_WORLD_CUP_EVENT.id,activeTrack:worldCupTrack,noPublicTrackSelector:!document.querySelector('#wcTrackSelector'),qualityChoice,qualityTier,canvasPixels:canvas.width*canvas.height,mode,progress,speed,lateral,elapsed,bumps,stars,gifts,bonusPoints:scoreLive(),score:scoreLive(),charge:bonusCharged,leaders:leaders(),cleanStreak,bestCleanStreak,peakKmh:Math.round(44+peakSpeed*.53),sector:nextSector(progress)?.name||'',trackFactor:trackFactor(progress),perfectTurns,nearMisses,worldIndex:worldAt(progress),worldName:t(LEGEND_WORLDS[worldAt(progress)].key),cinemaZoom,perfectGates:perfectGates.map(x=>({z:x.z,checked:x.checked,passed:x.passed})),splitTimes,soundEnabled,musicEnabled,musicStep,musicContext:audioCtx?.state||'not-created',chipPlaying:musicWasRunning&&mode==='running'&&musicEnabled&&soundEnabled,menuPreview:previewRequested,chorusPlaying:!chorusAudio.paused,chorusCurrentTime:Math.round(chorusAudio.currentTime*100)/100,chorusDuration:Math.round(chorusAudio.duration*100)/100,reactionText,reactionEnd,sledLean,sledBounce,cruiseTarget:cruiseForStreak(cleanStreak)});
+})();
+</script>
+<script id="worldCupHallTranslation">
+(()=>{'use strict';
+ const menu=document.getElementById('btnHallOfFame');
+ const records=document.getElementById('btnHallFromRecords');
+ function update(){
+  const lv=document.documentElement.lang==='lv';
+  if(menu)menu.textContent=lv?'🏆 SLAVAS ZĀLE · KOPVĒRTĒJUMS':'🏆 HALL OF FAME · CHAMPIONSHIP';
+  if(records)records.textContent=lv?'🏆 VĒSTURE UN ČEMPIONI':'🏆 HISTORY & CHAMPIONS';
+ }
+ new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ update();
 })();
 </script>
 <script id="worldCupInstallController">

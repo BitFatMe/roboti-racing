@@ -6,10 +6,11 @@ const path=require('node:path');
 const {DatabaseSync}=require('node:sqlite');
 const {randomBytes,createHash,timingSafeEqual}=require('node:crypto');
 const {platformFromAgent}=require('./presence');
+const {startHall}=require('./world_cup_hall');
 
 const EVENTS=Object.freeze([
  {id:'sigulda-preseason-prototype-01',edition:'World Cup Challenge',track:'Sigulda',country:'Latvia',
-  discipline:"Men's Doubles",label:'Sigulda · Family Beta V0.6',trackVersion:'sigulda-v05',status:'family-beta'}
+  discipline:"Men's Doubles",label:'Sigulda · World Cup 2026/27',trackVersion:'sigulda-v05',status:'public'}
 ]);
 const EVENT_IDS=new Set(EVENTS.map(e=>e.id));
 const SESSION_RE=/^[a-zA-Z0-9_-]{18,72}$/;
@@ -65,6 +66,8 @@ module.exports=function createWorldCupBetaStats(options={}){
   if(!db.prepare('PRAGMA table_info('+tbl+')').all().some(col=>col.name==='country'))
    db.exec('ALTER TABLE '+tbl+" ADD COLUMN country TEXT NOT NULL DEFAULT 'ZZ'");
  }
+ const hall=startHall({db,events:EVENTS,
+  getChristmasScores:options.getChristmasScores,nowMs});
  const addActivity=db.prepare('INSERT OR IGNORE INTO wc_beta_activity(id,event_id,kind,session,day,platform,surface,country) VALUES(?,?,?,?,?,?,?,?)');
  const addFinish=db.prepare(`INSERT OR IGNORE INTO wc_beta_finishes
    (run_id,event_id,session,name_key,name,time_ms,score,stars,gifts,bumps,perfect_turns,near_misses,peak_kmh,platform,surface,day,country)
@@ -245,6 +248,12 @@ module.exports=function createWorldCupBetaStats(options={}){
   return actual.length===alleged.length&&timingSafeEqual(alleged,actual);
  }
  function handle(req,res,pathname){
+  if(pathname==='/api/world-cup/history'){
+   if(req.method!=='GET')return json(res,405,{error:'Method not allowed'}),true;
+   // Read-only public history: snapshots + current event Top 50 + season points.
+   return json(res,200,hall.getHistory()),true;
+  }
+
   if(pathname==='/api/world-cup/leaderboard'){
    if(req.method!=='GET')return json(res,405,{error:'Method not allowed'}),true;
    const eventId=new URL(req.url,'http://local').searchParams.get('event')||EVENTS[0].id;
@@ -275,7 +284,7 @@ module.exports=function createWorldCupBetaStats(options={}){
       // Only a new run with a genuine, unspent online start ticket becomes
       // public. Earlier private test runs remain permanently private.
       let publicAccepted=false,recorded=false;
-      const eligible=claimTicket(e);
+      const eligible=!hall.isClosed(e.eventId)&&claimTicket(e);
       db.exec('BEGIN IMMEDIATE');
       try{
        const changes=addFinish.run(r.runId,e.eventId,e.session,r.nameKey,r.name,r.timeMs,r.score,
@@ -294,6 +303,7 @@ module.exports=function createWorldCupBetaStats(options={}){
        publicReason:publicAccepted?'accepted':eligible?'duplicate-or-older-run':'no-valid-online-start',
        scores:publicAccepted?publicLeaderboard(e.eventId).scores:undefined});
      }
+     if(e.kind==='start'&&hall.isClosed(e.eventId))return json(res,409,{error:'This event is archived',eventId:e.eventId});
      const changes=addActivity.run(e.id,e.eventId,e.kind,e.session,e.day,e.platform,e.surface,e.country);
      if(e.kind==='start'&&changes.changes===1){
       const token=randomBytes(32).toString('hex');
@@ -302,6 +312,33 @@ module.exports=function createWorldCupBetaStats(options={}){
      }
      json(res,200,{recorded:changes.changes===1,eventId:e.eventId});
     }catch(error){console.error('World Cup beta record failed:',error.message);json(res,503,{error:'Beta stats temporarily unavailable'})}
+   });
+   return true;
+  }
+  if(pathname==='/api/stats/world-cup/finalize'){
+   // Owner-only event finalization is deliberately unavailable while Sigulda
+   // remains the only configured track. Requires the NEXT playable event first.
+   if(!options.passwordEnabled)return json(res,404,{error:'Not available'}),true;
+   if(!options.authorized(req)){
+    res.writeHead(401,{'WWW-Authenticate':'Basic realm="Roboti Racing private stats", charset="UTF-8"',
+     'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});
+    res.end('Owner authentication required');return true;
+   }
+   if(req.method!=='POST')return json(res,405,{error:'Method not allowed'}),true;
+   if(req.headers['sec-fetch-site']==='cross-site')return json(res,403,{error:'Cross-site request denied'}),true;
+   if(req.headers.origin){
+    let origin;try{origin=new URL(req.headers.origin)}catch{return json(res,403,{error:'Origin refused'}),true}
+    if(origin.host!==req.headers.host)return json(res,403,{error:'Origin refused'}),true;
+   }
+   if((req.headers['content-type']||'').split(';')[0]!=='application/json')
+    return json(res,415,{error:'JSON required'}),true;
+   let input='',tooLarge=false;
+   req.on('data',part=>{input+=part;if(input.length>500)tooLarge=true});
+   req.on('end',()=>{
+    if(tooLarge)return json(res,413,{error:'Too large'});
+    let body;try{body=JSON.parse(input)}catch{return json(res,400,{error:'Invalid JSON'})}
+    const result=hall.finalizeEvent(body.eventId,{nextEventId:body.nextEventId,confirm:body.confirm});
+    return json(res,result.status||200,result);
    });
    return true;
   }
@@ -325,5 +362,5 @@ module.exports=function createWorldCupBetaStats(options={}){
   }
   return false;
  }
- return {handle,events:EVENTS};
+ return {handle,events:EVENTS,hall};
 };

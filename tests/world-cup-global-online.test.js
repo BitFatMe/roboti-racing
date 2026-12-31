@@ -17,7 +17,8 @@ async function fixture(t){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'roboti-wc-public-board-'));
  let now=Date.now();
  const app=createWorldCupBetaStats({dir,authorized:req=>req.headers.authorization==='Basic owner-test',
-  passwordEnabled:true,countryForRequest:req=>req.headers['x-test-country']||'ZZ',nowMs:()=>now});
+  passwordEnabled:true,countryForRequest:req=>req.headers['x-test-country']||'ZZ',nowMs:()=>now,
+  getChristmasScores:()=>[]});
  const server=http.createServer((req,res)=>{
   if(app.handle(req,res,new URL(req.url,'http://local').pathname))return;
   res.writeHead(404);res.end('Not found');
