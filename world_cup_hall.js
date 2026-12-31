@@ -26,7 +26,7 @@ function startHall({db,events,getChristmasScores,nowMs=()=>Date.now()}){
  db.exec(`CREATE TABLE IF NOT EXISTS rr_hof_events(
   event_id TEXT PRIMARY KEY, title TEXT NOT NULL,
   edition TEXT NOT NULL CHECK(edition IN ('christmas','worldcup')),
-  season TEXT, track TEXT, status TEXT NOT NULL CHECK(status IN ('active','archived')),
+  season TEXT, track TEXT, status TEXT NOT NULL CHECK(status IN ('active','scheduled','archived')),
   created_at TEXT NOT NULL, finalized_at TEXT);
  CREATE TABLE IF NOT EXISTS rr_hof_results(
   event_id TEXT NOT NULL, name_key TEXT NOT NULL, name TEXT NOT NULL,
@@ -90,11 +90,12 @@ function startHall({db,events,getChristmasScores,nowMs=()=>Date.now()}){
  // playable World Cup event catalogue.
  for(const e of events){
   insertEvent.run(e.id,e.track+" · Men's Doubles",'worldcup',CHAMPIONSHIP,
-   e.track,'active',stamp(),null);
+   e.track,e.id===events[0].id?'active':'scheduled',stamp(),null);
  }
  const publicResultRows=id=>{
   const event=rowEvent.get(id);
   if(!event)return null;
+  if(event.status==='scheduled')return [];
   if(event.status==='archived')return savedResults.all(id).map(r=>({
    ...r,points:r.filPoints,
    time:r.timeMs/1000
@@ -136,6 +137,7 @@ function startHall({db,events,getChristmasScores,nowMs=()=>Date.now()}){
    formula:'FIL World Cup 2026 artificial-track points, awarded once per finalized event',
    finishedEvents:schedule.filter(e=>e.status==='archived').length,
    activeEvents:schedule.filter(e=>e.status==='active').length,
+   scheduledEvents:schedule.filter(e=>e.status==='scheduled').length,
    events:schedule,standings,
    identityNote:'Standings currently combine case-insensitive guest nicknames, not verified racer accounts.'};
  }
@@ -159,7 +161,7 @@ function startHall({db,events,getChristmasScores,nowMs=()=>Date.now()}){
     identities:'Guest nicknames are not verified; this championship is recreational, not an official FIL competition.'
    }};
  }
- function isClosed(eventId){return rowEvent.get(eventId)?.status==='archived'}
+ function isClosed(eventId){return rowEvent.get(eventId)?.status!=='active'}
  function finalizeEvent(eventId,{nextEventId,confirm}={}){
   if(typeof eventId!=='string'||!eventIds.has(eventId))return {error:'Unknown World Cup event',status:400};
   const ev=rowEvent.get(eventId);
@@ -172,7 +174,7 @@ function startHall({db,events,getChristmasScores,nowMs=()=>Date.now()}){
   if(confirm!=='FINALIZE '+eventId)
    return {error:'Explicit event ID confirmation required',status:400};
   const next=rowEvent.get(nextEventId);
-  if(!next||next.edition!=='worldcup')return {error:'Next event not configured',status:409};
+  if(!next||next.edition!=='worldcup'||next.status!=='scheduled')return {error:'Next event is not scheduled',status:409};
   const live=rankedPublic.all(eventId);
   if(!live.length)return {error:'Cannot finalize an event without public finishes',status:409};
   db.exec('BEGIN IMMEDIATE');
@@ -183,6 +185,8 @@ function startHall({db,events,getChristmasScores,nowMs=()=>Date.now()}){
      r.score,r.bumps,r.runs,filPoints(i+1));
    }
    if(finalizeRow.run(stamp(),eventId).changes!==1)throw Error('Finalization state mismatch');
+   if(db.prepare("UPDATE rr_hof_events SET status='active' WHERE event_id=? AND status='scheduled'").run(nextEventId).changes!==1)
+    throw Error('Could not activate next track');
    db.exec('COMMIT');
   }catch(error){db.exec('ROLLBACK');throw error}
   return {finalized:true,eventId,finalCount:live.length,nextEventId,
