@@ -30,7 +30,7 @@ function fixture(t){
   insert.run(randomUUID(),eventId,name.toLocaleLowerCase('lv'),name,timeMs,score,10,2,bumps,2,2,145,'2026-12-31');
  };
  const original=[
- {name:'Christmas Champion',time:18.43,timeMs:null,score:34000,bumps:1},
+ {name:'Xmas Champion',time:18.43,timeMs:null,score:34000,bumps:1},
  {name:'Second Place',time:18.674,timeMs:18674,score:30000,bumps:0},
  {name:'Bronze Place',time:19.1,timeMs:null,score:28000,bumps:2}
  ];
@@ -57,7 +57,7 @@ test('Christmas Top 50 snapshots once, preserving true 2/3 decimal precision and
  assert.equal(holiday.status,'archived');
  assert.equal(holiday.edition,'christmas');
  assert.equal(holiday.resultsCount,3);
- assert.deepEqual(holiday.top50.map(x=>x.name),['Christmas Champion','Second Place','Bronze Place']);
+ assert.deepEqual(holiday.top50.map(x=>x.name),['Xmas Champion','Second Place','Bronze Place']);
  assert.equal(holiday.top50[0].precise,0);
  assert.equal(holiday.top50[0].timeMs,18430);
  assert.equal(holiday.top50[1].precise,1);
