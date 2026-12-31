@@ -50,6 +50,7 @@ h3{margin:0;font-size:16px}
  padding:3px 8px;white-space:nowrap;font-size:10px;font-weight:850;letter-spacing:.5px}
 .chip.live{color:#ccffec;border-color:#408a68;background:#134b46}
 .chip.archived{color:#ffebc4;border-color:#947a50;background:#54402044}
+.chip.scheduled{color:#c4e7f2;border-color:#5786a1;background:#183c5b}
 .panel{background:linear-gradient(140deg,#142e49ec,#0b2239f2);
  border:1px solid var(--border);border-radius:20px;padding:clamp(14px,3vw,25px);
  box-shadow:0 16px 38px #03101a27;margin-bottom:16px}
@@ -174,7 +175,7 @@ const labels={
  en:{
   back:'Back to Race',title:'🏆 Hall of Fame',sub:'The races may end. The champions stay. Browse Christmas 2026 legends, today’s Sigulda results and our first World Cup championship.',
   events:'🏆 Event History',season:'🌍 Championship 2026/27',statusLoading:'Loading real race records...',statusGood:'Live records updated',statusBad:'Unable to load online history. Reconnect and try again.',
-  live:'LIVE EVENT',closed:'ARCHIVED',christmas:'CHRISTMAS 2026',worldcup:'WORLD CUP · SIGULDA',
+  live:'LIVE EVENT',closed:'ARCHIVED',upcoming:'UPCOMING',scheduledNote:'This World Cup track is scheduled for a future event. No race results are available yet.',christmas:'CHRISTMAS 2026',worldcup:'WORLD CUP · SIGULDA',
   table:'🏁 Top 50 records',place:'Place',racer:'Racer',time:'Best time',points:'FIL points',noTimes:'No recorded race times yet',count:'recorded racers',
   activeNote:'Live times can still change. FIL point values are projections only; no season points awarded until the event closes.',
   christmasNote:'Preserved Top 50 snapshot from Christmas Challenge 2026. Historic hundredth-second results retain two decimals. The original Christmas game remains playable.',
@@ -190,7 +191,7 @@ const labels={
  lv:{
   back:'Atpakaļ uz spēli',title:'🏆 Slavas zāle',sub:'Sacensības beidzas, bet čempioni paliek. Apskati 2026. gada Ziemassvētku rezultātus, Siguldas reitingu un mūsu Pasaules kausa kopvērtējumu.',
   events:'🏆 Sacensību vēsture',season:'🌍 Kopvērtējums 2026/27',statusLoading:'Ielādē īstos rezultātus...',statusGood:'Rezultāti atjaunoti',statusBad:'Vēsturi neizdevās ielādēt. Pārbaudi internetu.',
-  live:'AKTĪVA TRASE',closed:'ARHĪVS',christmas:'ZIEMASSVĒTKI 2026',worldcup:'PASAULES KAUSS · SIGULDA',
+  live:'AKTĪVA TRASE',closed:'ARHĪVS',upcoming:'GAIDĀMS',scheduledNote:'Šī Pasaules kausa trase paredzēta nākamajām sacensībām. Rezultātu vēl nav.',christmas:'ZIEMASSVĒTKI 2026',worldcup:'PASAULES KAUSS · SIGULDA',
   table:'🏁 TOP 50 rezultāti',place:'Vieta',racer:'Braucējs',time:'Labākais laiks',points:'FIL punkti',noTimes:'Pagaidām nav rezultātu',count:'braucēji',
   activeNote:'Aktīvie laiki var mainīties. FIL punkti ir tikai prognoze – tos piešķir pēc sacensību beigām.',
   christmasNote:'Saglabāts Ziemassvētku izaicinājuma 2026 TOP 50. Vecākajiem rezultātiem ir tikai divas zīmes aiz komata. Ziemassvētku spēle joprojām darbojas.',
@@ -211,7 +212,7 @@ const time=row=>{
  const n=Number(row.timeMs);
  return Number.isFinite(n)?(n/1000).toFixed(row.precise===0?2:3)+' s':'—';
 };
-const colorStatus=event=>event.status==='active'?'live':'archived';
+const colorStatus=event=>event.status==='active'?'live':event.status==='scheduled'?'scheduled':'archived';
 function fillEmpty(parent,columns,label){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=columns;td.textContent=label;td.style.textAlign='center';td.style.color='#aac7d5';td.style.padding='22px';tr.appendChild(td);parent.appendChild(tr)}
 function drawPodium(rows,event){
  const target=el('podium');target.replaceChildren();
@@ -236,8 +237,8 @@ function drawEvent(){
  el('eventGrid').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.event===selected)));
  set('eventEyebrow',e.edition==='christmas'?T('christmas'):T('worldcup'));
  set('eventTitle',e.title);
- const status=el('eventStatus');status.textContent=T(e.status==='active'?'live':'closed');status.className='chip '+colorStatus(e);
- set('eventSubtitle',e.edition==='christmas'?'Christmas Challenge · 2026':'Men’s Doubles · '+(e.season||'2026/27')+' · '+(e.status==='active'?'Live championship event':'Final results'));
+ const status=el('eventStatus');status.textContent=T(e.status==='active'?'live':e.status==='scheduled'?'upcoming':'closed');status.className='chip '+colorStatus(e);
+ set('eventSubtitle',e.edition==='christmas'?'Christmas Challenge · 2026':'Men’s Doubles · '+(e.season||'2026/27')+' · '+(e.status==='active'?'Live championship event':e.status==='scheduled'?'Upcoming championship event':'Final results'));
  set('eventCount',e.resultsCount+' '+T('count'));
  drawPodium(e.top50||[],e);
  set('tableTitle',T('table'));
@@ -251,7 +252,7 @@ function drawEvent(){
   cell(tr,e.edition==='christmas'?'—':(e.status==='active'?'~':'')+(r.points||0),'right');
   body.appendChild(tr);
  }
- set('recordNote',e.edition==='christmas'?T('christmasNote'):e.status==='active'?T('activeNote'):T('closedNote'));
+ set('recordNote',e.edition==='christmas'?T('christmasNote'):e.status==='active'?T('activeNote'):e.status==='scheduled'?T('scheduledNote'):T('closedNote'));
 }
 function drawEventCards(){
  const target=el('eventGrid');target.replaceChildren();
@@ -262,7 +263,7 @@ function drawEventCards(){
   const strong=document.createElement('strong');strong.textContent=event.title;
   const bottom=document.createElement('div');bottom.className='bottom';
   const count=document.createElement('span');count.textContent=event.resultsCount+' '+T('count');
-  const chip=document.createElement('span');chip.className='chip '+colorStatus(event);chip.textContent=T(event.status==='active'?'live':'closed');
+  const chip=document.createElement('span');chip.className='chip '+colorStatus(event);chip.textContent=T(event.status==='active'?'live':event.status==='scheduled'?'upcoming':'closed');
   bottom.append(count,chip);card.append(minor,strong,bottom);
   card.addEventListener('click',()=>{selected=event.id;drawEvent()});
   target.appendChild(card);
