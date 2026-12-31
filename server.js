@@ -50,7 +50,8 @@ const analytics = createAnalytics(database,{getPresence:presence.snapshot});
 // Additive World Cup family testing analytics live in their own SQLite file.
 const worldCupStats=createWorldCupBetaStats({dir,authorized:analytics.authorized,
  passwordEnabled:!!process.env.ANALYTICS_PASSWORD,
- countryForRequest:analytics.countryForRequest});
+ countryForRequest:analytics.countryForRequest,
+ getChristmasScores:leaderboard});
 
 /* Scoped PWA-chat gateway. Does not modify public game/chat routes or databases.
  * Auth to upstream test chat remains server-side; never expose CHAT_BETA_URL in HTML.
@@ -236,6 +237,20 @@ const server=http.createServer((req,res)=>{
  if(req.method==='GET'&&(pathname==='/world-cup'||pathname==='/world-cup/')){
   res.writeHead(302,{Location:'/world-cup-family-beta/','Cache-Control':'no-store',
    'X-Robots-Tag':'noindex,nofollow'});return res.end();
+ }
+ // Public read-only historical podiums and FIL championship view.
+ // This HTML is inside World Cup's own PWA scope, never inside Christmas /app/.
+ if(req.method==='GET'&&(pathname==='/history'||pathname==='/history/')){
+  res.writeHead(302,{Location:'/world-cup-family-beta/history.html','Cache-Control':'no-store',
+   'X-Robots-Tag':'noindex,nofollow'});return res.end();
+ }
+ if(req.method==='GET'&&(pathname==='/world-cup-family-beta/history.html')){
+  res.writeHead(200,{
+   'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, max-age=0, must-revalidate',
+   'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
+   'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+  });
+  return fs.createReadStream(path.join(__dirname,'public','world-cup-family-beta','history.html')).pipe(res);
  }
  // Isolated World Cup family testing page. This route reads a static HTML file only.
  // It cannot write to Christmas scores or chat. Every other endpoint retains its existing behavior.
