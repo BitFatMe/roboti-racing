@@ -1,0 +1,26 @@
+name: ROBOTI Hall of Fame and FIL championship release QA
+on:
+  push:
+    branches:
+      - feature/hall-of-fame-fil-points-2026-12-31
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Node server, history module and migration syntax
+        run: |
+          node --check server.js
+          node --check world_cup_beta_stats.js
+          node --check world_cup_hall.js
+          node --check public/world-cup-family-beta/sw.js
+      - name: Hall of Fame points, immutable Christmas, and existing World Cup/Christmas regression
+        run: |
+          node --test tests/world-cup-hall.test.js tests/world-cup-global-online.test.js tests/world-cup-event-stats.test.js tests/world-cup-family-route.test.js tests/world-cup-install.test.js tests/christmas-top50.test.js tests/recent-run-player-stats.test.js tests/history-extra-columns.test.js
