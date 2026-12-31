@@ -342,6 +342,115 @@ body{background:radial-gradient(ellipse at 50% 30%,#13445b 0%,#061927 78%)}
 #btnHallFromRecords{margin-top:9px}
 @media(max-height:700px){#btnHallOfFame{padding:6px;min-height:31px;font-size:12px}}
 </style>
+<style id="worldCupMobileMenuV1">
+/* 2026-12-31: Android/iPhone safe-area fix. The game itself is untouched.
+   A fixed-height gameplay shell must not clip its longer menu contents. */
+@media (max-width: 600px) {
+  #menu {
+    justify-content: flex-start;
+    align-items: center;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-bottom: 48px;
+    padding: calc(11px + env(safe-area-inset-top, 0px)) 12px
+             calc(43px + env(safe-area-inset-bottom, 0px));
+  }
+  /* Never allow a tall menu to compress its header or bottom actions out of reach. */
+  #menu > .brand {
+    flex: 0 0 auto;
+    width: min(260px, 74vw);
+    padding: 7px 11px 6px;
+    border-radius: 16px;
+  }
+  #menu > .menuSub {
+    flex: 0 0 auto;
+    margin-top: 12px;
+    padding: 5px 11px;
+    max-width: 100%;
+    font-size: clamp(10px, 2.8vw, 12px);
+    letter-spacing: .55px;
+  }
+  #menu > .menuBottom {
+    flex: 0 0 auto;
+    width: min(100%, 390px);
+    margin-top: clamp(31px, calc(11dvh - 26px), 74px);
+    gap: 7px;
+  }
+  #menu .menuDescription {
+    font-size: 12px;
+    line-height: 1.32;
+  }
+  #worldCupLabMenu {
+    padding: 9px 11px;
+  }
+  #worldCupLabMenu .wcVenue {
+    font-size: clamp(22px, 6vw, 27px);
+  }
+  #worldCupLabMenu .wcNote {
+    font-size: 10px;
+    margin-top: 3px;
+  }
+  #menu .nameBox {
+    padding: 7px 11px;
+    gap: 3px;
+  }
+  #menu #playerName {
+    font-size: 17px;
+    padding: 1px 0 2px;
+  }
+  #menu #btnStart {
+    min-height: 53px;
+    padding: 9px 12px;
+    font-size: 21px;
+  }
+  #menu .menuTools {
+    gap: 7px;
+  }
+  #menu .menuTools .secondary {
+    min-height: 38px;
+    padding: 6px 8px;
+  }
+  #menu #btnHallOfFame {
+    min-height: 36px;
+  }
+  #menu #btnGraphics {
+    min-height: 31px;
+    margin-top: 0;
+  }
+  #menu .finePrint {
+    padding: 0 6px 1px;
+    font-size: 9px;
+    line-height: 1.4;
+  }
+}
+@media (max-width: 600px) and (max-height: 700px) {
+  #menu > .brand {
+    width: min(226px, 68vw);
+  }
+  #menu > .menuSub {
+    margin-top: 8px;
+  }
+  #menu > .menuBottom {
+    margin-top: clamp(18px, 6dvh, 39px);
+    gap: 6px;
+  }
+  #worldCupLabMenu {
+    padding: 7px 10px;
+  }
+  #worldCupLabMenu .wcNote {
+    font-size: 9px;
+  }
+  #menu .menuDescription {
+    font-size: 11px;
+  }
+  #menu #btnStart {
+    min-height: 49px;
+    font-size: 19px;
+  }
+}
+</style>
 </head>
 <body>
 <main id="game" aria-label="ROBOTI RACING World Cup practice">
