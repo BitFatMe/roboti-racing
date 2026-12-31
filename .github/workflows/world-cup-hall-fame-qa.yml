@@ -23,4 +23,34 @@ jobs:
           node --check public/world-cup-family-beta/sw.js
       - name: Hall of Fame points, immutable Christmas, and existing World Cup/Christmas regression
         run: |
-          node --test tests/world-cup-hall.test.js tests/world-cup-global-online.test.js tests/world-cup-event-stats.test.js tests/world-cup-family-route.test.js tests/world-cup-install.test.js tests/christmas-top50.test.js tests/recent-run-player-stats.test.js tests/history-extra-columns.test.js
+          node --test tests/world-cup-hall.test.js tests/world-cup-hall-api.test.js tests/world-cup-global-online.test.js tests/world-cup-event-stats.test.js tests/world-cup-family-route.test.js tests/world-cup-install.test.js tests/christmas-top50.test.js tests/recent-run-player-stats.test.js tests/history-extra-columns.test.js
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium test dependencies
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.56.1
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "WC_CHROME_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            npx playwright install chromium
+          fi
+      - name: Desktop and phone Hall of Fame, private stats and install/offline tests
+        run: |
+          node tests/world-cup-hall-browser.js
+          node tests/world-cup-stats-ui-smoke.js
+          node tests/world-cup-install-browser.js
+      - name: Preserve design-review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roboti-hall-of-fame-visual-qa
+          path: world-cup-hall-qa/
+          retention-days: 5
