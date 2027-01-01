@@ -451,6 +451,36 @@ body{background:radial-gradient(ellipse at 50% 30%,#13445b 0%,#061927 78%)}
   }
 }
 </style>
+<style id="worldCupShareGameV1">
+/* Only the World Cup home menu: share and install in one row, preserving
+   the newly fixed Android/iPhone navigation-bar clearance. */
+#menu .wcMenuShareRow{display:flex;align-items:stretch;width:100%;gap:8px;min-width:0}
+#menu .wcMenuShareRow #btnInstallRacing,
+#menu .wcMenuShareRow #btnShareRacing{flex:1 1 0;min-width:0;min-height:36px;line-height:1.18}
+#menu .wcMenuShareRow #btnInstallRacing{padding:7px 6px}
+#menu .wcMenuShareRow #btnShareRacing{display:flex;align-items:center;justify-content:center;
+ border:1px solid #a1e5ef;border-radius:12px;
+ background:linear-gradient(145deg,#12667b,#16415e);color:#eaffff;
+ box-shadow:0 3px 0 #092b45,0 6px 12px #001c3680;
+ padding:7px 7px;font:900 12px/1.18 system-ui,sans-serif;
+ letter-spacing:.15px;text-align:center;text-shadow:0 1px 3px #001624;touch-action:manipulation}
+#menu .wcMenuShareRow #btnShareRacing:focus-visible{outline:3px solid #ffe27d;outline-offset:3px}
+#menu #wcShareStatus{position:fixed;z-index:70;bottom:calc(60px + env(safe-area-inset-bottom,0px));
+ left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);
+ padding:9px 14px;border:1px solid #a5f2d3;border-radius:11px;
+ box-shadow:0 8px 26px #00101cc9;background:#123d4df2;
+ color:#f1fff8;font:900 12px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none}
+#menu #wcShareStatus[hidden]{display:none!important}
+@media (max-width:400px) {
+ #menu .wcMenuShareRow{gap:6px}
+ #menu .wcMenuShareRow #btnInstallRacing,
+ #menu .wcMenuShareRow #btnShareRacing{font-size:11px;letter-spacing:0}
+}
+@media (max-width:600px) and (max-height:700px) {
+ #menu .wcMenuShareRow #btnInstallRacing,
+ #menu .wcMenuShareRow #btnShareRacing{min-height:34px;padding:5px 5px}
+}
+</style>
 </head>
 <body>
 <main id="game" aria-label="ROBOTI RACING World Cup practice">
@@ -481,7 +511,9 @@ body{background:radial-gradient(ellipse at 50% 30%,#13445b 0%,#061927 78%)}
 <div class="menuTools"><button class="secondary" id="btnRecords">🏆 EVENT RECORDS</button><button class="secondary soundToggle" id="btnMenuMusic" aria-label="Ieslēgt vai izslēgt mūziku">🎵</button><button class="secondary soundToggle" id="btnMenuSound" aria-label="Ieslēgt vai izslēgt skaņu">🔊</button></div>
 <a id="btnPaddockBeta" href="/chat" target="_blank" rel="noopener noreferrer" aria-label="Atvērt Paddock Chat beta jaunā cilnē">💬 PADDOCK CHAT <span class="betaTag">BETA</span> ↗</a>
 <a id="btnHallOfFame" href="/world-cup-family-beta/history.html">🏆 HALL OF FAME · CHAMPIONSHIP</a>
-<button type="button" id="btnInstallRacing" aria-label="Install World Cup Challenge">📲 INSTALL WORLD CUP</button>
+<div class="wcMenuShareRow"><button type="button" id="btnInstallRacing" aria-label="Install World Cup Challenge">📲 INSTALL WORLD CUP</button>
+<button type="button" id="btnShareRacing" aria-label="Share World Cup Challenge">🔗 SHARE GAME</button></div>
+<div id="wcShareStatus" role="status" aria-live="polite" hidden></div>
 <div id="leaderPreview" class="leaderPreview hidden"></div><button type="button" id="musicHint" aria-label="Atskaņot Robotu himnu sākuma ekrānā">▶ PAKLAUSIES ROBOTU HIMNU</button>
 <button type="button" id="btnGraphics" class="qualityToggle" aria-label="Pārslēgt grafikas kvalitāti">⚙️ Grafika: AUTO</button>
 <div class="finePrint">🏁 Ātrākais laiks uzvar. Turi ◀ ▶ vai A/D, ⚡ = turbo.<br/>✨ Trāpies zelta trajektorijā, lai uzlādētu vēl vairāk turbo!</div>
@@ -2251,6 +2283,72 @@ window.__robotiDebug=()=>({worldCupPreview:true,eventId:ACTIVE_WORLD_CUP_EVENT.i
  }
  new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  update();
+})();
+</script>
+<script id="worldCupShareGameController">
+(()=>{'use strict';
+ const shareButton=document.getElementById('btnShareRacing');
+ const status=document.getElementById('wcShareStatus');
+ if(!shareButton||!status)return;
+ const shareUrl=new URL('/world-cup/',window.location.origin).href;
+ const title='ROBOTI RACING — World Cup Challenge';
+ const lang=()=>document.documentElement.lang==='lv'?'lv':'en';
+ const messages={
+  en:{button:'🔗 SHARE GAME',aria:'Share World Cup Challenge',
+    message:'Race me in ROBOTI RACING World Cup Challenge! 🛷🏁',
+    copied:'Game link copied! Send it to a friend. 🏁',
+    sent:'Ready to share! 🏁',copyHelp:'Copy this World Cup game link:'},
+  lv:{button:'🔗 DALĪTIES',aria:'Dalīties ar World Cup Challenge',
+    message:'Sacensīsimies ROBOTI RACING Pasaules kausā! 🛷🏁',
+    copied:'Spēles saite nokopēta! Nosūti draugam. 🏁',
+    sent:'Gatavs nosūtīšanai! 🏁',copyHelp:'Nokopē World Cup spēles saiti:'}
+ };
+ let hideTimer=null;
+ function updateLabel(){
+  const m=messages[lang()];
+  shareButton.textContent=m.button;shareButton.setAttribute('aria-label',m.aria);
+ }
+ function showStatus(message){
+  if(hideTimer)clearTimeout(hideTimer);
+  status.textContent=message;status.hidden=false;
+  hideTimer=setTimeout(()=>{status.hidden=true;status.textContent=''},3200);
+ }
+ async function fallbackCopy(m){
+  let copied=false;
+  try{
+   if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){
+    await navigator.clipboard.writeText(shareUrl);copied=true;
+   }
+  }catch(_){}
+  if(!copied){
+   const field=document.createElement('textarea');
+   field.value=shareUrl;field.readOnly=true;
+   field.style.cssText='position:fixed;top:-1000px;left:-1000px;opacity:0';
+   document.body.appendChild(field);field.select();
+   try{copied=!!document.execCommand('copy')}catch(_){}
+   field.remove();
+  }
+  if(copied){showStatus(m.copied);return}
+  // Very old browsers: the link is still available for manual copying.
+  window.prompt(m.copyHelp,shareUrl);
+ }
+ shareButton.addEventListener('click',async()=>{
+  const m=messages[lang()];
+  if(typeof navigator.share==='function'){
+   try{
+    // Native share must be invoked directly in this user gesture.
+    await navigator.share({title,text:m.message,url:shareUrl});
+    showStatus(m.sent);
+    return;
+   }catch(error){
+    if(error&&error.name==='AbortError')return; // Player canceled sharing.
+   }
+  }
+  await fallbackCopy(m);
+ });
+ new MutationObserver(updateLabel).observe(document.documentElement,
+  {attributes:true,attributeFilter:['lang']});
+ updateLabel();
 })();
 </script>
 <script id="worldCupInstallController">
