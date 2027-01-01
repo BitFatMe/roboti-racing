@@ -121,6 +121,30 @@ async function run(){
    console.log('PASS',name,'native/fallback',shareMode,
     'same-row '+geometry.share.y.toFixed(1), 'bottom-safe '+geometry.paddingBottom);
   }
+  // Installed World Cup app: install action hides itself and Share grows to
+  // full row width. No need to open a second browser tab or expose session data.
+  {
+   const ctx=await browser.newContext({viewport:{width:360,height:720},isMobile:true,
+    hasTouch:true,locale:'en-US',deviceScaleFactor:1});
+   await ctx.addInitScript(()=>{
+    Object.defineProperty(navigator,'standalone',{configurable:true,value:true});
+    window.__copiedLinks=[];
+    Object.defineProperty(navigator,'share',{configurable:true,value:undefined});
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+     writeText:async url=>window.__copiedLinks.push(url)
+    }});
+   });
+   const page=await ctx.newPage();
+   await page.goto(base+'/world-cup-family-beta/',{waitUntil:'domcontentloaded'});
+   await page.locator('#btnShareRacing').waitFor();
+   assert.equal(await page.locator('#btnInstallRacing').isVisible(),false);
+   const button=await page.locator('#btnShareRacing').boundingBox();
+   assert.ok(button&&button.width>=280,'Share button must fill row when already installed');
+   await page.locator('#btnShareRacing').click();
+   assert.deepEqual(await page.evaluate(()=>window.__copiedLinks),[shareURL]);
+   await ctx.close();
+   console.log('PASS installed-PWA style: install hides, Share Game expands and copies public URL');
+  }
   // Existing Christmas public scoreboard stays empty in disposable QA DB.
   const [scores,worldCup]=await Promise.all([
    fetch(base+'/api/scores'),fetch(base+'/api/world-cup/leaderboard')
