@@ -19,6 +19,11 @@ test('World Cup install button, standalone manifest and strict SW isolation are 
  }
  new vm.Script(worker,{filename:'world-cup-worker'});
  assert.match(html,/id="btnInstallRacing" aria-label="Install World Cup Challenge"/);
+ assert.match(html,/id="btnShareRacing" aria-label="Share World Cup Challenge"/);
+ assert.match(html,/worldCupShareGameController/);
+ assert.match(html,/navigator\.share/);
+ assert.match(html,/\/world-cup\//);
+ assert.match(html,/DALĪTIES/);
  assert.doesNotMatch(html,/href="\/app\/install"/);
  assert.doesNotMatch(html,/#btnPaddockBeta,#btnInstallRacing,#musicHint\{display:none!important\}/);
  assert.match(html,/rel="manifest" href="\/world-cup-family-beta\/manifest.webmanifest"/);
@@ -73,7 +78,7 @@ test('World Cup PWA routes load correct content, share path redirects and Christ
  const sw=await fetch(base+scope+'sw.js');
  assert.equal(sw.status,200);assert.match(sw.headers.get('content-type'),/text\/javascript/);
  assert.match(sw.headers.get('cache-control'),/no-cache/);
- const swText=await sw.text();assert.match(swText,/roboti-worldcup-app-v04/);
+ const swText=await sw.text();assert.match(swText,/roboti-worldcup-app-v05/);
  assert.match(swText,/history\.html/);
  for(const size of [192,512]){
   const worldcup=await fetch(base+scope+'icons/icon-'+size+'.png');
